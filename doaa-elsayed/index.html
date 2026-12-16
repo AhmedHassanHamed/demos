@@ -5,162 +5,168 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ميس دعاء السيد — شرح العلوم للمرحلة الإعدادية</title>
 <meta name="description" content="شرح مادة العلوم للمرحلة الإعدادية وعلوم متكاملة أولى ثانوي — دروس ومراجعات وأسئلة قبل الامتحان مع ميس دعاء السيد.">
-<meta name="theme-color" content="#0d5b52">
+<meta name="theme-color" content="#0b1226">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#13211f;
-    --muted:#4f6462;
-    --teal:#0d5b52;
-    --teal-dark:#083f39;
-    --mint:#e8f2ed;
-    --cream:#fbf8f2;
-    --line:#dfe7e2;
-    --accent:#a9702a;
-    --shadow:0 22px 44px -30px rgba(9,40,36,.55);
+    --ink:#0d1526;
+    --muted:#4c5a72;
+    --navy:#0b1226;
+    --navy-2:#141f3d;
+    --blue:#1b4dff;
+    --blue-deep:#123bd1;
+    --red:#e2232f;
+    --sky:#e9eefb;
+    --paper:#f6f8fd;
+    --white:#fff;
+    --line:#dde4f2;
+    --shadow:0 24px 48px -34px rgba(11,18,38,.6);
     --radius:20px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0;background:var(--cream);color:var(--ink);
+    margin:0;background:var(--paper);color:var(--ink);
     font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
     line-height:1.8;-webkit-font-smoothing:antialiased;
   }
   img{max-width:100%;display:block}
   a{color:inherit}
-  h1,h2,h3{margin:0;line-height:1.25;letter-spacing:-.3px}
+  h1,h2,h3{margin:0;line-height:1.3;letter-spacing:-.4px;font-family:'Cairo','Tajawal',sans-serif}
   p{margin:0}
   .wrap{width:min(1120px,100% - 2.4rem);margin-inline:auto}
   section[id],#top{scroll-margin-top:86px}
 
   /* sample notice */
   .sample-bar{
-    background:#f4ebd9;color:#6d5327;border-bottom:1px solid #e8dcc2;
+    background:#fdecec;color:#8c1f27;border-bottom:1px solid #f6d8d8;
     font-size:.82rem;text-align:center;padding:.55rem 1rem;font-weight:500;
   }
 
   /* header */
   .site-header{
     position:sticky;top:0;z-index:60;
-    background:rgba(251,248,242,.9);backdrop-filter:blur(14px);
+    background:rgba(246,248,253,.92);backdrop-filter:blur(14px);
     border-bottom:1px solid var(--line);
   }
-  .header-in{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 0}
+  .header-in{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0}
   .brand{display:flex;align-items:center;gap:.65rem;text-decoration:none}
   .brand-mark{
-    width:44px;height:44px;border-radius:14px;flex:0 0 auto;
-    background:linear-gradient(150deg,var(--teal),#0a463f);color:#fff;
-    display:grid;place-items:center;font-weight:800;font-size:1.15rem;
+    width:44px;height:44px;border-radius:50%;flex:0 0 auto;overflow:hidden;
+    border:2px solid var(--blue);box-shadow:0 0 0 2px #fff inset;
   }
-  .brand-name{font-weight:800;font-size:1.02rem;display:block}
+  .brand-mark img{width:100%;height:100%;object-fit:cover}
+  .brand-name{font-weight:800;font-size:1.02rem;display:block;font-family:'Cairo',sans-serif}
   .brand-sub{font-size:.74rem;color:var(--muted);display:block;line-height:1.4}
   .main-nav{display:flex;align-items:center;gap:.15rem}
   .main-nav a{
     text-decoration:none;color:var(--muted);font-weight:500;font-size:.95rem;
     padding:.45rem .7rem;border-radius:10px;transition:.18s;
   }
-  .main-nav a:hover{background:var(--mint);color:var(--teal-dark)}
+  .main-nav a:hover{background:var(--sky);color:var(--blue-deep)}
   .nav-cta{
     text-decoration:none;font-weight:700;font-size:.92rem;color:#fff;
-    background:var(--teal);padding:.55rem 1rem;border-radius:11px;
+    background:var(--blue);padding:.55rem 1rem;border-radius:11px;
+    box-shadow:0 12px 24px -14px rgba(27,77,255,.9);
   }
-  .nav-cta:hover{background:var(--teal-dark)}
+  .nav-cta:hover{background:var(--blue-deep)}
   .menu-btn{
     display:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);
-    background:#fff;color:var(--teal-dark);cursor:pointer;
+    background:#fff;color:var(--blue-deep);cursor:pointer;
   }
   .menu-btn span{display:block;width:18px;height:2px;background:currentColor;margin:3px auto;border-radius:2px}
 
   /* hero */
   .hero{
-    position:relative;overflow:hidden;
-    padding:clamp(2.4rem,6vw,4.2rem) 0 clamp(2.8rem,6vw,4.6rem);
+    position:relative;overflow:hidden;color:#fff;
+    padding:clamp(2.2rem,5.5vw,3.8rem) 0 clamp(2.6rem,5.5vw,4.2rem);
     background:
-      radial-gradient(1100px 480px at 88% -15%, #e6f2ec 0%, rgba(230,242,236,0) 62%),
-      radial-gradient(820px 420px at 4% 108%, #fdf2e3 0%, rgba(253,242,227,0) 58%),
-      var(--cream);
+      radial-gradient(900px 460px at 82% -10%, rgba(27,77,255,.42) 0%, rgba(27,77,255,0) 62%),
+      radial-gradient(700px 420px at 6% 108%, rgba(226,35,47,.26) 0%, rgba(226,35,47,0) 60%),
+      linear-gradient(165deg,var(--navy) 0%, var(--navy-2) 100%);
   }
-  .hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:clamp(2rem,5vw,3.6rem);align-items:center}
+  .hero::after{
+    content:"";position:absolute;inset:auto 0 0 0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+  }
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(1.8rem,4.5vw,3.4rem);align-items:center}
   .eyebrow{
-    display:inline-flex;align-items:center;gap:.5rem;background:#fff;border:1px solid var(--line);
-    color:var(--teal);font-weight:700;font-size:.82rem;padding:.35rem .8rem;border-radius:999px;
+    display:inline-flex;align-items:center;gap:.5rem;
+    background:rgba(255,255,255,.08);border:1px solid rgba(140,170,255,.45);
+    color:#dbe4ff;font-weight:700;font-size:.82rem;padding:.35rem .8rem;border-radius:999px;
   }
-  .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:block}
-  h1{font-size:clamp(2.15rem,5.4vw,3.5rem);font-weight:800;margin:1rem 0 .2rem}
-  .hero-role{font-size:clamp(1rem,2.2vw,1.2rem);font-weight:700;color:var(--teal)}
-  .hero-lead{font-size:clamp(1rem,1.9vw,1.12rem);color:var(--muted);max-width:44ch;margin:1rem 0 1.7rem}
+  .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--red);display:block}
+  h1{font-size:clamp(2.1rem,5.4vw,3.6rem);font-weight:900;margin:.9rem 0 .3rem;color:#fff}
+  .hero-role{font-size:clamp(1rem,2.1vw,1.2rem);font-weight:700;color:#9fb6ff}
+  .hero-lead{font-size:clamp(.98rem,1.9vw,1.1rem);color:#c2ccdf;max-width:44ch;margin:1rem 0 1.6rem}
   .hero-actions{display:flex;flex-wrap:wrap;gap:.7rem}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
     padding:.85rem 1.3rem;border-radius:14px;font-weight:700;font-size:.98rem;
     text-decoration:none;border:1px solid transparent;transition:.2s;cursor:pointer;
+    font-family:'Tajawal',sans-serif;
   }
   .btn svg{flex:0 0 auto}
-  .btn-primary{background:var(--teal);color:#fff;box-shadow:0 14px 26px -16px rgba(13,91,82,.9)}
-  .btn-primary:hover{background:var(--teal-dark);transform:translateY(-1px)}
-  .btn-ghost{background:#fff;color:var(--teal-dark);border-color:var(--line)}
-  .btn-ghost:hover{border-color:var(--teal);transform:translateY(-1px)}
-  .hero-note{font-size:.85rem;color:var(--muted);margin-top:1rem}
+  .btn-primary{background:var(--blue);color:#fff;box-shadow:0 16px 30px -18px rgba(27,77,255,.95)}
+  .btn-primary:hover{background:var(--blue-deep);transform:translateY(-1px)}
+  .btn-ghost{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.34)}
+  .btn-ghost:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+  .hero-note{font-size:.85rem;color:#9aa7c2;margin-top:1rem}
 
   .hero-card{
-    position:relative;background:#fff;border:1px solid var(--line);border-radius:26px;
-    padding:clamp(1.4rem,3vw,2rem);box-shadow:var(--shadow);
+    position:relative;text-align:center;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.16);
+    border-radius:28px;padding:clamp(1.3rem,3vw,1.9rem);
+    backdrop-filter:blur(6px);
   }
-  .orbits{position:relative;height:168px;display:grid;place-items:center;margin-bottom:1.1rem}
-  .ring{
-    position:absolute;border-radius:50%;border:1px dashed #cfe0d8;
+  .portrait{
+    position:relative;width:min(232px,62%);aspect-ratio:1;margin:0 auto 1.2rem;
+    border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.92);
+    box-shadow:0 0 0 7px rgba(27,77,255,.35),0 26px 50px -22px rgba(0,0,0,.85);
   }
-  .ring.r1{width:150px;height:150px;animation:spin 26s linear infinite}
-  .ring.r2{width:104px;height:104px;border-style:solid;border-color:#e4ede8;animation:spin 18s linear infinite reverse}
-  .ring::after{
-    content:"";position:absolute;top:-4px;right:50%;width:8px;height:8px;border-radius:50%;
-    background:var(--accent);transform:translateX(50%);
+  .portrait img{width:100%;height:100%;object-fit:cover}
+  .portrait::after{
+    content:"";position:absolute;inset:0;border-radius:50%;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);
   }
-  .ring.r2::after{background:var(--teal);width:6px;height:6px}
-  .core{
-    width:78px;height:78px;border-radius:50%;background:linear-gradient(150deg,#0d5b52,#0a4a43);
-    color:#fff;display:grid;place-items:center;font-size:1.7rem;font-weight:800;
-    box-shadow:0 12px 24px -14px rgba(13,91,82,.9);
-  }
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .hero-tags{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+  .hero-tags{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}
   .hero-tags li{
-    font-size:.85rem;font-weight:700;color:var(--teal-dark);background:var(--mint);
-    padding:.35rem .75rem;border-radius:999px;
+    font-size:.83rem;font-weight:700;color:#dbe4ff;background:rgba(27,77,255,.22);
+    border:1px solid rgba(120,155,255,.4);padding:.32rem .72rem;border-radius:999px;
   }
   .hero-stat{
-    margin-top:1.2rem;padding-top:1rem;border-top:1px dashed var(--line);
-    font-size:.85rem;color:var(--muted);text-align:center;
+    margin-top:1.1rem;padding-top:.9rem;border-top:1px dashed rgba(255,255,255,.2);
+    font-size:.84rem;color:#a9b6cf;
   }
 
   /* sections */
-  .section{padding:clamp(2.6rem,6vw,4.6rem) 0}
+  .section{padding:clamp(2.6rem,6vw,4.4rem) 0}
   .section-head{max-width:62ch;margin-bottom:clamp(1.6rem,3.4vw,2.4rem)}
   .kicker{
-    display:inline-block;font-size:.8rem;font-weight:800;color:var(--accent);
+    display:inline-block;font-size:.8rem;font-weight:800;color:var(--red);
     letter-spacing:.06em;margin-bottom:.35rem;
   }
-  h2{font-size:clamp(1.5rem,3.3vw,2.15rem);font-weight:800;margin-bottom:.6rem}
+  h2{font-size:clamp(1.45rem,3.3vw,2.1rem);font-weight:900;margin-bottom:.6rem;color:var(--ink)}
   .section-head p{color:var(--muted);font-size:1rem}
 
   .about-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(1.6rem,4vw,3rem);align-items:start}
   .about-text p+p{margin-top:.9rem}
-  .about-text{color:#2c3d3b;font-size:1.02rem}
+  .about-text{color:#28344a;font-size:1.02rem}
   .about-quote{
-    margin-top:1.4rem;padding:.9rem 1.1rem;border-right:3px solid var(--accent);
-    background:#fff;border-radius:12px;color:var(--teal-dark);font-weight:700;
+    margin-top:1.4rem;padding:.9rem 1.1rem;border-right:4px solid var(--blue);
+    background:#fff;border-radius:12px;color:var(--blue-deep);font-weight:700;
+    box-shadow:var(--shadow);
   }
   .method{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem;box-shadow:var(--shadow)}
-  .method h3{font-size:1rem;font-weight:800;margin-bottom:.4rem}
+  .method h3{font-size:1rem;font-weight:700;margin-bottom:.4rem}
   .method ul{list-style:none;margin:0;padding:0}
-  .method li{display:flex;gap:.7rem;align-items:flex-start;padding:.7rem 0;border-bottom:1px dashed var(--line);font-size:.95rem;color:#2c3d3b}
+  .method li{display:flex;gap:.7rem;align-items:flex-start;padding:.7rem 0;border-bottom:1px dashed var(--line);font-size:.95rem;color:#28344a}
   .method li:last-child{border-bottom:0;padding-bottom:0}
   .tick{
-    flex:0 0 auto;width:26px;height:26px;border-radius:9px;background:var(--mint);color:var(--teal);
+    flex:0 0 auto;width:26px;height:26px;border-radius:9px;background:var(--sky);color:var(--blue);
     display:grid;place-items:center;font-weight:800;font-size:.8rem;margin-top:.25rem;
   }
 
@@ -169,84 +175,85 @@
     background:#fff;border:1px solid var(--line);border-radius:var(--radius);
     padding:1.5rem;box-shadow:var(--shadow);transition:.2s;
   }
-  .card:hover{border-color:#c3d9cf;transform:translateY(-2px)}
+  .card:hover{border-color:#b9c8f0;transform:translateY(-2px)}
   .card-icon{
-    width:44px;height:44px;border-radius:13px;background:var(--mint);color:var(--teal);
+    width:44px;height:44px;border-radius:13px;background:var(--sky);color:var(--blue);
     display:grid;place-items:center;
   }
-  .card h3{font-size:1.1rem;font-weight:800;margin:1rem 0 .5rem}
+  .card h3{font-size:1.08rem;font-weight:700;margin:1rem 0 .5rem}
   .card p{color:var(--muted);font-size:.95rem}
-  .card-meta{display:block;margin-top:1rem;font-size:.8rem;font-weight:700;color:var(--teal)}
+  .card-meta{display:block;margin-top:1rem;font-size:.8rem;font-weight:700;color:var(--red)}
 
   .videos{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
   .video{
     display:flex;flex-direction:column;text-decoration:none;color:inherit;overflow:hidden;
     background:#fff;border:1px solid var(--line);border-radius:18px;transition:.2s;
   }
-  .video:hover{border-color:#c3d9cf;transform:translateY(-3px);box-shadow:var(--shadow)}
-  .video-thumb{position:relative;background:#0a3d38}
+  .video:hover{border-color:#b9c8f0;transform:translateY(-3px);box-shadow:var(--shadow)}
+  .video-thumb{position:relative;background:#0a1024}
   .video-thumb img{width:100%;aspect-ratio:16/9;object-fit:cover}
-  .video-play{
-    position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
-  }
+  .video-play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
   .video-play span{
-    width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);
-    display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.25);
+    width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.94);
+    display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.35);
   }
   .video-body{padding:.85rem 1rem 1.1rem;display:flex;flex-direction:column;gap:.45rem;flex:1}
   .video-top{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-  .video-tag{font-size:.72rem;font-weight:800;color:var(--teal);background:var(--mint);padding:.15rem .55rem;border-radius:999px}
+  .video-tag{font-size:.72rem;font-weight:800;color:var(--blue-deep);background:var(--sky);padding:.15rem .55rem;border-radius:999px}
   .video-dur{font-size:.75rem;color:var(--muted)}
   .video h3{
-    font-size:.94rem;font-weight:700;line-height:1.65;
+    font-size:.94rem;font-weight:700;line-height:1.65;font-family:'Tajawal',sans-serif;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   }
   .videos-foot{display:flex;justify-content:center;margin-top:2rem}
+  .videos-foot .btn-ghost{background:#fff;color:var(--blue-deep);border-color:var(--line)}
+  .videos-foot .btn-ghost:hover{border-color:var(--blue);background:#fff}
 
   .contact-band{
-    background:linear-gradient(160deg,#0b4a43,#07332e);color:#fff;border-radius:26px;
+    background:
+      radial-gradient(700px 320px at 88% 0%, rgba(27,77,255,.5) 0%, rgba(27,77,255,0) 62%),
+      radial-gradient(520px 300px at 4% 110%, rgba(226,35,47,.28) 0%, rgba(226,35,47,0) 60%),
+      linear-gradient(160deg,var(--navy),var(--navy-2));
+    color:#fff;border-radius:26px;
     padding:clamp(1.7rem,4vw,2.8rem);display:grid;grid-template-columns:1.05fr .95fr;
     gap:clamp(1.6rem,4vw,2.6rem);align-items:center;
   }
-  .contact-band .kicker{color:#e8c89a}
+  .contact-band .kicker{color:#ff8f96}
   .contact-band h2{color:#fff}
-  .contact-band p{color:rgba(255,255,255,.76);font-size:.98rem;max-width:44ch}
+  .contact-band p{color:#bfc9dd;font-size:.98rem;max-width:44ch}
   .contact-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.3rem}
-  .btn-light{background:#fff;color:var(--teal-dark)}
-  .btn-light:hover{background:#f2f7f4}
-  .btn-outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
-  .btn-outline:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+  .contact-band .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+  .contact-band .btn-ghost:hover{background:rgba(255,255,255,.1)}
   .wa-card{
-    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
     border-radius:18px;padding:1.3rem;
   }
-  .wa-label{font-size:.8rem;font-weight:700;color:rgba(255,255,255,.65);display:block}
+  .wa-label{font-size:.8rem;font-weight:700;color:#a9b6cf;display:block}
   .wa-value{
     display:block;font-size:1.25rem;font-weight:800;letter-spacing:.06em;margin:.25rem 0 .6rem;
     direction:ltr;text-align:right;
   }
   .wa-placeholder{
-    display:inline-block;font-size:.78rem;color:#f6dfbe;border:1px dashed rgba(246,223,190,.6);
+    display:inline-block;font-size:.78rem;color:#ffd9db;border:1px dashed rgba(255,217,219,.55);
     padding:.25rem .6rem;border-radius:9px;
   }
   .wa-btn{
     display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:1rem;
     padding:.8rem 1rem;border-radius:12px;font-weight:800;font-size:.95rem;
-    background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);
+    background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);
   }
-  .wa-hint{font-size:.76rem;color:rgba(255,255,255,.6);margin-top:.6rem;text-align:center}
+  .wa-hint{font-size:.76rem;color:#a9b6cf;margin-top:.6rem;text-align:center}
 
   .site-footer{border-top:1px solid var(--line);padding:2rem 0 2.4rem;color:var(--muted);font-size:.88rem}
   .footer-in{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:flex-start}
-  .footer-credit a{color:var(--teal-dark);font-weight:700;text-decoration:none;border-bottom:1px solid #cfe0d8}
-  .footer-note{max-width:62ch;margin-top:1rem;font-size:.82rem;line-height:1.9;color:#6b7d7a}
+  .footer-credit a{color:var(--blue-deep);font-weight:700;text-decoration:none;border-bottom:1px solid #bcc9ea}
+  .footer-note{max-width:62ch;margin-top:1rem;font-size:.82rem;line-height:1.9;color:#6b7a93}
 
   .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
   .reveal.in{opacity:1;transform:none}
 
   @media (max-width:960px){
     .hero-grid{grid-template-columns:1fr}
-    .hero-card{order:2}
     .about-grid{grid-template-columns:1fr}
     .cards{grid-template-columns:1fr 1fr}
     .videos{grid-template-columns:1fr 1fr}
@@ -259,19 +266,19 @@
     .site-header.open .main-nav{
       display:flex;flex-direction:column;align-items:stretch;gap:.2rem;
       position:absolute;inset-inline:0;top:100%;background:#fff;border-bottom:1px solid var(--line);
-      padding:.7rem 1.2rem 1rem;box-shadow:0 18px 30px -24px rgba(9,40,36,.6);
+      padding:.7rem 1.2rem 1rem;box-shadow:0 18px 30px -24px rgba(11,18,38,.6);
     }
-    .site-header.open .main-nav a{padding:.7rem .4rem;font-size:1rem;border-bottom:1px solid #f0f4f1}
+    .site-header.open .main-nav a{padding:.7rem .4rem;font-size:1rem;border-bottom:1px solid #f0f3fa}
     .header-in{position:relative}
     .cards,.videos{grid-template-columns:1fr}
-    .hero-card{padding:1.3rem}
-    .orbits{height:140px}
-    .ring.r1{width:126px;height:126px}
-    .ring.r2{width:88px;height:88px}
+    .hero-card{order:-1;padding:1.1rem}
+    .portrait{width:150px;margin-bottom:.9rem;border-width:2px;box-shadow:0 0 0 5px rgba(27,77,255,.35),0 18px 36px -20px rgba(0,0,0,.9)}
+    .hero-tags li{font-size:.76rem;padding:.25rem .6rem}
+    .hero-stat{margin-top:.8rem;padding-top:.7rem;font-size:.78rem}
+    .hero-lead{max-width:none}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .ring{animation:none}
     .reveal{opacity:1;transform:none;transition:none}
     .btn:hover,.card:hover,.video:hover{transform:none}
   }
@@ -284,7 +291,7 @@
 <header class="site-header" id="top">
   <div class="wrap header-in">
     <a class="brand" href="#top">
-      <span class="brand-mark">د</span>
+      <span class="brand-mark"><img src="avatar.jpg" alt="ميس دعاء السيد" width="44" height="44"></span>
       <span>
         <span class="brand-name">ميس دعاء السيد</span>
         <span class="brand-sub">علوم · المرحلة الإعدادية</span>
@@ -328,10 +335,8 @@
       </div>
 
       <div class="hero-card">
-        <div class="orbits" aria-hidden="true">
-          <span class="ring r1"></span>
-          <span class="ring r2"></span>
-          <span class="core">د</span>
+        <div class="portrait">
+          <img src="avatar.jpg" alt="ميس دعاء السيد — صورة القناة" width="600" height="600">
         </div>
         <ul class="hero-tags">
           <li>المرحلة الإعدادية</li>
@@ -420,8 +425,8 @@
       <div class="videos">
         <a class="video reveal" href="https://www.youtube.com/watch?v=CycgGZeOwuw" target="_blank" rel="noopener">
           <span class="video-thumb">
-            <img src="https://i.ytimg.com/vi/CycgGZeOwuw/hq720.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/CycgGZeOwuw/hqdefault.jpg'" alt="مراجعة قوانين علوم تانية إعدادي 2026" loading="lazy" width="480" height="360">
-            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#0d5b52" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
+            <img src="https://i.ytimg.com/vi/CycgGZeOwuw/hq720.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/CycgGZeOwuw/hqdefault.jpg'" alt="مراجعة قوانين علوم تانية إعدادي 2026" loading="lazy" width="480" height="270">
+            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#1b4dff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
           </span>
           <span class="video-body">
             <span class="video-top"><span class="video-tag">تانية إعدادي</span><span class="video-dur">٢٥:٤٨</span></span>
@@ -430,8 +435,8 @@
         </a>
         <a class="video reveal" href="https://www.youtube.com/watch?v=qFKU3xwaQWs" target="_blank" rel="noopener">
           <span class="video-thumb">
-            <img src="https://i.ytimg.com/vi/qFKU3xwaQWs/hq720.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/qFKU3xwaQWs/hqdefault.jpg'" alt="تركات المنهج علوم متكاملة أولى ثانوي" loading="lazy" width="480" height="360">
-            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#0d5b52" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
+            <img src="https://i.ytimg.com/vi/qFKU3xwaQWs/hq720.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/qFKU3xwaQWs/hqdefault.jpg'" alt="تركات المنهج علوم متكاملة أولى ثانوي" loading="lazy" width="480" height="270">
+            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#1b4dff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
           </span>
           <span class="video-body">
             <span class="video-top"><span class="video-tag">علوم متكاملة ١ث</span><span class="video-dur">٤٧:٢٨</span></span>
@@ -440,8 +445,8 @@
         </a>
         <a class="video reveal" href="https://www.youtube.com/watch?v=HRTecVZAY6w" target="_blank" rel="noopener">
           <span class="video-thumb">
-            <img src="https://i.ytimg.com/vi/HRTecVZAY6w/mqdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/HRTecVZAY6w/hqdefault.jpg'" alt="مراجعة الغلاف الصخري علوم متكاملة أولى ثانوي" loading="lazy" width="480" height="360">
-            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#0d5b52" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
+            <img src="https://i.ytimg.com/vi/HRTecVZAY6w/mqdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/HRTecVZAY6w/hqdefault.jpg'" alt="مراجعة الغلاف الصخري علوم متكاملة أولى ثانوي" loading="lazy" width="480" height="270">
+            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#1b4dff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
           </span>
           <span class="video-body">
             <span class="video-top"><span class="video-tag">علوم متكاملة ١ث</span><span class="video-dur">١:١٠:٤٩</span></span>
@@ -450,8 +455,8 @@
         </a>
         <a class="video reveal" href="https://www.youtube.com/watch?v=PFzzWOjdFLY" target="_blank" rel="noopener">
           <span class="video-thumb">
-            <img src="https://i.ytimg.com/vi/PFzzWOjdFLY/mqdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/PFzzWOjdFLY/hqdefault.jpg'" alt="خلاصة أجهزة ثالثة إعدادي" loading="lazy" width="480" height="360">
-            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#0d5b52" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
+            <img src="https://i.ytimg.com/vi/PFzzWOjdFLY/mqdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/PFzzWOjdFLY/hqdefault.jpg'" alt="خلاصة أجهزة ثالثة إعدادي" loading="lazy" width="480" height="270">
+            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#1b4dff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
           </span>
           <span class="video-body">
             <span class="video-top"><span class="video-tag">تالتة إعدادي</span><span class="video-dur">١:٠٠</span></span>
@@ -460,8 +465,8 @@
         </a>
         <a class="video reveal" href="https://www.youtube.com/shorts/PXYx1lftXcY" target="_blank" rel="noopener">
           <span class="video-thumb">
-            <img src="https://i.ytimg.com/vi/PXYx1lftXcY/hq720.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/PXYx1lftXcY/hqdefault.jpg'" alt="الجدول الدوري أولى إعدادي" loading="lazy" width="480" height="360">
-            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#0d5b52" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
+            <img src="https://i.ytimg.com/vi/PXYx1lftXcY/hq720.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/PXYx1lftXcY/hqdefault.jpg'" alt="الجدول الدوري أولى إعدادي" loading="lazy" width="480" height="270">
+            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#1b4dff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
           </span>
           <span class="video-body">
             <span class="video-top"><span class="video-tag">أولى إعدادي</span><span class="video-dur">شورت</span></span>
@@ -470,8 +475,8 @@
         </a>
         <a class="video reveal" href="https://www.youtube.com/shorts/eJJ2CwRsJb4" target="_blank" rel="noopener">
           <span class="video-thumb">
-            <img src="https://i.ytimg.com/vi/eJJ2CwRsJb4/hq720.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/eJJ2CwRsJb4/hqdefault.jpg'" alt="أغنية حفظ العناصر" loading="lazy" width="480" height="360">
-            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#0d5b52" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
+            <img src="https://i.ytimg.com/vi/eJJ2CwRsJb4/hq720.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/eJJ2CwRsJb4/hqdefault.jpg'" alt="أغنية حفظ العناصر" loading="lazy" width="480" height="270">
+            <span class="video-play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#1b4dff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
           </span>
           <span class="video-body">
             <span class="video-top"><span class="video-tag">أولى إعدادي</span><span class="video-dur">شورت</span></span>
@@ -496,7 +501,7 @@
             والدروس كلها متاحة على قناة اليوتيوب.
           </p>
           <div class="contact-actions">
-            <a class="btn btn-outline" href="https://www.youtube.com/@doaaelsayed26" target="_blank" rel="noopener">قناة اليوتيوب</a>
+            <a class="btn btn-ghost" href="https://www.youtube.com/@doaaelsayed26" target="_blank" rel="noopener">قناة اليوتيوب</a>
           </div>
         </div>
         <div class="wa-card">
@@ -518,7 +523,7 @@
   <div class="wrap">
     <div class="footer-in">
       <div>
-        <strong style="color:var(--teal-dark)">ميس دعاء السيد</strong>
+        <strong style="color:var(--blue-deep)">ميس دعاء السيد</strong>
         <div style="font-size:.82rem">شرح العلوم · المرحلة الإعدادية وعلوم متكاملة أولى ثانوي</div>
       </div>
       <div class="footer-credit">
