@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FBEEF0">
 <title>La Vie — مركز تجميل رشا المصري</title>
-<meta name="description" content="La Vie Hair and Skin Care — مركز تجميل رشا المصري: مكياج دائم، تركيب رموش، عناية بالبشرة، وعلاج وتجميل الشعر.">
+<meta name="description" content="La Vie Hair and Skin Care — مركز تجميل رشا المصري: مكياج دائم، تركيب رموش، عناية بالبشرة، وعلاج وتجميل الشعر. الحجز بموعد مسبق فقط.">
 <link rel="canonical" href="https://ahmedhassanhamed.github.io/demos/beauty-center/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="La Vie">
@@ -28,401 +28,457 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Noto+Kufi+Arabic:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Marcellus&display=swap" rel="stylesheet">
 <style>
   :root{
-    --plum:#3B1F2A; --plum-2:#4C2937;
+    --plum:#3B1F2A; --plum-2:#4E2A38;
     --rose:#A85570; --rose-deep:#8A3E56; --rose-light:#C77E92; --rose-pale:#E7B9C5;
-    --blush:#FBEEF0; --blush-2:#F7E4E9; --nude:#F8F0EA;
+    --blush:#FBEEF0; --blush-2:#F7E4E9; --nude:#F9F1EA;
     --ivory:#FFFCFB; --gold:#C9A45B; --gold-soft:#EFE0C2;
-    --ink:#3A2A30; --muted:#8C7379; --line:#F0E1E4;
+    --ink:#3A2A30; --muted:#8A7076; --line:rgba(168,85,112,.16);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{
-    background:var(--ivory);color:var(--ink);line-height:1.65;
-    font-family:"Cairo","Noto Sans Arabic","Segoe UI",system-ui,sans-serif;
+    background:var(--ivory);color:var(--ink);line-height:1.7;
+    font-family:"Tajawal","Segoe UI",system-ui,sans-serif;font-weight:400;
     -webkit-font-smoothing:antialiased;overflow-x:hidden;
   }
-  h1,h2,h3,h4,.kufi{font-family:"Noto Kufi Arabic","Cairo",system-ui,sans-serif}
+  h1,h2,h3,h4{font-family:"Tajawal",system-ui,sans-serif;font-weight:800;letter-spacing:-.4px}
   a{text-decoration:none;color:inherit}
-  svg{display:block}
   img{max-width:100%;display:block}
-  .container{width:100%;max-width:1120px;margin:0 auto;padding:0 18px}
+  svg{display:block}
+  .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
   .ltr{direction:ltr;unicode-bidi:isolate}
+  .lat{font-family:"Marcellus",Georgia,serif;letter-spacing:.5px}
 
-  /* header */
-  header{position:sticky;top:0;z-index:60;background:rgba(255,252,251,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(168,85,112,.14)}
-  .nav{height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .brand{display:flex;align-items:center;gap:11px;min-width:0}
-  .brand img{height:30px;width:auto}
-  .brand .divider{width:1px;height:26px;background:var(--rose-pale);flex:none}
-  .brand .name{font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-weight:700;font-size:12.5px;color:var(--plum);line-height:1.35;white-space:nowrap}
-  .brand .sub{font-size:7.5px;letter-spacing:2.2px;color:var(--rose-light);margin-top:2px}
-  .nav-links{display:none}
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:60;background:rgba(255,252,251,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav{height:64px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand img{height:25px;width:auto}
+  .brand .div{width:1px;height:24px;background:var(--rose-pale);flex:none}
+  .brand .name{font-size:11px;font-weight:700;color:var(--plum);line-height:1.25;display:block;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .brand .sub{font-size:7.5px;letter-spacing:2px;color:var(--rose-light);margin-top:1px}
   .nav-cta{
-    display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border-radius:100px;
-    background:linear-gradient(135deg,#C77E92,#A85570 58%,#8A3E56);
-    color:#fff;font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-weight:700;font-size:11.5px;white-space:nowrap;
-    box-shadow:0 10px 22px rgba(168,85,112,.26);
-  }
-
-  /* hero */
-  .hero{
-    position:relative;overflow:hidden;
-    background:
-      radial-gradient(620px 420px at 84% -14%, rgba(231,185,197,.55), transparent 62%),
-      radial-gradient(520px 420px at 6% 108%, rgba(239,224,194,.5), transparent 62%),
-      linear-gradient(158deg,#FFFAF9 0%,#FBEEF0 52%,#F6E2E8 100%);
-    padding:28px 0 34px;
-  }
-  .hero .rays{
-    position:absolute;inset:0;pointer-events:none;
-    background-image:linear-gradient(115deg,rgba(168,85,112,.06) 0 1px,transparent 1px 100%);
-    background-size:28px 28px;
-    -webkit-mask-image:radial-gradient(90% 70% at 70% 0%,#000 8%,transparent 74%);
-    mask-image:radial-gradient(90% 70% at 70% 0%,#000 8%,transparent 74%);
-  }
-  .hero-inner{position:relative;display:grid;grid-template-columns:1fr;gap:26px}
-  .eyebrow{
-    display:inline-flex;align-items:center;gap:7px;border:1px solid var(--rose-pale);
-    border-radius:100px;padding:5px 13px;font-size:10.5px;color:var(--rose-deep);background:#fff;
-    box-shadow:0 4px 12px rgba(168,85,112,.07);
-  }
-  .eyebrow i{width:5px;height:5px;border-radius:50%;background:var(--rose);display:block}
-  h1{font-size:28px;line-height:1.5;font-weight:800;margin-top:15px;color:var(--plum)}
-  h1 em{font-style:normal;color:var(--rose)}
-  .brandline{font-size:12px;color:var(--rose-deep);margin-top:9px;letter-spacing:.2px;font-weight:600}
-  .lead{font-size:13.5px;line-height:1.95;color:#6D565D;margin-top:12px;max-width:520px}
-  .actions{display:flex;flex-direction:column;gap:9px;margin-top:22px;max-width:430px}
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
-    font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-weight:700;font-size:13.5px;padding:14px 20px;
-    transition:transform .15s ease;
-  }
-  .btn:active{transform:translateY(1px)}
-  .btn-rose{background:linear-gradient(135deg,#C77E92,#A85570 58%,#8A3E56);color:#fff;box-shadow:0 14px 28px rgba(168,85,112,.28)}
-  .btn-ghost{background:#fff;color:var(--rose-deep);border:1.5px solid var(--rose-pale)}
-  .appt{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:11.5px;font-weight:700;color:var(--rose-deep);
-    background:#fff;border:1px solid var(--rose-pale);border-radius:100px;padding:5px 12px;box-shadow:0 4px 12px rgba(168,85,112,.07)}
-  .appt svg{width:13px;height:13px}
-  .quote-line{margin-top:20px;font-size:11.5px;color:var(--rose-deep);letter-spacing:.5px;opacity:.9}
-  .panel{position:relative;border-radius:22px;overflow:hidden;min-height:330px;border:1px solid #fff;box-shadow:0 24px 46px rgba(138,62,86,.22)}
-  .panel .photo{position:absolute;inset:0;background-size:cover;background-position:center}
-  .panel .tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 46%,rgba(59,31,42,.55) 100%)}
-  .panel .cap{position:absolute;bottom:12px;right:12px;left:12px;padding:11px 13px;display:flex;align-items:center;gap:9px;
-    background:rgba(255,255,255,.9);backdrop-filter:blur(6px);border-radius:14px}
-  .panel .cap .ic{width:28px;height:28px;flex:none;border-radius:50%;background:linear-gradient(135deg,#C77E92,#8A3E56);display:flex;align-items:center;justify-content:center;color:#fff}
-  .panel .cap b{display:block;font-size:11.5px;font-weight:700;color:var(--plum)}
-  .panel .cap small{display:block;font-size:9.5px;color:var(--muted)}
-
-  /* sections */
-  section.block{padding:40px 0}
-  .sec-head{text-align:center;margin-bottom:22px}
-  .kicker{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:var(--rose-deep);background:var(--blush-2);border-radius:100px;padding:5px 14px}
-  h2{font-size:22px;font-weight:800;margin-top:11px;color:var(--plum)}
-  .sec-head p{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.85}
-
-  .services{background:var(--ivory)}
-  .cards{display:grid;grid-template-columns:1fr;gap:12px}
-  .card{
-    background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;
-    box-shadow:0 10px 24px rgba(138,62,86,.06);position:relative;overflow:hidden;
-  }
-  .card:before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--rose-light),var(--rose-pale) 60%,var(--gold-soft))}
-  .card .ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;
-    background:var(--blush);color:var(--rose-deep)}
-  .card .ic svg{width:22px;height:22px}
-  .card h3{font-size:16px;font-weight:800;margin-bottom:10px;color:var(--rose-deep)}
-  .card ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
-  .card ul li{font-size:11.5px;color:#6D565D;background:#FDF6F7;border:1px solid #F3E2E6;border-radius:100px;padding:5px 10px}
-
-  .steps{background:linear-gradient(165deg,#FDF4F5,#F8E4E9 62%,#FDF4F5)}
-  .steps-grid{display:grid;grid-template-columns:1fr;gap:12px}
-  .step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 20px rgba(138,62,86,.05)}
-  .step .n{font-family:"Cormorant Garamond",serif;font-size:26px;color:var(--rose-light);line-height:1}
-  .step b{display:block;font-size:14px;margin-top:8px;font-weight:700;color:var(--plum)}
-  .step p{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.8}
-
-  .contact{background:var(--ivory)}
-  .contact-card{
-    background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;
-    box-shadow:0 18px 40px rgba(138,62,86,.1);display:grid;grid-template-columns:1fr;
-  }
-  .contact-card .media{min-height:200px;background-size:cover;background-position:center;position:relative}
-  .contact-card .media:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(251,238,240,.06),rgba(59,31,42,.22))}
-  .contact-card .body{padding:22px 18px}
-  .contact-card h3{font-size:18px;font-weight:800;color:var(--plum)}
-  .contact-card p{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.9}
-  .contact-card .num{
-    display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:13px;
-    background:linear-gradient(135deg,#FBF1DC,#EFDFC0);color:var(--plum);border:1px solid #E7D3AE;
-    font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-weight:800;font-size:16px;margin-top:16px;letter-spacing:.5px;
-  }
-  .contact-card .wa{
-    display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:13px;
+    display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:100px;
     background:linear-gradient(135deg,#C77E92,#A85570 58%,#8A3E56);color:#fff;
-    font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-weight:800;font-size:13.5px;margin-top:9px;
-    box-shadow:0 14px 28px rgba(168,85,112,.24);
+    font-weight:700;font-size:11.5px;white-space:nowrap;box-shadow:0 10px 22px rgba(168,85,112,.28);
   }
-  .contact-card .hint{font-size:10.5px;color:#A79297;text-align:center;margin-top:11px}
+  .nav-cta svg{width:14px;height:14px}
 
-  footer{background:linear-gradient(160deg,#3B1F2A,#4C2937);color:#fff;padding:30px 0 0}
-  .foot-top{display:flex;flex-direction:column;gap:20px;padding-bottom:20px}
-  .foot-brand img{height:40px;width:auto;margin-bottom:12px}
-  .foot-brand .nm{font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-size:14px;font-weight:800}
-  .foot-brand p{color:rgba(255,255,255,.62);font-size:12px;line-height:1.9;margin-top:10px;max-width:420px}
-  .foot-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  .foot-col h4{font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-size:12px;font-weight:700;margin-bottom:10px;color:#E9CDD6}
-  .foot-col .row{display:flex;align-items:flex-start;gap:8px;color:rgba(255,255,255,.7);font-size:12px;line-height:1.8;margin-bottom:8px}
-  .foot-col .row svg{opacity:.8;margin-top:3px;flex:none;width:14px;height:14px;color:#E7B9C5}
-  .foot-note{
-    border-top:1px solid rgba(231,185,197,.22);padding:13px 0 16px;
-    display:flex;flex-direction:column;align-items:flex-start;gap:8px;
-    color:rgba(255,255,255,.5);font-size:10.5px;
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;padding:26px 0 0;
+    background:
+      radial-gradient(560px 380px at 88% -12%, rgba(231,185,197,.6), transparent 64%),
+      radial-gradient(460px 360px at 2% 92%, rgba(239,224,194,.55), transparent 66%),
+      linear-gradient(162deg,#FFFAF9 0%,#FBEEF0 54%,#F5DFE6 100%);
   }
-  .foot-note .tag{border:1px solid rgba(231,185,197,.35);color:#F3DCE2;border-radius:100px;padding:4px 12px}
+  .hero .grain{position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(rgba(168,85,112,.14) .5px, transparent .6px);background-size:5px 5px;
+    -webkit-mask-image:radial-gradient(80% 60% at 60% 0%,#000 10%,transparent 76%);
+    mask-image:radial-gradient(80% 60% at 60% 0%,#000 10%,transparent 76%)}
+  .hero-grid{position:relative;display:grid;grid-template-columns:1fr;gap:34px}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--rose-pale);border-radius:100px;
+    padding:5px 13px;font-size:10.5px;font-weight:700;color:var(--rose-deep);background:#fff;box-shadow:0 4px 12px rgba(168,85,112,.08)}
+  .eyebrow i{width:5px;height:5px;border-radius:50%;background:var(--rose);display:block}
+  h1{font-size:clamp(31px,8.2vw,52px);line-height:1.3;margin-top:16px;color:var(--plum)}
+  h1 em{font-style:normal;color:var(--rose);position:relative;white-space:nowrap}
+  h1 em:after{content:"";position:absolute;right:0;left:0;bottom:5px;height:5px;border-radius:4px;
+    background:linear-gradient(90deg,rgba(201,164,91,.55),rgba(168,85,112,.35))}
+  .brandline{font-size:12.5px;font-weight:700;color:var(--rose-deep);margin-top:10px;letter-spacing:.2px}
+  .lead{font-size:14px;line-height:2;color:#6D565D;margin-top:13px;max-width:540px}
+  .lead b{color:var(--rose-deep);font-weight:700}
+  .actions{display:flex;flex-direction:column;gap:9px;margin-top:22px;max-width:420px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;
+    font-weight:700;font-size:14px;padding:14px 20px;transition:transform .15s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:17px;height:17px}
+  .btn-rose{background:linear-gradient(135deg,#C77E92,#A85570 58%,#8A3E56);color:#fff;box-shadow:0 16px 30px -10px rgba(168,85,112,.55)}
+  .btn-ghost{background:#fff;color:var(--rose-deep);border:1.5px solid var(--rose-pale);box-shadow:0 8px 18px rgba(168,85,112,.08)}
+  .appt{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:11.5px;font-weight:700;color:var(--rose-deep);
+    background:#fff;border:1px solid var(--rose-pale);border-radius:100px;padding:5px 12px;box-shadow:0 4px 12px rgba(168,85,112,.08)}
+  .appt svg{width:13px;height:13px}
 
-  @media (max-width:859px){
-    .brand .divider,.brand .name,.brand .sub{display:none}
-    .brand img{height:26px}
-    .nav{height:62px}
+  .shot{position:relative;padding:8px 0 26px}
+  .shot-frame{position:relative;border-radius:28px 28px 28px 96px;overflow:hidden;background:#F7E4E9;
+    border:7px solid #fff;box-shadow:0 34px 60px -22px rgba(138,62,86,.55);transform:rotate(-1.5deg)}
+  .shot-frame img{width:100%;height:auto;display:block}
+  .chips{position:absolute;top:0;right:-6px;display:flex;gap:6px;z-index:3;transform:rotate(-1.5deg)}
+  .chip{background:var(--plum);color:#F7E4E9;font-size:10.5px;font-weight:700;padding:6px 11px;border-radius:100px;
+    box-shadow:0 10px 20px -6px rgba(59,31,42,.55)}
+  .chip.gold{background:linear-gradient(135deg,#D9B96F,#C9A45B);color:#3B1F2A}
+  .cap-strip{position:absolute;bottom:6px;right:-4px;left:26px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+    border-radius:18px;padding:11px 14px;display:flex;gap:11px;align-items:center;box-shadow:0 18px 36px -12px rgba(138,62,86,.4);z-index:3}
+  .cap-strip .ic{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#C77E92,#8A3E56);color:#fff}
+  .cap-strip .ic svg{width:17px;height:17px}
+  .cap-strip b{display:block;font-size:12px;font-weight:800;color:var(--plum)}
+  .cap-strip small{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+
+  /* ---------- services ---------- */
+  .svc{padding:52px 0 34px;background:linear-gradient(180deg,#FFFCFB,#FDF3F5 70%,#FFFCFB)}
+  .sec-head{max-width:560px}
+  .kicker{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:var(--rose-deep);
+    background:var(--blush-2);border-radius:100px;padding:5px 14px}
+  h2{font-size:clamp(23px,5.6vw,34px);color:var(--plum);margin-top:12px;line-height:1.35}
+  h2 span{color:var(--rose)}
+  .sec-head p{color:var(--muted);font-size:13.5px;margin-top:9px;line-height:1.95}
+  .svc-list-wrap{margin-top:26px}
+  .svc-row{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;
+    padding:20px 0;border-top:1px solid var(--line)}
+  .svc-row:last-child{border-bottom:1px solid var(--line)}
+  .svc-n{font-family:"Marcellus",serif;font-size:23px;color:#E3BCC7;line-height:1;align-self:start;padding-top:2px}
+  .svc-row h3{font-size:17px;color:var(--plum);font-weight:800;line-height:1.4}
+  .svc-row ul{list-style:none;display:flex;flex-wrap:wrap;gap:3px 0;margin-top:7px}
+  .svc-row ul li{font-size:12.5px;color:#6D565D;line-height:1.9}
+  .svc-row ul li:after{content:"·";color:#DCAEBD;margin:0 7px}
+  .svc-row ul li:last-child:after{content:"";margin:0}
+  .svc-th{width:58px;height:58px;border-radius:50%;overflow:hidden;flex:none;border:3px solid #fff;
+    box-shadow:0 14px 26px -10px rgba(138,62,86,.5);transform:rotate(-5deg)}
+  .svc-row:nth-child(even) .svc-th{transform:rotate(5deg)}
+  .svc-th img{width:100%;height:100%;object-fit:cover}
+  .svc-note{margin-top:16px;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .svc-note svg{width:14px;height:14px;flex:none;color:var(--rose-light)}
+
+  /* ---------- gallery ---------- */
+  .gal{padding:44px 0 20px}
+  .gal-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:24px}
+  .gal figure{position:relative;border-radius:20px;overflow:hidden;background:#F7E4E9;
+    box-shadow:0 22px 40px -18px rgba(138,62,86,.55)}
+  .gal figure:nth-child(2){transform:translateY(16px)}
+  .gal figure:nth-child(3){transform:translateY(-6px)}
+  .gal figure:nth-child(4){transform:translateY(10px)}
+  .gal img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .gal figcaption{position:absolute;bottom:0;right:0;left:0;padding:22px 11px 9px;font-size:10.5px;font-weight:700;color:#fff;
+    background:linear-gradient(180deg,transparent,rgba(59,31,42,.78))}
+
+  /* ---------- catalogue ---------- */
+  .cat{position:relative;margin-top:44px;padding:54px 0 58px;overflow:hidden;
+    background:linear-gradient(168deg,#3B1F2A 0%,#5A2E3F 56%,#341B25 100%);color:#F6E3E8}
+  .cat .halo{position:absolute;width:420px;height:420px;border-radius:50%;left:-140px;top:-120px;
+    background:radial-gradient(circle,rgba(201,164,91,.35),transparent 66%)}
+  .cat-inner{position:relative;display:grid;gap:28px;align-items:center}
+  .cat-frame{transform:rotate(2deg);border-radius:16px;overflow:hidden;border:8px solid #FFF7F4;
+    box-shadow:0 40px 70px -24px rgba(0,0,0,.75)}
+  .cat-frame img{width:100%}
+  .cat .kicker{background:rgba(255,255,255,.1);color:#F3D9DF}
+  .cat h2{color:#FFF7F4}
+  .cat h2 span{color:#EFC3D0}
+  .cat p{font-size:13.5px;line-height:2;color:#E3C6CE;margin-top:11px;max-width:430px}
+  .cat .mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cat .mini span{font-size:11px;font-weight:700;color:#F6E3E8;border:1px solid rgba(246,227,232,.32);
+    border-radius:100px;padding:5px 11px}
+
+  /* ---------- steps ---------- */
+  .steps{padding:50px 0 40px}
+  .steps-grid{margin-top:24px;display:grid;gap:0}
+  .step{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:18px 0;border-top:1px solid var(--line);align-items:start}
+  .step:last-child{border-bottom:1px solid var(--line)}
+  .step .n{font-family:"Marcellus",serif;font-size:24px;color:#E3BCC7;line-height:1}
+  .step b{display:block;font-size:15px;color:var(--plum);font-weight:800}
+  .step p{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.9}
+
+  /* ---------- contact ---------- */
+  .contact{padding:6px 0 46px}
+  .band{position:relative;overflow:hidden;border-radius:30px;padding:30px 22px 26px;
+    background:linear-gradient(140deg,#8A3E56 0%,#A85570 52%,#C77E92 100%);color:#fff;
+    box-shadow:0 30px 60px -24px rgba(138,62,86,.8)}
+  .band .glow{position:absolute;width:300px;height:300px;border-radius:50%;left:-90px;bottom:-140px;
+    background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%)}
+  .band .k{position:relative;font-size:10.5px;font-weight:800;letter-spacing:1.6px;color:#FFE8EE;opacity:.9}
+  .band h2{position:relative;color:#fff;font-size:clamp(22px,5.4vw,30px);margin-top:8px}
+  .band .num{position:relative;display:block;margin-top:12px;font-family:"Marcellus",serif;font-size:clamp(26px,7.4vw,40px);
+    letter-spacing:2px;color:#fff}
+  .band .acts{position:relative;display:flex;flex-direction:column;gap:9px;margin-top:18px}
+  .btn-white{background:#fff;color:var(--rose-deep);box-shadow:0 14px 26px -12px rgba(59,31,42,.6)}
+  .btn-line{background:rgba(255,255,255,.14);color:#fff;border:1.4px solid rgba(255,255,255,.5)}
+  .band .tags{position:relative;display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+  .band .tags span{font-size:10.5px;font-weight:700;color:#FFEFF3;border:1px solid rgba(255,255,255,.36);border-radius:100px;padding:5px 11px}
+  .band .tags span svg{width:12px;height:12px;display:inline-block;vertical-align:-2px;margin-left:4px}
+
+  /* ---------- footer ---------- */
+  footer{padding:0 0 30px;text-align:center}
+  .foot-note{font-size:10.5px;color:#A99297;line-height:1.9}
+  .foot-note b{color:#8A7076;font-weight:700}
+  .demo-line{margin-top:12px;display:inline-block;font-size:10.5px;font-weight:700;color:var(--rose-deep);
+    background:#FDF3F5;border:1px dashed var(--rose-pale);border-radius:100px;padding:5px 14px}
+
+  /* ---------- reveal ---------- */
+  .rv{opacity:0;transform:translateY(16px)}
+  .js .rv.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.22,.7,.24,1)}
+
+  @media(max-width:759px){.brand .div,.brand .txt{display:none}}
+  @media(min-width:760px){
+    .hero{padding-top:34px}
+    .hero-grid{grid-template-columns:1.02fr .98fr;gap:46px;align-items:center}
+    .actions{flex-direction:row;max-width:none}
+    .btn{padding:14px 22px}
+    .gal-strip{grid-template-columns:repeat(4,1fr);gap:12px}
+    .svc-row{padding:22px 0;gap:18px}
+    .svc-th{width:74px;height:74px}
+    .cat-inner{grid-template-columns:.9fr 1.1fr;gap:46px}
+    .band{padding:38px 34px 34px}
+    .band .acts{flex-direction:row;max-width:420px}
+    .steps-grid{grid-template-columns:repeat(3,1fr);gap:0}
+    .step{grid-template-columns:1fr;border-top:0;border-right:1px solid var(--line);padding:0 18px}
+    .step:first-child{border-right:0;padding-right:0}
+    .step .n{margin-bottom:8px}
   }
-  @media (min-width:860px){
-    .container{padding:0 28px}
-    .nav{height:82px}
-    .brand img{height:38px}
-    .brand .name{font-size:15px}
-    .brand .sub{font-size:8.5px;letter-spacing:2.8px}
-    .nav-links{display:flex;gap:26px;font-size:13px;color:#7C666C;font-weight:600}
-    .nav-links a:hover{color:var(--rose-deep)}
-    .nav-cta{height:44px;padding:0 20px;font-size:13px}
-    .hero{padding:58px 0 66px}
-    .hero-inner{grid-template-columns:1.02fr .98fr;gap:48px;align-items:center}
-    h1{font-size:44px;line-height:1.34;margin-top:18px}
-    .brandline{font-size:14px}
-    .lead{font-size:15px;margin-top:15px}
-    .actions{flex-direction:row;gap:11px;margin-top:26px;max-width:none}
-    .btn{padding:15px 26px;font-size:14px}
-    .quote-line{font-size:13px;margin-top:24px}
-    .panel{min-height:470px;border-radius:26px}
-    .panel .cap{padding:14px 16px}
-    .panel .cap b{font-size:13px}
-    .panel .cap small{font-size:11px}
-    section.block{padding:68px 0}
-    .sec-head{margin-bottom:34px}
-    h2{font-size:31px}
-    .sec-head p{font-size:14px}
-    .cards{grid-template-columns:repeat(2,1fr);gap:20px}
-    .card{padding:26px 24px 22px}
-    .card h3{font-size:18px}
-    .card ul li{font-size:12.5px;padding:6px 12px}
-    .steps-grid{grid-template-columns:repeat(3,1fr);gap:18px}
-    .contact-card{grid-template-columns:1fr 1.1fr;align-items:stretch}
-    .contact-card .media{min-height:100%}
-    .contact-card .body{padding:34px 30px}
-    .contact-card h3{font-size:22px}
-    .foot-top{flex-direction:row;justify-content:space-between;gap:48px}
-    .foot-cols{grid-template-columns:auto auto;gap:44px}
-    .foot-note{flex-direction:row;align-items:center;justify-content:space-between}
+  @media(min-width:1000px){
+    .svc-row{grid-template-columns:auto 1fr auto;gap:26px}
+    .svc-row h3{font-size:19px}
+    .svc-row ul li{font-size:13.5px}
+    .svc-th{width:88px;height:88px}
   }
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.add('js')</script>
 
 <header>
-  <div class="container nav">
-    <div class="brand">
+  <div class="wrap nav">
+    <a class="brand" href="#top">
       <img src="logo-rose.png" alt="La Vie">
-      <span class="divider"></span>
-      <div>
-        <div class="name">مركز تجميل رشا المصري</div>
-        <div class="sub">HAIR &amp; SKIN CARE</div>
-      </div>
-    </div>
-    <nav class="nav-links">
-      <a href="#services">خدماتنا</a>
-      <a href="#steps">الحجز</a>
-      <a href="#contact">تواصل</a>
-    </nav>
-    <a class="nav-cta" href="https://wa.me/201032681511" target="_blank" rel="noopener">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
+      <span class="div"></span>
+      <span class="txt">
+        <span class="name">مركز تجميل رشا المصري</span>
+        <span class="sub lat ltr">HAIR &amp; SKIN CARE</span>
+      </span>
+    </a>
+    <a class="nav-cta" href="https://wa.me/201032681511?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20La%20Vie%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%88%D8%B9%D8%AF" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.4 1.31-1.93 1.36-.53.05-1.03.24-3.47-.72-2.94-1.16-4.79-4.22-4.94-4.42-.14-.19-1.16-1.55-1.16-2.96 0-1.4.73-2.09 1-2.38.24-.29.53-.36.72-.36.19 0 .38.01.55.01.19 0 .43-.05.67.51.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.19.31-.38.53-.19.22-.29.34-.43.55-.14.19-.29.4-.13.68.17.29.72 1.19 1.55 1.93 1.06.95 1.94 1.25 2.22 1.39.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.13.07.72-.17 1.4z"/></svg>
       احجزي على واتساب
     </a>
   </div>
 </header>
 
-<section class="hero">
-  <div class="rays"></div>
-  <div class="container hero-inner">
-    <div>
-      <div class="eyebrow"><i></i>La Vie · مركز تجميل رشا المصري</div>
-      <h1>جمالك <em>يبدأ من هنا</em></h1>
-      <div class="brandline">مكياج دائم · تركيب رموش · عناية بالبشرة · علاج وتجميل الشعر</div>
-      <p class="lead">خدمات تجميل متكاملة للبشرة والشعر والرموش — تنظيف ونضارة بأحدث الأجهزة، مكياج دائم، وفرد وعلاج للشعر.</p>
-      <div class="appt">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
-        الحجز بموعد مسبق فقط
-      </div>
-      <div class="actions">
-        <a class="btn btn-rose" href="https://wa.me/201032681511" target="_blank" rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
-          احجزي ميعادك على واتساب
-        </a>
-        <a class="btn btn-ghost" href="#services">شوفي الخدمات</a>
-      </div>
-      <div class="quote-line">خبرة… ثقة… ذوق راقي</div>
-    </div>
-    <div class="panel">
-      <div class="photo" style="background-image:url('hero.jpg')"></div>
-      <div class="tint"></div>
-      <div class="cap">
-        <div class="ic">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="grain"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><i></i> مركز تجميل نسائي — الحجز بموعد مسبق فقط</span>
+        <h1>جمالك<br>يبدأ <em>من هنا</em></h1>
+        <div class="brandline lat ltr" style="direction:rtl">La Vie Hair &amp; Skin Care — مركز تجميل رشا المصري</div>
+        <p class="lead">
+          مكياج دائم وتركيب رموش وعناية بالبشرة وعلاج الشعر، بمعدات معقّمة وشغل بيتنفّذ
+          <b>بموعد مسبق</b> وبتركيز على كل حالة لوحدها.
+        </p>
+        <div class="actions">
+          <a class="btn btn-rose" href="https://wa.me/201032681511?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20La%20Vie%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%88%D8%B9%D8%AF" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.4 1.31-1.93 1.36-.53.05-1.03.24-3.47-.72-2.94-1.16-4.79-4.22-4.94-4.42-.14-.19-1.16-1.55-1.16-2.96 0-1.4.73-2.09 1-2.38.24-.29.53-.36.72-.36.19 0 .38.01.55.01.19 0 .43-.05.67.51.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.19.31-.38.53-.19.22-.29.34-.43.55-.14.19-.29.4-.13.68.17.29.72 1.19 1.55 1.93 1.06.95 1.94 1.25 2.22 1.39.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.13.07.72-.17 1.4z"/></svg>
+            احجزي على واتساب
+          </a>
+          <a class="btn btn-ghost" href="#services">شوفي الخدمات</a>
         </div>
-        <div>
-          <b>شغل من إيدنا</b>
-          <small>تركيب رموش — من أعمال المركز</small>
+        <span class="appt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>
+          مفتوح بموعد مسبق فقط
+        </span>
+      </div>
+
+      <div class="shot">
+        <div class="shot-frame">
+          <img src="img/lashes.jpg" alt="تركيب رموش — من شغل المركز">
+        </div>
+        <div class="chips">
+          <span class="chip">رموش</span>
+          <span class="chip gold">مكياج دائم</span>
+        </div>
+        <div class="cap-strip">
+          <span class="ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          </span>
+          <span>
+            <b>من شغل المركز</b>
+            <small>رموش · آيلاينر · شفايف · شعر</small>
+          </span>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="block services" id="services">
-  <div class="container">
-    <div class="sec-head">
-      <span class="kicker">خدماتنا</span>
-      <h2>الخدمات</h2>
-      <p>كل اللي بنقدمه في مكان واحد.</p>
-    </div>
-    <div class="cards">
-      <div class="card">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0 3.6-1.4 4.8-.6"/><path d="M3 13c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0 3.6-1.4 4.8-.6"/><path d="M3 18c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0 3.6-1.4 4.8-.6"/></svg></div>
-        <h3>المكياج الدائم</h3>
-        <ul>
-          <li>ميكروبلندنج</li><li>ميكروبليدنج</li><li>لاشين وترميم</li>
-          <li>جلوسات دائمة</li><li>توريد شفايف</li><li>أيلاينر دائم</li><li>حواجب</li><li>ميكب أرتست</li>
-        </ul>
+  <!-- SERVICES -->
+  <section class="svc" id="services">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="kicker">خدماتنا</span>
+        <h2>أربع خدمات، <span>كل واحدة بمقاسها</span></h2>
+        <p>ده اللي مكتوب في كتالوج المركز نفسه — من غير ما نضيف حاجة من عندنا.</p>
       </div>
-      <div class="card">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13c3-6 6-6 9 0s6 6 9 0"/><path d="M2.5 17.5c3-4 6-4 9 0s6 4 9 0"/><circle cx="12" cy="6.5" r="1.6"/></svg></div>
-        <h3>تركيب الرموش</h3>
-        <ul>
-          <li>رموش 3D</li><li>رموش كشمير</li><li>رموش دائمة</li><li>إزالة رموش دائمة</li>
-        </ul>
-      </div>
-      <div class="card">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></div>
-        <h3>العناية بالبشرة</h3>
-        <ul>
-          <li>تنظيف بشرة</li><li>إزالة البثور السودة</li><li>نضارة بجهاز الأكسجين</li>
-          <li>إزالة الحبوب والتصبغات</li><li>ماسكات</li><li>كلينزنج</li><li>تعقيم</li>
-        </ul>
-      </div>
-      <div class="card">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c0-7 3-12 8-12s8 5 8 12"/><path d="M8 19c0-4.5 1.8-7 4-7s4 2.5 4 7"/><path d="M12 19v-4"/></svg></div>
-        <h3>علاج وتجميل الشعر</h3>
-        <ul>
-          <li>فرد وعلاج الشعر</li><li>Chi enviro · Ola blex</li><li>بروتين</li><li>علاج الشعر</li>
-          <li>حمام كريم</li><li>صبغات بدون أمونيا</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
 
-<section class="block steps" id="steps">
-  <div class="container">
-    <div class="sec-head">
-      <span class="kicker">الحجز</span>
-      <h2>إزاي تحجزي</h2>
-      <p>الحجز بموعد مسبق فقط — راسلينا على واتساب ونحدد الميعاد.</p>
-    </div>
-    <div class="steps-grid">
-      <div class="step">
-        <div class="n">01</div>
-        <b>ابعتي رسالة على واتساب</b>
-        <p>اكتبي الخدمة اللي محتاجاها، ونرد عليكِ بالتفاصيل.</p>
-      </div>
-      <div class="step">
-        <div class="n">02</div>
-        <b>نحدد الميعاد</b>
-        <p>نتفق على اليوم والساعة المناسبة ليكِ.</p>
-      </div>
-      <div class="step">
-        <div class="n">03</div>
-        <b>تأكيد الحجز</b>
-        <p>بنأكد الميعاد قبل الزيارة، ونستقبلك في المركز.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="block contact" id="contact">
-  <div class="container">
-    <div class="contact-card">
-      <div class="media" style="background-image:url('work.jpg')"></div>
-      <div class="body">
-        <h3>كلمي مركز تجميل رشا المصري</h3>
-        <p>La Vie Hair and Skin Care — للاستفسار والحجز، راسلينا على واتساب في أي وقت.</p>
-        <div class="appt" style="margin-top:12px">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
-          الحجز بموعد مسبق فقط
-        </div>
-        <a class="num ltr" href="tel:+201032681511">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg>
-          01032681511
-        </a>
-        <a class="wa" href="https://wa.me/201032681511" target="_blank" rel="noopener">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
-          افتحي واتساب
-        </a>
-        <div class="hint">الضغط على الزرار بيفتح واتساب على نفس الرقم</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="container">
-    <div class="foot-top">
-      <div class="foot-brand">
-        <img src="logo-gold.png" alt="La Vie Hair and skin care">
-        <div class="nm">مركز تجميل رشا المصري</div>
-        <p>مكياج دائم، تركيب رموش، عناية بالبشرة، وعلاج وتجميل الشعر. تجميل ومستحضرات تجميل وعناية شخصية — الحجز بموعد مسبق فقط.</p>
-      </div>
-      <div class="foot-cols">
-        <div class="foot-col">
-          <h4>تواصل</h4>
-          <div class="row">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg>
-            <span class="ltr">01032681511</span>
+      <div class="svc-list-wrap">
+        <article class="svc-row rv">
+          <span class="svc-n">01</span>
+          <div>
+            <h3>المكياج الدائم</h3>
+            <ul>
+              <li>ميكروبلندنج</li>
+              <li>ميكروشيدنج</li>
+              <li>آيلاينر وكحل دائم</li>
+              <li>توريد الشفايف</li>
+              <li>حواجب</li>
+            </ul>
           </div>
-          <div class="row">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
-            <span>الحجز على واتساب</span>
+          <span class="svc-th"><img src="img/t-grid.jpg" alt="مكياج دائم"></span>
+        </article>
+
+        <article class="svc-row rv">
+          <span class="svc-n">02</span>
+          <div>
+            <h3>تركيب الرموش</h3>
+            <ul>
+              <li>هير باي هير</li>
+              <li>رموش لمدة شهر</li>
+              <li>رموش لمدة شهرين</li>
+              <li>رموش دائمة</li>
+            </ul>
           </div>
-          <div class="row">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
-            <span>الحجز بموعد مسبق فقط</span>
+          <span class="svc-th"><img src="img/t-eye.jpg" alt="تركيب رموش"></span>
+        </article>
+
+        <article class="svc-row rv">
+          <span class="svc-n">03</span>
+          <div>
+            <h3>العناية بالبشرة</h3>
+            <ul>
+              <li>تنظيف بشرة عميق</li>
+              <li>جلسات ديرما بن</li>
+              <li>نضارة بجهاز الأكسجين</li>
+              <li>إزالة التصبغات وآثار الحبوب</li>
+              <li>إزالة البثور السوداء</li>
+            </ul>
           </div>
-        </div>
-        <div class="foot-col">
-          <h4>الخدمات</h4>
-          <div class="row"><span>المكياج الدائم وميكب أرتست</span></div>
-          <div class="row"><span>تركيب وإزالة الرموش</span></div>
-          <div class="row"><span>تنظيف ونضارة البشرة</span></div>
-          <div class="row"><span>فرد وعلاج الشعر</span></div>
+          <span class="svc-th"><img src="img/t-eye.jpg" alt="عناية بالبشرة"></span>
+        </article>
+
+        <article class="svc-row rv">
+          <span class="svc-n">04</span>
+          <div>
+            <h3>علاج وتجميل الشعر</h3>
+            <ul>
+              <li>علاج الشعر المصبوغ والتالف والمتقصف</li>
+              <li>ترطيب وفرد <span class="ltr">(CHI Enviro / Olaplex)</span></li>
+              <li>علاج القشرة والحد من التساقط</li>
+              <li>صبغات بدون أمونيا</li>
+              <li>منتجات علاجية أصلية للأطفال والحوامل</li>
+            </ul>
+          </div>
+          <span class="svc-th"><img src="img/t-hair.jpg" alt="علاج الشعر"></span>
+        </article>
+      </div>
+
+      <p class="svc-note rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+        الأسعار بتتحدد مع المركز حسب الحالة والخدمة — كلّمي المركز على واتساب.
+      </p>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="gal">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="kicker">من شغل المركز</span>
+        <h2>شغل حقيقي، <span>مش صور ستوك</span></h2>
+      </div>
+      <div class="gal-strip rv">
+        <figure><img src="img/lashes.jpg" alt="رموش"><figcaption>رموش</figcaption></figure>
+        <figure><img src="img/t-eye.jpg" alt="آيلاينر ورموش"><figcaption>آيلاينر ورموش</figcaption></figure>
+        <figure><img src="img/t-grid.jpg" alt="حواجب وشعر"><figcaption>حواجب · آيلاينر · شفايف</figcaption></figure>
+        <figure><img src="img/t-hair.jpg" alt="شعر"><figcaption>علاج وفرد الشعر</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATALOGUE -->
+  <section class="cat">
+    <div class="halo"></div>
+    <div class="wrap cat-inner">
+      <div class="cat-frame rv">
+        <img src="img/catalogue.jpg" alt="كتالوج La Vie — مركز تجميل رشا المصري">
+      </div>
+      <div class="rv">
+        <span class="kicker">الكتالوج</span>
+        <h2>كتالوج <span>La Vie</span> الأصلي</h2>
+        <p>
+          نفس الكتالوج اللي المركز بينزّله على صفحته: الأقسام الأربعة، صور الشغل، وكل التفاصيل.
+          للحجز ومعرفة السعر النهائي، كلّمي المركز على واتساب.
+        </p>
+        <div class="mini">
+          <span>مكياج دائم</span>
+          <span>رموش</span>
+          <span>بشرة</span>
+          <span>شعر</span>
+          <span>تعقيم كامل</span>
         </div>
       </div>
     </div>
-    <div class="foot-note">
-      <span>La Vie · مركز تجميل رشا المصري</span>
-      <span class="tag">معاينة تجريبية</span>
-    </div>
-  </div>
-</footer>
+  </section>
 
+  <!-- STEPS -->
+  <section class="steps" id="steps">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="kicker">الحجز</span>
+        <h2>الحجز في <span>٣ خطوات</span></h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step rv"><span class="n">01</span><div><b>ابعتي رسالة واتساب</b><p>قولّي الخدمة اللي محتاجاها والوقت المناسب ليكي.</p></div></div>
+        <div class="step rv"><span class="n">02</span><div><b>نتفق على الميعاد</b><p>المركز بيأكد الميعاد والسعر قبل الحضور.</p></div></div>
+        <div class="step rv"><span class="n">03</span><div><b>تعالي في ميعادك</b><p>الحجز بموعد مسبق فقط، عشان كل حالة تاخد وقتها.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="band rv">
+        <div class="glow"></div>
+        <span class="k">للحجز والاستفسار</span>
+        <h2>احجزي ميعادك دلوقتي</h2>
+        <span class="num ltr">0103 268 1511</span>
+        <div class="acts">
+          <a class="btn btn-white" href="https://wa.me/201032681511?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20La%20Vie%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%88%D8%B9%D8%AF" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.4 1.31-1.93 1.36-.53.05-1.03.24-3.47-.72-2.94-1.16-4.79-4.22-4.94-4.42-.14-.19-1.16-1.55-1.16-2.96 0-1.4.73-2.09 1-2.38.24-.29.53-.36.72-.36.19 0 .38.01.55.01.19 0 .43-.05.67.51.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.19.31-.38.53-.19.22-.29.34-.43.55-.14.19-.29.4-.13.68.17.29.72 1.19 1.55 1.93 1.06.95 1.94 1.25 2.22 1.39.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.13.07.72-.17 1.4z"/></svg>
+            واتساب المركز
+          </a>
+          <a class="btn btn-line" href="tel:+201032681511">اتصال</a>
+        </div>
+        <div class="tags">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>تعقيم كامل</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>موعد مسبق فقط</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>منتجات أصلية</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p class="foot-note">
+        <b>La Vie</b> — مركز تجميل رشا المصري · <span class="lat ltr">Hair &amp; Skin Care</span><br>
+        الاسم والخدمات والصور من كتالوج المركز.
+      </p>
+      <span class="demo-line">معاينة تجريبية</span>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var els=[].slice.call(document.querySelectorAll('.rv'));
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(en){
+    en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}});
+  },{rootMargin:'0px 0px -8% 0px',threshold:.06});
+  els.forEach(function(e){io.observe(e)});
+  setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},2500);
+})();
+</script>
 </body>
 </html>
