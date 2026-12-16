@@ -285,8 +285,53 @@
     $$(".reveal:not(.in)").forEach(function (el) { io.observe(el); });
   }
 
+  /* ---------- لايت بوكس الصور ---------- */
+  function openLightbox(src, caption) {
+    var lb = $("#lightbox");
+    var img = $("#lightboxImg");
+    img.src = src;
+    img.alt = caption;
+    $("#lightboxCap").textContent = caption;
+    lb.hidden = false;
+    lb.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(function () { lb.classList.add("open"); });
+    document.body.style.overflow = "hidden";
+    $("#lightboxClose").focus();
+  }
+  function closeLightbox() {
+    var lb = $("#lightbox");
+    lb.classList.remove("open");
+    lb.setAttribute("aria-hidden", "true");
+    setTimeout(function () { lb.hidden = true; $("#lightboxImg").src = ""; }, 220);
+    document.body.style.overflow = "";
+  }
+
+  /* ---------- الفرع ---------- */
+  function initLocation() {
+    var addr = $("#locAddress"), hrs = $("#locHours"), btn = $("#locBtn");
+    if (!addr) return;
+    if (STORE.address) { addr.textContent = STORE.address; addr.removeAttribute("data-placeholder"); }
+    if (STORE.hours) { hrs.textContent = STORE.hours; hrs.removeAttribute("data-placeholder"); }
+    if (STORE.mapsUrl) {
+      btn.href = STORE.mapsUrl;
+      btn.target = "_blank";
+      btn.rel = "noopener";
+      btn.classList.remove("is-placeholder");
+      var note = $(".loc-note"); if (note) note.hidden = true;
+    } else {
+      btn.classList.add("is-placeholder");
+      btn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        toast("العنوان ولينك الخرائط لسه مش متحددين");
+      });
+    }
+  }
+
   /* ---------- تشغيل ---------- */
   document.addEventListener("click", function (e) {
+    var zoom = e.target.closest(".card-media img");
+    if (zoom) { openLightbox(zoom.getAttribute("src"), zoom.getAttribute("alt")); return; }
+
     var add = e.target.closest("[data-add]");
     if (add) { addToCart(add.getAttribute("data-add")); return; }
 
@@ -302,10 +347,16 @@
     if (!cartCount()) return;
     goWhatsApp(orderMessage());
   });
+  $("#lightbox").addEventListener("click", function (e) {
+    if (e.target === $("#lightbox") || e.target.closest("#lightboxClose")) closeLightbox();
+  });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && $("#cart").classList.contains("open")) closeCart();
+    if (e.key !== "Escape") return;
+    if (!$("#lightbox").hidden) { closeLightbox(); return; }
+    if ($("#cart").classList.contains("open")) closeCart();
   });
 
+  initLocation();
   renderCats();
   renderFilters();
   renderGrid();

@@ -31,7 +31,7 @@
   <div class="wrap head-inner">
     <a class="brand" href="#top" aria-label="نبتة — الرئيسية">
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" role="img"><path d="M16 28c0-7 0-11 0-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 15C10 15 6 11 6 5c6 0 10 4 10 10Z" fill="currentColor"/><path d="M16 19c6 0 10-4 10-10-6 0-10 4-10 10Z" fill="currentColor" opacity=".72"/></svg>
+        <svg viewBox="0 0 32 32" role="img" aria-label="نبتة"><path d="M16 27.8V15.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 17.4c-5.1 0-8.9-3.8-8.9-8.9 5.1 0 8.9 3.8 8.9 8.9Z" fill="currentColor"/><path d="M16 17.4c5.1 0 8.9-3.8 8.9-8.9-5.1 0-8.9 3.8-8.9 8.9Z" fill="currentColor" opacity=".6"/></svg>
       </span>
       <span class="brand-text">
         <strong>نبتة</strong>
@@ -45,6 +45,7 @@
       <a href="#care">العناية</a>
       <a href="#delivery">التوصيل</a>
       <a href="#about">مين إحنا</a>
+      <a href="#location">المشتل</a>
     </nav>
 
     <div class="head-actions">
@@ -53,7 +54,7 @@
         <span>توصيل للقاهرة والجيزة</span>
       </a>
       <button class="cart-btn" id="cartBtn" type="button" aria-controls="cart" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 7a2.8 2.8 0 0 1 5.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 4h2.3l2.2 9.7a2 2 0 0 0 1.95 1.55h7.9a2 2 0 0 0 1.95-1.5L20.6 7.2H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.6" cy="19.1" r="1.6" fill="currentColor"/><circle cx="17.4" cy="19.1" r="1.6" fill="currentColor"/></svg>
         <span class="cart-label">السلة</span>
         <span class="cart-count" id="cartCount" hidden>0</span>
       </button>
@@ -189,24 +190,52 @@
   <section class="section" id="about">
     <div class="wrap about-inner">
       <div class="about-media">
-        <img src="img/owner.webp" width="800" height="800" alt="صاحب المتجر" loading="lazy">
-        <span class="about-badge">مهندس زراعي</span>
+        <img src="img/owner.webp" width="900" height="900" alt="صاحب المتجر — مهندس زراعي" loading="lazy">
+        <span class="about-badge">خبرة ٢٦ سنة</span>
       </div>
       <div class="about-copy">
+        <p class="eyebrow">مهندس زراعي · متاح للاستشارات</p>
         <h2>مين إحنا</h2>
         <p>
-          نبتة بدأت من البيت. والدي مهندس زراعي، ومن صغري وهو بيتعامل مع النباتات:
-          يختار النوع المناسب، يعرف إمتى تسقي وإمتى تسيبها في حالها.
+          إحنا متجر نباتات زينة، وبنختار كل نبتة بنفسنا قبل ما توصلك: نوعها، حالتها،
+          والأصيص اللي تطلع فيه. وشغلنا مش بيخلص عند التسليم — بنفضل نجاوبك على
+          أسئلة الري والضوء والتقليم بعد كده.
         </p>
         <p>
-          الفكرة إننا نقرّب الخبرة دي منك في مكان واحد: تشكيلة مختارة بنشوفها بعيننا قبل
-          ما نوفرها لك، ونصيحة صادقة قبل ما تشتري — مش بس نبيع وخلاص.
+          عندنا ٢٦ سنة خبرة في المجال، ومتاحين للاستشارات الزراعية: لو مش عارف تختار
+          نبتة لمكان معين، أو عندك نبتة تعبانة وعايز تعرف تعمل إيه — كلّمنا.
         </p>
         <ul class="about-list">
-          <li>تشكيلة مختارة من النباتات والأصص</li>
-          <li>نصيحة عن الري والضوء حسب مكانك</li>
-          <li>توصيل لباب البيت في القاهرة والجيزة</li>
+          <li>خبرة ٢٦ سنة في مجال النباتات</li>
+          <li>استشارات زراعية قبل الشراء وبعده</li>
+          <li>تشكيلة مختارة وتوصيل للقاهرة والجيزة</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="location">
+    <div class="wrap loc-inner">
+      <div class="loc-copy">
+        <h2>زور المشتل</h2>
+        <p>لو عايز تشوف النباتات على الطبيعة وتختار بنفسك، تقدر تزورنا في المشتل.</p>
+        <div class="loc-card">
+          <span class="loc-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+          </span>
+          <div>
+            <strong id="locAddress" data-placeholder="true">العنوان هيتحط هنا</strong>
+            <span id="locHours" data-placeholder="true">مواعيد الزيارة هتتحط هنا</span>
+          </div>
+        </div>
+        <a class="btn btn-primary loc-btn" id="locBtn" href="#" data-maps>زور المشتل على خرائط جوجل</a>
+        <p class="loc-note">العنوان ولينك الخرائط بيتحددوا من ملف البيانات.</p>
+      </div>
+      <div class="loc-media" aria-hidden="true">
+        <div class="loc-map">
+          <svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>الموقع على الخريطة</span>
+        </div>
       </div>
     </div>
   </section>
@@ -253,7 +282,7 @@
   <div class="wrap foot-inner">
     <div class="foot-brand">
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32"><path d="M16 28c0-7 0-11 0-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 15C10 15 6 11 6 5c6 0 10 4 10 10Z" fill="currentColor"/><path d="M16 19c6 0 10-4 10-10-6 0-10 4-10 10Z" fill="currentColor" opacity=".72"/></svg>
+        <svg viewBox="0 0 32 32" role="img" aria-label="نبتة"><path d="M16 27.8V15.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 17.4c-5.1 0-8.9-3.8-8.9-8.9 5.1 0 8.9 3.8 8.9 8.9Z" fill="currentColor"/><path d="M16 17.4c5.1 0 8.9-3.8 8.9-8.9-5.1 0-8.9 3.8-8.9 8.9Z" fill="currentColor" opacity=".6"/></svg>
       </span>
       <div>
         <strong>نبتة</strong>
@@ -266,13 +295,25 @@
       <a href="#care">العناية</a>
       <a href="#delivery">التوصيل والضمان</a>
       <a href="#about">مين إحنا</a>
+      <a href="#location">زور المشتل</a>
     </nav>
     <p class="foot-note">صور النباتات من Pexels بترخيص حر.</p>
+    <p class="foot-credit">تطوير <a href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">أحمد حسن</a></p>
   </div>
   <div class="demo-bar">
     <span>نموذج تجريبي</span> — الصفحة دي عرض تصميم مبدئي، والأسعار وبيانات التوصيل بتتحدد مع صاحب المتجر.
   </div>
 </footer>
+
+<div class="lightbox" id="lightbox" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="صورة النبات">
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="اقفل الصورة">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <figure class="lightbox-fig">
+    <img id="lightboxImg" src="" alt="">
+    <figcaption id="lightboxCap"></figcaption>
+  </figure>
+</div>
 
 <div class="scrim" id="scrim" hidden></div>
 
