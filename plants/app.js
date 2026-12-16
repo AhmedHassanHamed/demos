@@ -257,7 +257,7 @@
     });
     if (ids.length && priced === qty) {
       lines.push("", "الإجمالي المبدئي: " + money(total));
-      lines.push("(الأسعار مبدئية وبتتأكد مع الفريق)");
+      lines.push("(الأسعار مبدئية وبتتأكد قبل الشحن)");
     }
     lines.push("", "ممكن تأكدولي السعر النهائي والتوصيل؟");
     return lines.join("\n");
