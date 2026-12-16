@@ -19,6 +19,10 @@ const STORE = {
   currency: "ج.م",
   priceFallback: "حسب النوع",
   priceNote: "سعر مبدئي",
+  // عنوان المشتل ولينك خرائط جوجل ومواعيد الزيارة — فاضيين لحد ما تتحدد
+  address: "",
+  mapsUrl: "",
+  hours: "",
 };
 
 const CATEGORIES = [
