@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#075A90">
 <title>عقارات اكتوبر وزايد — بيع وشراء وتأجير الوحدات</title>
-<meta name="description" content="عقارات اكتوبر وزايد — وحدات سكنية وإدارية وتجارية في ٦ أكتوبر والشيخ زايد، بمعاينة على الأرض وورق واضح. للحجز والاستفسار على واتساب.">
+<meta name="description" content="وحدات سكنية وإدارية وتجارية في ٦ أكتوبر والشيخ زايد، بمعاينة على الأرض وورق واضح قبل أي جدية.">
 <link rel="canonical" href="https://ahmedhassanhamed.github.io/demos/october-zayed/">
+<meta name="theme-color" content="#0A1C26">
+
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="عقارات اكتوبر وزايد">
 <meta property="og:locale" content="ar_EG">
@@ -23,414 +24,598 @@
 <meta name="twitter:title" content="عقارات اكتوبر وزايد">
 <meta name="twitter:description" content="وحدات سكنية وإدارية وتجارية في ٦ أكتوبر والشيخ زايد، بمعاينة على الأرض وورق واضح قبل أي جدية.">
 <meta name="twitter:image" content="https://ahmedhassanhamed.github.io/demos/october-zayed/og-image.png">
+
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Noto+Kufi+Arabic:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+
 <style>
-  :root{
-    --navy:#075A90; --navy-dark:#064A76; --navy-deep:#04314F;
-    --orange:#E96013; --orange-soft:#FDEDE3;
-    --tint:#E6EEF4; --tint2:#F6F9FB;
-    --ink:#16233A; --muted:#5B6679; --line:#E3E8F0;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{background:#fff;color:var(--ink);line-height:1.65;
-    font-family:"Cairo","Noto Sans Arabic","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-  h1,h2,h3,h4,.kufi{font-family:"Noto Kufi Arabic","Cairo",system-ui,sans-serif}
-  a{text-decoration:none;color:inherit}
-  svg{display:block}
-  img{max-width:100%;display:block}
-  .container{width:100%;max-width:1120px;margin:0 auto;padding:0 18px}
-  .ltr{direction:ltr;unicode-bidi:isolate}
+:root{
+  --ink:#0A1C26;
+  --ink-2:#0E2A36;
+  --ink-3:#123542;
+  --copper:#C4713C;
+  --copper-2:#E4A173;
+  --copper-3:#8E4B24;
+  --paper:#FBF8F4;
+  --sand:#F1E8DC;
+  --text:#16262E;
+  --muted:#5C6E76;
+  --line:rgba(10,28,38,.12);
+  --line-2:rgba(10,28,38,.07);
+  --sh-1:0 1px 2px rgba(10,28,38,.06), 0 14px 30px -16px rgba(10,28,38,.28);
+  --sh-2:0 2px 4px rgba(10,28,38,.05), 0 22px 44px -20px rgba(10,28,38,.32), 0 60px 90px -50px rgba(10,28,38,.55);
+  --sh-3:0 1px 0 rgba(255,255,255,.30) inset, 0 10px 22px -10px rgba(184,101,47,.55), 0 30px 60px -30px rgba(142,75,36,.65);
+  --disp:'Tajawal','IBM Plex Sans Arabic',system-ui,sans-serif;
+  --body:'IBM Plex Sans Arabic',system-ui,sans-serif;
+  --r:28px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--text);
+  font-family:var(--body);font-weight:400;font-size:17px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1140px;margin-inline:auto;padding-inline:clamp(18px,4vw,34px)}
 
-  header{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-  .nav{height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .brand{display:flex;align-items:center;gap:10px;min-width:0}
-  .logo{width:38px;height:38px;flex:none;border-radius:11px;background:linear-gradient(145deg,var(--navy),var(--navy-dark));
-    color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-weight:800;font-size:12.5px;letter-spacing:.5px}
-  .brand .name{font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.25;white-space:nowrap}
-  .brand .latin{font-size:7.5px;letter-spacing:1.8px;color:#8A94A6;margin-top:2px}
-  .nav-links{display:none}
-  .nav-cta{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border-radius:100px;
-    background:linear-gradient(135deg,#F0752A,#E96013 60%,#C74E08);color:#fff;
-    font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-weight:700;font-size:11.5px;white-space:nowrap;
-    box-shadow:0 10px 22px rgba(233,96,19,.25)}
+/* ---------- top bar ---------- */
+.topbar{
+  position:fixed;inset-inline:0;top:0;z-index:80;
+  transition:background .35s ease, box-shadow .35s ease, backdrop-filter .35s ease, border-color .35s;
+  border-bottom:1px solid transparent;
+}
+.topbar.stuck{
+  background:rgba(10,28,38,.82);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);
+  backdrop-filter:blur(18px) saturate(1.3);
+  border-bottom-color:rgba(255,255,255,.09);
+  box-shadow:0 18px 40px -28px rgba(0,0,0,.8);
+}
+.bar-inner{display:flex;align-items:center;gap:clamp(14px,3vw,40px);padding-block:14px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff}
+.mark{
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  font-family:var(--disp);font-weight:900;font-size:19px;color:#fff;letter-spacing:.02em;
+  background:linear-gradient(160deg,#D9884F 0%,#C4713C 45%,#8E4B24 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.45) inset, 0 8px 18px -8px rgba(0,0,0,.6);
+}
+.brand-txt strong{display:block;font-family:var(--disp);font-weight:800;font-size:17px;line-height:1.3}
+.brand-txt span{display:block;font-size:10.5px;letter-spacing:.22em;color:rgba(255,255,255,.55);text-transform:uppercase}
+.nav{display:flex;gap:clamp(14px,2.4vw,30px);margin-inline:auto}
+.nav a{font-size:15px;color:rgba(255,255,255,.78);position:relative;padding-block:6px;transition:color .25s}
+.nav a:after{content:'';position:absolute;inset-inline:0;bottom:0;height:1.5px;background:var(--copper-2);transform:scaleX(0);transform-origin:right;transition:transform .3s}
+.nav a:hover{color:#fff}
+.nav a:hover:after{transform:scaleX(1)}
+.bar-cta{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:13px;
+  font-family:var(--disp);font-weight:700;font-size:14.5px;color:#fff;
+  background:linear-gradient(180deg,#D5834C,#B8652F);
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 10px 20px -12px rgba(0,0,0,.8);
+  transition:transform .25s, box-shadow .25s;
+}
+.bar-cta:hover{transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 16px 26px -12px rgba(0,0,0,.85)}
+.bar-cta svg{width:17px;height:17px}
 
-  .hero{position:relative;overflow:hidden;color:#fff;padding:28px 0 34px;
-    background:radial-gradient(620px 420px at 86% -12%,rgba(255,255,255,.13),transparent 62%),
-               linear-gradient(158deg,var(--navy-deep) 0%,var(--navy) 56%,var(--navy-dark) 100%)}
-  .hero .grid-bg{position:absolute;inset:0;pointer-events:none;
-    background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
-    background-size:38px 38px;
-    -webkit-mask-image:radial-gradient(120% 80% at 72% 8%,#000 22%,transparent 78%);
-    mask-image:radial-gradient(120% 80% at 72% 8%,#000 22%,transparent 78%)}
-  .hero-inner{position:relative;display:grid;grid-template-columns:1fr;gap:26px}
-  .eyebrow{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.3);border-radius:100px;
-    padding:5px 12px;font-size:11px;color:rgba(255,255,255,.92);background:rgba(255,255,255,.07)}
-  .eyebrow i{width:5px;height:5px;border-radius:50%;background:var(--orange);display:block}
-  h1{font-size:27px;line-height:1.55;font-weight:800;margin-top:16px}
-  h1 em{font-style:normal;color:#FFB37A}
-  .lead{font-size:13.5px;line-height:1.95;color:rgba(255,255,255,.8);margin-top:13px;max-width:520px}
-  .actions{display:flex;flex-direction:column;gap:9px;margin-top:22px;max-width:430px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
-    font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-weight:700;font-size:13.5px;padding:14px 20px;transition:transform .15s ease}
-  .btn:active{transform:translateY(1px)}
-  .btn-orange{background:linear-gradient(135deg,#F0752A,#E96013 60%,#C74E08);color:#fff;box-shadow:0 14px 28px rgba(0,0,0,.26)}
-  .btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.48)}
-  .trust{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:20px;font-size:11.5px;color:rgba(255,255,255,.76)}
-  .trust span{display:inline-flex;align-items:center;gap:5px}
-  .panel{position:relative;border-radius:22px;overflow:hidden;min-height:330px;border:1px solid rgba(255,255,255,.24);box-shadow:0 24px 46px rgba(0,0,0,.34)}
-  .panel .photo{position:absolute;inset:0;background-size:cover;background-position:center}
-  .panel .tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,49,79,.04) 44%,rgba(4,49,79,.72) 100%)}
-  .panel .cap{position:absolute;bottom:12px;right:12px;left:12px;padding:11px 13px;display:flex;align-items:center;gap:9px;
-    background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-radius:14px}
-  .panel .cap .ic{width:28px;height:28px;flex:none;border-radius:50%;background:linear-gradient(135deg,#F0752A,#C74E08);display:flex;align-items:center;justify-content:center;color:#fff}
-  .panel .cap b{display:block;font-size:11.5px;font-weight:700;color:var(--ink)}
-  .panel .cap small{display:block;font-size:9.5px;color:var(--muted)}
+/* ---------- hero ---------- */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);padding-top:clamp(112px,15vh,168px);padding-bottom:clamp(96px,12vw,150px)}
+.hero-media{position:absolute;inset:-2% -2% -6% -2%;z-index:-3}
+.hero-media img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);filter:saturate(1.02) contrast(1.04)}
+.hero:before{
+  content:'';position:absolute;inset:0;z-index:-2;
+  background:
+    radial-gradient(120% 90% at 88% 8%, rgba(196,113,60,.34) 0%, rgba(196,113,60,0) 55%),
+    linear-gradient(180deg, rgba(8,20,28,.90) 0%, rgba(8,20,28,.60) 42%, rgba(8,20,28,.94) 100%);
+}
+.hero:after{
+  content:'';position:absolute;inset:0;z-index:-1;opacity:.20;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+.hero-inner{position:relative;z-index:2}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;color:rgba(255,255,255,.82);
+  font-size:13px;letter-spacing:.02em;padding:8px 16px;border-radius:999px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--copper-2);box-shadow:0 0 0 4px rgba(228,161,115,.18)}
+h1{
+  color:#fff;font-size:clamp(36px,6.1vw,72px);font-weight:900;line-height:1.12;
+  margin:26px 0 0;text-wrap:balance;text-shadow:0 2px 30px rgba(4,12,18,.35);
+}
+h1 .hl{color:var(--copper-2)}
+.lede{color:rgba(255,255,255,.84);font-size:clamp(15px,1.6vw,18.5px);font-weight:300;line-height:1.95;margin-top:24px;max-width:52ch;text-shadow:0 1px 20px rgba(4,12,18,.55)}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:clamp(28px,4vw,44px)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  font-family:var(--disp);font-weight:700;font-size:16.5px;
+  padding:17px 30px;border-radius:16px;position:relative;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s, background .28s, border-color .28s;
+}
+.btn svg{width:19px;height:19px;flex:none}
+.btn-primary{
+  color:#fff;background:linear-gradient(180deg,#D9884F 0%,#C4713C 55%,#A95A2B 100%);
+  box-shadow:var(--sh-3);
+}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 16px 30px -12px rgba(184,101,47,.6), 0 40px 70px -34px rgba(142,75,36,.8)}
+.btn-primary:active{transform:translateY(0)}
+.btn-ghost{
+  color:#fff;border:1px solid rgba(255,255,255,.30);
+  background:rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 1px 0 rgba(255,255,255,.14) inset;
+}
+.btn-ghost:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45);transform:translateY(-3px)}
 
-  section.block{padding:40px 0}
-  .sec-head{text-align:center;margin-bottom:22px}
-  .kicker{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:var(--navy);background:var(--tint);border-radius:100px;padding:5px 14px}
-  h2{font-size:22px;font-weight:800;margin-top:11px}
-  .sec-head p{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.85}
+/* floating strip overlapping hero edge */
+.strip{position:relative;z-index:5;margin-top:clamp(-92px,-8vw,-64px)}
+.strip-card{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+  border-radius:var(--r);overflow:hidden;
+  background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(250,245,238,.94));
+  box-shadow:var(--sh-2);
+  border:1px solid rgba(255,255,255,.6);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+}
+.strip-item{display:flex;align-items:center;gap:13px;padding:clamp(20px,2.6vw,30px) clamp(16px,2.4vw,30px);border-inline-start:1px solid var(--line-2)}
+.strip-item:first-child{border-inline-start:0}
+.strip-item svg{width:26px;height:26px;flex:none;color:var(--copper)}
+.strip-item b{display:block;font-family:var(--disp);font-weight:800;font-size:clamp(14.5px,1.5vw,17px);color:var(--ink)}
+.strip-item span{display:block;font-size:12.5px;color:var(--muted);line-height:1.5}
 
-  .units{background:var(--tint2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .cards{display:grid;grid-template-columns:1fr;gap:12px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;box-shadow:0 10px 24px rgba(22,35,58,.06);position:relative;overflow:hidden}
-  .card:before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--navy),var(--orange))}
-  .card .ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;background:var(--tint);color:var(--navy)}
-  .card .ic svg{width:22px;height:22px}
-  .card h3{font-size:16px;font-weight:800;margin-bottom:8px}
-  .card p{color:var(--muted);font-size:13px;line-height:1.85}
-  .card ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
-  .card ul li{font-size:11.5px;color:#4A5568;background:#F7FAFC;border:1px solid #E9EFF5;border-radius:100px;padding:5px 10px}
-  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
-  .chip{background:#fff;border:1px solid var(--line);border-radius:100px;padding:6px 12px;font-size:11.5px;color:#4A5568}
+/* ---------- section shell ---------- */
+section{position:relative}
+.sec{padding-block:clamp(64px,9vw,124px)}
+.kicker{
+  display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:500;
+  letter-spacing:.05em;color:var(--copper-3);
+}
+.kicker:before{content:'';width:34px;height:1px;background:currentColor;opacity:.55}
+.sec-head h2{font-size:clamp(29px,4vw,50px);margin-top:16px;color:var(--ink);max-width:20ch}
+.sec-head p{margin-top:16px;color:var(--muted);font-weight:300;font-size:clamp(15px,1.5vw,17.5px);max-width:46ch}
 
-  .why-grid{display:grid;grid-template-columns:1fr;gap:18px}
-  .why-item + .why-item{border-top:1px solid var(--line);padding-top:18px}
-  .why-item .ic{width:42px;height:42px;border-radius:13px;margin-bottom:12px;color:#fff;
-    background:linear-gradient(150deg,var(--navy),var(--navy-dark));display:flex;align-items:center;justify-content:center}
-  .why-item .ic svg{width:21px;height:21px}
-  .why-item h3{font-size:15px;font-weight:700;margin-bottom:7px}
-  .why-item p{color:var(--muted);font-size:13px;line-height:1.85}
+/* ---------- units ---------- */
+.units{background:var(--paper);padding-bottom:0;position:relative;overflow:hidden}
+.units:before{
+  content:'';position:absolute;top:-180px;inset-inline-start:-8%;width:560px;height:560px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(196,113,60,.13),transparent 70%);filter:blur(12px);pointer-events:none;
+}
+.unit-list{list-style:none;margin:clamp(34px,4.6vw,58px) 0 0;padding:0;position:relative}
+.unit-row{
+  display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:start;
+  gap:clamp(14px,4vw,64px);padding:clamp(26px,3.2vw,42px) 0;
+  border-top:1px solid var(--line);
+  transition:background .45s ease;
+}
+.unit-row:last-child{border-bottom:1px solid var(--line)}
+.unit-row:hover{background:linear-gradient(270deg,rgba(196,113,60,.055),rgba(196,113,60,0) 62%)}
+.idx{
+  display:inline-flex;align-items:center;gap:11px;margin-bottom:12px;
+}
+.idx b{font-family:var(--disp);font-weight:800;font-size:15px;color:var(--copper);letter-spacing:.02em;line-height:1}
+.idx i{display:block;width:28px;height:1px;background:rgba(196,113,60,.5)}
+.unit-row h3{font-size:clamp(20px,2.4vw,28px);color:var(--ink)}
+.unit-row p{color:var(--muted);font-weight:300;font-size:clamp(14.5px,1.4vw,16.5px);line-height:1.85;max-width:46ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:18px 0 0}
+.tags li{font-size:12.5px;color:var(--copper-3);border:1px solid rgba(196,113,60,.28);background:rgba(196,113,60,.05);border-radius:999px;padding:5px 13px}
 
-  .place{background:var(--tint2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .place-card{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 16px 36px rgba(22,35,58,.07);
-    display:grid;grid-template-columns:1fr}
-  .place-card .map{height:180px;position:relative;background:#E9F0F5}
-  .place-card .map svg{width:100%;height:100%}
-  .place-card .pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--navy)}
-  .place-card .body{padding:20px 18px}
-  .place-card h3{font-size:17px;font-weight:800}
-  .place-card p{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.9}
-  .place-card .row{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:10px;color:#3C4A5E}
-  .place-card .row svg{width:14px;height:14px;color:var(--orange);flex:none}
+/* ---------- why (dark band, overlapping media) ---------- */
+.why{
+  margin-top:clamp(56px,7vw,96px);
+  background:
+    radial-gradient(90% 70% at 12% 0%, rgba(196,113,60,.20) 0%, rgba(196,113,60,0) 60%),
+    linear-gradient(170deg, var(--ink) 0%, var(--ink-2) 60%, #0B222C 100%);
+  border-radius:clamp(34px,4vw,54px) clamp(34px,4vw,54px) 0 0;
+  padding-block:clamp(64px,8vw,110px) clamp(70px,9vw,120px);
+  color:#fff;overflow:hidden;
+}
+.why:before{
+  content:'';position:absolute;inset-inline-start:-8%;top:-30%;width:56%;height:120%;
+  background:radial-gradient(closest-side, rgba(228,161,115,.18), transparent 70%);
+  filter:blur(20px);pointer-events:none;
+}
+.why-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(30px,5vw,72px);align-items:center;position:relative}
+.why-media{position:relative;transform:translateY(clamp(-88px,-8vw,-56px)) rotate(-1.2deg)}
+.why-media .frame{
+  border-radius:22px;overflow:hidden;box-shadow:0 3px 6px rgba(0,0,0,.18), 0 30px 60px -24px rgba(0,0,0,.6), 0 80px 120px -60px rgba(0,0,0,.8);
+  border:1px solid rgba(255,255,255,.16);
+}
+.why-media img{width:100%;height:clamp(260px,34vw,430px);object-fit:cover}
+.why-media .badge{
+  position:absolute;inset-inline-end:-14px;bottom:-26px;
+  background:linear-gradient(180deg,#FBF8F4,#F1E8DC);color:var(--ink);
+  border-radius:18px;padding:14px 20px;box-shadow:var(--sh-2);border:1px solid #fff;
+  display:flex;align-items:center;gap:11px;
+}
+.why-media .badge b{font-family:var(--disp);font-weight:800;font-size:15px;line-height:1.3}
+.why-media .badge span{display:block;font-size:11.5px;color:var(--muted)}
+.why-media .badge i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(196,113,60,.14);color:var(--copper-3)}
+.why-copy .kicker{color:var(--copper-2)}
+.why-copy h2{color:#fff;font-size:clamp(28px,3.8vw,46px);margin-top:16px}
+.why-copy>p{color:rgba(255,255,255,.72);font-weight:300;margin-top:14px;max-width:42ch}
+.feats{list-style:none;margin:clamp(26px,3.4vw,40px) 0 0;padding:0}
+.feats li{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:20px 0;border-top:1px solid rgba(255,255,255,.12)}
+.feats li:last-child{border-bottom:1px solid rgba(255,255,255,.12)}
+.feats b{font-family:var(--disp);font-weight:800;font-size:17px;display:block}
+.feats p{color:rgba(255,255,255,.66);font-weight:300;font-size:14.5px;margin-top:5px;line-height:1.8}
+.feats .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(228,161,115,.14);color:var(--copper-2);border:1px solid rgba(228,161,115,.24)}
+.feats .dot svg{width:16px;height:16px}
 
-  .contact{background:#fff}
-  .contact-card{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(22,35,58,.09);
-    display:grid;grid-template-columns:1fr}
-  .contact-card .media{min-height:200px;background-size:cover;background-position:center;position:relative}
-  .contact-card .media:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,90,144,.06),rgba(4,49,79,.3))}
-  .contact-card .body{padding:22px 18px}
-  .contact-card h3{font-size:18px;font-weight:800}
-  .contact-card p{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.9}
-  .contact-card .num{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:13px;
-    background:var(--tint);border:1px solid #D3E2EC;color:var(--navy);font-family:"Noto Kufi Arabic",system-ui,sans-serif;
-    font-weight:800;font-size:16px;margin-top:16px;letter-spacing:.5px}
-  .contact-card .wa{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:13px;
-    background:linear-gradient(135deg,#F0752A,#E96013 60%,#C74E08);color:#fff;font-family:"Noto Kufi Arabic",system-ui,sans-serif;
-    font-weight:800;font-size:13.5px;margin-top:9px;box-shadow:0 14px 28px rgba(233,96,19,.24)}
-  .contact-card .hint{font-size:10.5px;color:#93A0B0;text-align:center;margin-top:11px}
+/* ---------- location ---------- */
+.loc{background:var(--sand);padding-block:clamp(70px,9vw,120px);position:relative}
+.loc:before{
+  content:'';position:absolute;inset-inline:0;top:0;height:150px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,28,38,.18),rgba(10,28,38,0));
+}
+.loc .sec-head{color:var(--text);position:relative}
+.map-shell{position:relative;margin-top:clamp(34px,4.4vw,56px)}
+.map{
+  position:relative;border-radius:var(--r);overflow:hidden;height:clamp(300px,40vw,440px);
+  background:
+    radial-gradient(70% 80% at 74% 20%, rgba(196,113,60,.26) 0%, rgba(196,113,60,0) 62%),
+    linear-gradient(160deg,#123542 0%, #0A1C26 72%);
+  box-shadow:0 2px 6px rgba(10,28,38,.12), 0 30px 60px -34px rgba(10,28,38,.55), inset 0 1px 0 rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.08);
+}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map-card{
+  position:absolute;inset-inline-start:clamp(14px,3vw,34px);bottom:clamp(-34px,-3vw,-18px);
+  width:min(430px,calc(100% - 28px));
+  background:rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);
+  border:1px solid #fff;border-radius:22px;padding:clamp(20px,2.6vw,28px);
+  box-shadow:var(--sh-2);
+}
+.map-card h3{font-size:clamp(18px,2vw,22px);color:var(--ink)}
+.map-card>p{color:var(--muted);font-weight:300;font-size:14.5px;margin-top:9px;line-height:1.8}
+.map-list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:9px}
+.map-list li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text)}
+.map-list svg{width:17px;height:17px;flex:none;color:var(--copper)}
+.loc-pad{height:clamp(38px,4vw,52px)}
 
-  footer{background:linear-gradient(160deg,var(--navy-deep),var(--navy) 70%,var(--navy-dark));color:#fff;padding:30px 0 0}
-  .foot-top{display:flex;flex-direction:column;gap:20px;padding-bottom:20px}
-  .foot-brand .logo{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);margin-bottom:12px;width:44px;height:44px;font-size:14px}
-  .foot-brand .nm{font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-size:14px;font-weight:800}
-  .foot-brand .lt{font-size:8px;letter-spacing:2.4px;color:rgba(255,255,255,.5);margin-top:4px}
-  .foot-brand p{color:rgba(255,255,255,.66);font-size:12px;line-height:1.9;margin-top:12px;max-width:420px}
-  .foot-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  .foot-col h4{font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-size:12px;font-weight:700;margin-bottom:10px;color:#BFD8E8}
-  .foot-col .row{display:flex;align-items:flex-start;gap:8px;color:rgba(255,255,255,.7);font-size:12px;line-height:1.8;margin-bottom:8px}
-  .foot-col .row svg{opacity:.8;margin-top:3px;flex:none;width:14px;height:14px;color:#FFB37A}
-  .foot-note{border-top:1px solid rgba(191,216,232,.22);padding:13px 0 16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;
-    color:rgba(255,255,255,.52);font-size:10.5px}
-  .foot-note .tag{border:1px solid rgba(191,216,232,.35);color:#D6E7F1;border-radius:100px;padding:4px 12px}
+/* ---------- contact ---------- */
+.contact{
+  position:relative;overflow:hidden;color:#fff;text-align:center;
+  padding-block:clamp(70px,9vw,120px);
+  background:
+    radial-gradient(80% 100% at 50% 0%, rgba(196,113,60,.30) 0%, rgba(196,113,60,0) 62%),
+    linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 100%);
+  border-radius:clamp(34px,4vw,54px) clamp(34px,4vw,54px) 0 0;
+}
+.contact:before{
+  content:'';position:absolute;inset-inline:auto;top:-160px;width:520px;height:320px;
+  background:radial-gradient(closest-side, rgba(228,161,115,.30), transparent 70%);
+  filter:blur(10px);pointer-events:none;
+}
+.contact h2{font-size:clamp(28px,4vw,48px);position:relative}
+.contact>p{color:rgba(255,255,255,.72);font-weight:300;margin-top:14px}
+.phone{
+  display:inline-block;margin-top:clamp(22px,3vw,34px);
+  font-family:var(--disp);font-weight:800;font-size:clamp(30px,4.6vw,54px);
+  color:#fff;letter-spacing:.02em;direction:ltr;
+  text-shadow:0 2px 0 rgba(0,0,0,.18);
+  transition:color .25s;
+}
+.phone:hover{color:var(--copper-2)}
+.contact .btn{margin-top:clamp(22px,3vw,32px)}
+.fine{color:rgba(255,255,255,.46);font-size:12.5px;margin-top:16px}
 
-  @media (max-width:859px){
-    .brand .name{font-size:12.5px}
-    .nav{height:62px}
-  }
-  @media (min-width:860px){
-    .container{padding:0 28px}
-    .nav{height:82px}
-    .logo{width:44px;height:44px;font-size:14px}
-    .brand .name{font-size:17px}
-    .brand .latin{font-size:8.5px;letter-spacing:2.4px}
-    .nav-links{display:flex;gap:26px;font-size:13px;color:var(--muted);font-weight:600}
-    .nav-links a:hover{color:var(--navy)}
-    .nav-cta{height:44px;padding:0 20px;font-size:13px}
-    .hero{padding:58px 0 66px}
-    .hero-inner{grid-template-columns:1.02fr .98fr;gap:48px;align-items:center}
-    h1{font-size:44px;line-height:1.34;margin-top:18px}
-    .lead{font-size:15px;margin-top:15px}
-    .actions{flex-direction:row;gap:11px;margin-top:26px;max-width:none}
-    .btn{padding:15px 26px;font-size:14px}
-    .trust{font-size:12.5px;margin-top:24px}
-    .panel{min-height:460px;border-radius:26px}
-    .panel .cap{padding:14px 16px}
-    .panel .cap b{font-size:13px}
-    .panel .cap small{font-size:11px}
-    section.block{padding:68px 0}
-    .sec-head{margin-bottom:34px}
-    h2{font-size:31px}
-    .sec-head p{font-size:14px}
-    .cards{grid-template-columns:repeat(3,1fr);gap:20px}
-    .card{padding:26px 24px 22px}
-    .card h3{font-size:18px}
-    .why-grid{grid-template-columns:repeat(3,1fr);gap:28px}
-    .why-item + .why-item{border-top:0;padding-top:0;border-inline-start:1px solid var(--line);padding-inline-start:26px}
-    .place-card{grid-template-columns:1fr 1.1fr}
-    .place-card .map{height:100%;min-height:300px}
-    .place-card .body{padding:32px 30px}
-    .place-card h3{font-size:21px}
-    .contact-card{grid-template-columns:1fr 1.1fr}
-    .contact-card .media{min-height:100%}
-    .contact-card .body{padding:34px 30px}
-    .contact-card h3{font-size:22px}
-    .foot-top{flex-direction:row;justify-content:space-between;gap:48px}
-    .foot-cols{grid-template-columns:auto auto;gap:44px}
-    .foot-note{flex-direction:row;align-items:center;justify-content:space-between}
-  }
+/* ---------- footer ---------- */
+footer{background:var(--ink);color:rgba(255,255,255,.62);padding-block:clamp(38px,5vw,56px) 26px;border-top:1px solid rgba(255,255,255,.08)}
+.f-grid{display:flex;flex-wrap:wrap;gap:clamp(24px,5vw,60px);justify-content:space-between;align-items:flex-start}
+.f-brand{display:flex;align-items:center;gap:12px;color:#fff;max-width:34ch}
+.f-brand p{font-size:13.5px;color:rgba(255,255,255,.55);font-weight:300;line-height:1.8}
+.f-col b{display:block;font-family:var(--disp);font-weight:700;color:#fff;font-size:14.5px;margin-bottom:10px}
+.f-col a,.f-col span{display:block;font-size:13.5px;padding-block:3px;color:rgba(255,255,255,.6)}
+.f-col a:hover{color:var(--copper-2)}
+.f-bottom{
+  margin-top:clamp(30px,4vw,44px);padding-top:18px;border-top:1px solid rgba(255,255,255,.09);
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font-size:12.5px;
+}
+.demo-pill{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.72);font-size:11.5px;
+  background:rgba(255,255,255,.05);
+}
+.demo-pill i{width:6px;height:6px;border-radius:50%;background:var(--copper-2)}
+
+/* ---------- reveal ---------- */
+.js .rv{opacity:0;transform:translateY(20px);transition:opacity .85s cubic-bezier(.2,.8,.2,1), transform .85s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+
+/* ---------- responsive ---------- */
+@media(max-width:900px){
+  .why-grid{grid-template-columns:1fr}
+  .why-media{order:-1;transform:translateY(clamp(-70px,-9vw,-40px)) rotate(-1deg);margin-inline:6px}
+  .why-media img{height:clamp(220px,44vw,300px)}
+  .why-media .badge{bottom:-22px}
+  .nav{display:none}
+  .strip-card{grid-template-columns:1fr}
+  .strip-item{border-inline-start:0;border-top:1px solid var(--line-2);padding-block:16px}
+  .strip-item:first-child{border-top:0}
+  .strip{margin-top:clamp(-70px,-9vw,-48px)}
+  .unit-row{grid-template-columns:1fr;gap:6px}
+  .map-card{position:relative;width:auto;margin-top:-40px;margin-inline:clamp(10px,3vw,20px);z-index:3;inset-inline-start:auto;bottom:auto}
+  .loc-pad{display:none}
+  .f-brand{max-width:100%}
+  .f-brand div{min-width:0}
+}
+@media(max-width:700px){
+  .f-grid{flex-direction:column;gap:26px}
+}
+@media(max-width:520px){
+  .brand-txt span{display:none}
+  .bar-cta{padding:10px 14px;font-size:13.5px}
+  .cta-row .btn{flex:1 1 100%}
+  .strip-card{border-radius:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rv{opacity:1;transform:none;transition:none}
+  .why-media{transform:none}
+}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="container nav">
-    <div class="brand">
-      <div class="logo">OZ</div>
-      <div>
-        <div class="name">عقارات اكتوبر وزايد</div>
-        <div class="latin">OCTOBER &amp; ZAYED</div>
-      </div>
-    </div>
-    <nav class="nav-links">
+<div class="topbar" id="bar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="#top">
+      <span class="mark">OZ</span>
+      <span class="brand-txt"><strong>عقارات اكتوبر وزايد</strong><span>October &amp; Zayed</span></span>
+    </a>
+    <nav class="nav">
       <a href="#units">الوحدات</a>
       <a href="#why">المميزات</a>
-      <a href="#place">الموقع</a>
+      <a href="#location">الموقع</a>
       <a href="#contact">تواصل</a>
     </nav>
-    <a class="nav-cta" href="https://wa.me/201023020519" target="_blank" rel="noopener">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
+    <a class="bar-cta" href="https://wa.me/201023020519" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.1c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.02.24-3.42-.72-2.9-1.16-4.72-4.16-4.86-4.35-.14-.2-1.15-1.55-1.15-2.95s.73-2.09 1-2.38c.26-.29.57-.36.77-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.13.07.73-.17 1.41z"/></svg>
       كلمنا واتساب
     </a>
   </div>
-</header>
+</div>
+
+<main id="top">
 
 <section class="hero">
-  <div class="grid-bg"></div>
-  <div class="container hero-inner">
-    <div>
-      <div class="eyebrow"><i></i>مكتب عقارات — ٦ أكتوبر — الشيخ زايد</div>
-      <h1><em>عقار مناسب</em> لميزانيتك،<br>من غير لفة طويلة</h1>
-      <p class="lead">وحدات سكنية وإدارية في أكتوبر وزايد، بمعاينة على الأرض، وورق واضح قبل أي جدية.</p>
-      <div class="actions">
-        <a class="btn btn-orange" href="https://wa.me/201023020519" target="_blank" rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
-          احجز معاينة على واتساب
-        </a>
-        <a class="btn btn-ghost" href="#units">شوف الوحدات</a>
-      </div>
-      <div class="trust">
-        <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>معاينة على الأرض</span>
-        <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>ورق واضح</span>
-        <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>متابعة لحد التسليم</span>
-      </div>
-    </div>
-    <div class="panel">
-      <div class="photo" style="background-image:url('hero.jpg')"></div>
-      <div class="tint"></div>
-      <div class="cap">
-        <div class="ic">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-        </div>
-        <div>
-          <b>وحدات في أكتوبر وزايد</b>
-          <small>سكني · إداري · تجاري</small>
-        </div>
-      </div>
+  <div class="hero-media"><img src="hero.jpg" alt="عمارة سكنية حديثة"></div>
+  <div class="wrap hero-inner">
+    <span class="eyebrow"><i></i>مكتب عقارات — ٦ أكتوبر — الشيخ زايد</span>
+    <h1>عقار مناسب لميزانيتك،<br><span class="hl">من غير لفة طويلة</span></h1>
+    <p class="lede">وحدات سكنية وإدارية في أكتوبر وزايد، بمعاينة على الأرض، وورق واضح قبل أي جدية.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://wa.me/201023020519" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.1c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.02.24-3.42-.72-2.9-1.16-4.72-4.16-4.86-4.35-.14-.2-1.15-1.55-1.15-2.95s.73-2.09 1-2.38c.26-.29.57-.36.77-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.13.07.73-.17 1.41z"/></svg>
+        احجز معاينة على واتساب
+      </a>
+      <a class="btn btn-ghost" href="#units">شوف الوحدات</a>
     </div>
   </div>
 </section>
 
-<section class="block units" id="units">
-  <div class="container">
-    <div class="sec-head">
+<div class="wrap strip">
+  <div class="strip-card rv">
+    <div class="strip-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V20h14V9.8"/><path d="M10 20v-5.5h4V20"/></svg>
+      <div><b>معاينة على الأرض</b><span>تشوف الوحدة بعينك قبل أي قرار</span></div>
+    </div>
+    <div class="strip-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 13h5M10 17h5"/></svg>
+      <div><b>ورق واضح</b><span>مراجعة الأوراق والمواصفات قبل الجدية</span></div>
+    </div>
+    <div class="strip-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 7 9.5 17.5 4 12"/></svg>
+      <div><b>متابعة لحد التسليم</b><span>مش بس وقت التعاقد</span></div>
+    </div>
+  </div>
+</div>
+
+<section class="sec units" id="units">
+  <div class="wrap">
+    <div class="sec-head rv">
       <span class="kicker">الوحدات</span>
       <h2>إيه اللي بنوفره</h2>
       <p>سكني وإداري، تمليك وإيجار، وإعادة بيع.</p>
     </div>
-    <div class="cards">
-      <div class="card">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V7.5l7-3.2V21"/><path d="M11 21V10.5h9V21"/><path d="M2.5 21h19"/></svg></div>
-        <h3>وحدات سكنية</h3>
-        <p>شقق وفيلات بمساحات مختلفة، ومعاينة قبل أي قرار.</p>
-        <ul><li>شقق</li><li>فيلات</li><li>مساحات</li></ul>
-      </div>
-      <div class="card">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.2A2.2 2.2 0 0 1 10.7 3h2.6a2.2 2.2 0 0 1 2.2 2.2V7"/></svg></div>
-        <h3>وحدات إدارية وتجارية</h3>
-        <p>مكاتب ومحلات في مواقع نشطة، بمساحات تناسب النشاط.</p>
-        <ul><li>إداري</li><li>تجاري</li><li>مواقع</li></ul>
-      </div>
-      <div class="card">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="3.6"/><path d="M11.6 12H21M18 12v3.2M15 12v2.6"/></svg></div>
-        <h3>إعادة البيع والتأجير</h3>
-        <p>بتدور على تأجير أو بيع وحدتك؟ بنعرضها ونتابع معاك.</p>
-        <ul><li>بيع</li><li>تأجير</li><li>متابعة</li></ul>
-      </div>
-    </div>
-    <div class="chips">
-      <span class="chip">شقق</span><span class="chip">فيلات</span><span class="chip">إداري</span>
-      <span class="chip">تجاري</span><span class="chip">تمليك</span><span class="chip">إيجار</span>
-    </div>
+    <ol class="unit-list">
+      <li class="unit-row rv">
+        <div>
+          <span class="idx"><b>01</b><i></i></span>
+          <h3>وحدات سكنية</h3>
+        </div>
+        <div>
+          <p>شقق وفيلات بمساحات مختلفة، ومعاينة قبل أي قرار.</p>
+          <ul class="tags"><li>شقق</li><li>فيلات</li><li>مساحات</li></ul>
+        </div>
+      </li>
+      <li class="unit-row rv">
+        <div>
+          <span class="idx"><b>02</b><i></i></span>
+          <h3>وحدات إدارية وتجارية</h3>
+        </div>
+        <div>
+          <p>مكاتب ومحلات في مواقع نشطة، بمساحات تناسب النشاط.</p>
+          <ul class="tags"><li>إداري</li><li>تجاري</li><li>مواقع</li></ul>
+        </div>
+      </li>
+      <li class="unit-row rv">
+        <div>
+          <span class="idx"><b>03</b><i></i></span>
+          <h3>إعادة البيع والتأجير</h3>
+        </div>
+        <div>
+          <p>بتدور على تأجير أو بيع وحدتك؟ بنعرضها ونتابع معاك.</p>
+          <ul class="tags"><li>بيع</li><li>تأجير</li><li>متابعة</li></ul>
+        </div>
+      </li>
+    </ol>
   </div>
 </section>
 
-<section class="block why" id="why">
-  <div class="container">
-    <div class="sec-head">
+<section class="why" id="why">
+  <div class="wrap why-grid">
+    <div class="why-media rv">
+      <div class="frame"><img src="work.jpg" alt="وحدات سكنية في أكتوبر وزايد"></div>
+      <div class="badge">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></i>
+        <div><b>معاينات بموعد</b><span>٦ أكتوبر — الشيخ زايد</span></div>
+      </div>
+    </div>
+    <div class="why-copy rv">
       <span class="kicker">المميزات</span>
       <h2>ليه تتعامل معانا</h2>
       <p>الشغل في العقار قائم على الثقة والوضوح.</p>
-    </div>
-    <div class="why-grid">
-      <div class="why-item">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 11-9 11s-9-5-9-11a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
-        <h3>معاينة على الأرض</h3>
-        <p>بنشوف الوحدة معاك، مش صور بس، ومفيش مفاجآت في الزيارة.</p>
-      </div>
-      <div class="why-item">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5"/><path d="m9 14.5 2 2 4-4.5"/></svg></div>
-        <h3>ورق واضح</h3>
-        <p>بنراجع الأوراق والمواصفات قبل أي جدية أو دفع.</p>
-      </div>
-      <div class="why-item">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9Z"/><path d="M8 9h8M8 13h5"/></svg></div>
-        <h3>متابعة لحد التسليم</h3>
-        <p>بنفضل معاك في الخطوات لحد التسليم، مش بس وقت التعاقد.</p>
-      </div>
+      <ul class="feats">
+        <li>
+          <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V20h14V9.8"/></svg></span>
+          <div><b>معاينة على الأرض</b><p>بنشوف الوحدة معاك، مش صور بس، ومفيش مفاجآت في الزيارة.</p></div>
+        </li>
+        <li>
+          <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 13h5M10 17h5"/></svg></span>
+          <div><b>ورق واضح</b><p>بنراجع الأوراق والمواصفات قبل أي جدية أو دفع.</p></div>
+        </li>
+        <li>
+          <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7 9.5 17.5 4 12"/></svg></span>
+          <div><b>متابعة لحد التسليم</b><p>بنفضل معاك في الخطوات لحد التسليم، مش بس وقت التعاقد.</p></div>
+        </li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section class="block place" id="place">
-  <div class="container">
-    <div class="sec-head">
+<section class="loc" id="location">
+  <div class="wrap">
+    <div class="sec-head rv">
       <span class="kicker">الموقع</span>
       <h2>بنشتغل فين</h2>
       <p>٦ أكتوبر والشيخ زايد — والمعاينات بالاتفاق على الميعاد.</p>
     </div>
-    <div class="place-card">
+    <div class="map-shell rv">
       <div class="map">
-        <svg viewBox="0 0 420 300" preserveAspectRatio="none">
-          <rect width="420" height="300" fill="#E9F0F5"/>
-          <g stroke="#D3E2EC" stroke-width="1.4">
-            <path d="M0 70h420M0 150h420M0 230h420"/>
-            <path d="M70 0v300M160 0v300M260 0v300M350 0v300"/>
+        <svg viewBox="0 0 800 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#C4713C" stop-opacity=".38"/>
+              <stop offset="1" stop-color="#C4713C" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="400" cy="205" r="210" fill="url(#glow)"/>
+          <g stroke="#fff" fill="none" stroke-linecap="round">
+            <path d="M-20 128 H820" stroke-width="18" opacity=".10"/>
+            <path d="M-20 312 H820" stroke-width="11" opacity=".07"/>
+            <path d="M162 -20 V460" stroke-width="16" opacity=".09"/>
+            <path d="M462 -20 V460" stroke-width="10" opacity=".06"/>
+            <path d="M656 -20 V460" stroke-width="13" opacity=".08"/>
+            <path d="M-20 214 L820 68" stroke-width="8" opacity=".05"/>
           </g>
-          <g stroke="#BFD8E8" stroke-width="8" fill="none">
-            <path d="M0 150h420"/><path d="M160 0v300"/>
+          <g fill="#fff" opacity=".045">
+            <rect x="206" y="150" width="92" height="58" rx="9"/>
+            <rect x="322" y="150" width="120" height="58" rx="9"/>
+            <rect x="498" y="150" width="122" height="58" rx="9"/>
+            <rect x="206" y="236" width="92" height="56" rx="9"/>
+            <rect x="322" y="236" width="120" height="56" rx="9"/>
+            <rect x="498" y="236" width="122" height="56" rx="9"/>
+            <rect x="58" y="150" width="84" height="58" rx="9"/>
+            <rect x="58" y="236" width="84" height="56" rx="9"/>
           </g>
-          <g fill="#DCE8F0"><rect x="90" y="90" width="46" height="26" rx="3"/><rect x="280" y="170" width="52" height="26" rx="3"/><rect x="30" y="185" width="40" height="22" rx="3"/></g>
-          <g fill="#CFE0EB"><circle cx="300" cy="80" r="22"/><circle cx="120" cy="255" r="16"/></g>
+          <g fill="#C4713C" opacity=".10">
+            <rect x="206" y="336" width="140" height="72" rx="12"/>
+            <rect x="498" y="336" width="112" height="72" rx="12"/>
+          </g>
+          <g transform="translate(400 205)">
+            <circle r="62" fill="#E4A173" opacity=".10"/>
+            <circle r="38" fill="#E4A173" opacity=".16"/>
+            <circle r="16" fill="#E4A173" opacity=".28"/>
+            <path d="M0-26c-9 0-16.3 7.3-16.3 16.3 0 12 16.3 28 16.3 28s16.3-16 16.3-28C16.3-18.7 9-26 0-26z" fill="#E4A173"/>
+            <circle cx="0" cy="-10" r="5.6" fill="#0A1C26"/>
+          </g>
         </svg>
-        <span class="pin">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
-        </span>
       </div>
-      <div class="body">
+      <div class="map-card">
         <h3>٦ أكتوبر — الشيخ زايد</h3>
         <p>بنعرض وحدات في أكتوبر وزايد، والمعاينة بتتحدد بميعاد مع الفريق قبل الزيارة.</p>
-        <div class="row">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 11-9 11s-9-5-9-11a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>المعاينات بموعد مسبق</span>
-        </div>
-        <div class="row">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <span>بنرد على واتساب على طول</span>
-        </div>
-        <div class="row">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5"/></svg>
-          <span>الأسعار والمساحات بتتأكد مع الفريق</span>
-        </div>
+        <ul class="map-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>المعاينات بموعد مسبق</li>
+          <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2z"/></svg>بنرد على واتساب على طول</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6.5v5c0 5 3.4 8.6 8 9.5 4.6-.9 8-4.5 8-9.5v-5L12 3z"/></svg>الأسعار والمساحات بتتأكد مع الفريق</li>
+        </ul>
       </div>
     </div>
+    <div class="loc-pad"></div>
   </div>
 </section>
 
-<section class="block contact" id="contact">
-  <div class="container">
-    <div class="contact-card">
-      <div class="media" style="background-image:url('work.jpg')"></div>
-      <div class="body">
-        <h3>كلم عقارات اكتوبر وزايد</h3>
-        <p>للاستفسار عن الوحدات أو حجز معاينة، راسلنا على واتساب.</p>
-        <a class="num ltr" href="tel:+201023020519">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg>
-          01023020519
-        </a>
-        <a class="wa" href="https://wa.me/201023020519" target="_blank" rel="noopener">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
-          افتح واتساب
-        </a>
-        <div class="hint">الضغط على الزرار بيفتح واتساب على نفس الرقم</div>
-      </div>
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2>كلم عقارات اكتوبر وزايد</h2>
+    <p>للاستفسار عن الوحدات أو حجز معاينة، راسلنا على واتساب.</p>
+    <a class="phone" href="tel:01023020519">01023020519</a>
+    <div>
+      <a class="btn btn-primary" href="https://wa.me/201023020519" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.1c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.02.24-3.42-.72-2.9-1.16-4.72-4.16-4.86-4.35-.14-.2-1.15-1.55-1.15-2.95s.73-2.09 1-2.38c.26-.29.57-.36.77-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.13.07.73-.17 1.41z"/></svg>
+        افتح واتساب
+      </a>
     </div>
+    <p class="fine">الضغط على الزرار بيفتح واتساب على نفس الرقم</p>
   </div>
 </section>
+
+</main>
 
 <footer>
-  <div class="container">
-    <div class="foot-top">
-      <div class="foot-brand">
-        <div class="logo">OZ</div>
-        <div class="nm">عقارات اكتوبر وزايد</div>
-        <div class="lt">OCTOBER &amp; ZAYED</div>
-        <p>بيع وشراء وتأجير الوحدات العقارية في ٦ أكتوبر والشيخ زايد — سكني وإداري وتجاري.</p>
+  <div class="wrap">
+    <div class="f-grid">
+      <div class="f-brand">
+        <span class="mark">OZ</span>
+        <div>
+          <strong style="font-family:var(--disp);font-weight:800;display:block;font-size:16px">عقارات اكتوبر وزايد</strong>
+          <p>بيع وشراء وتأجير الوحدات العقارية في ٦ أكتوبر والشيخ زايد — سكني وإداري وتجاري.</p>
+        </div>
       </div>
-      <div class="foot-cols">
-        <div class="foot-col">
-          <h4>تواصل</h4>
-          <div class="row">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg>
-            <span class="ltr">01023020519</span>
-          </div>
-          <div class="row">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
-            <span>الحجز على واتساب</span>
-          </div>
-        </div>
-        <div class="foot-col">
-          <h4>الوحدات</h4>
-          <div class="row"><span>وحدات سكنية</span></div>
-          <div class="row"><span>إداري وتجاري</span></div>
-          <div class="row"><span>إعادة بيع وتأجير</span></div>
-          <div class="row"><span>معاينات بموعد</span></div>
-        </div>
+      <div class="f-col">
+        <b>تواصل</b>
+        <a href="tel:01023020519">01023020519</a>
+        <a href="https://wa.me/201023020519" target="_blank" rel="noopener">الحجز على واتساب</a>
+      </div>
+      <div class="f-col">
+        <b>الوحدات</b>
+        <a href="#units">وحدات سكنية</a>
+        <a href="#units">إداري وتجاري</a>
+        <a href="#units">إعادة بيع وتأجير</a>
+        <a href="#location">معاينات بموعد</a>
       </div>
     </div>
-    <div class="foot-note">
+    <div class="f-bottom">
       <span>عقارات اكتوبر وزايد · ٦ أكتوبر — الشيخ زايد</span>
-      <span class="tag">معاينة تجريبية</span>
+      <span class="demo-pill"><i></i>معاينة تجريبية</span>
     </div>
   </div>
 </footer>
 
+<script>
+document.documentElement.classList.add('js');
+var bar=document.getElementById('bar');
+function onScroll(){ if(window.scrollY>40){bar.classList.add('stuck')} else {bar.classList.remove('stuck')} }
+onScroll(); window.addEventListener('scroll',onScroll,{passive:true});
+(function(){
+  var els=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+  var io=new IntersectionObserver(function(en){
+    en.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.08, rootMargin:'0px 0px -8% 0px'});
+  els.forEach(function(e){io.observe(e)});
+  setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},2500);
+})();
+</script>
 </body>
 </html>
