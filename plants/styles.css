@@ -447,7 +447,13 @@ ul,ol{margin:0;padding:0;list-style:none}
 .ci-qty{display:flex;align-items:center;gap:.15rem;background:var(--cream-2);border-radius:999px;padding:.15rem}
 .ci-qty button{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--green-800);font-size:.95rem;line-height:1}
 .ci-qty button:hover{background:rgba(29,74,49,.1)}
-.ci-qty b{min-width:18px;text-align:center;font-size:.8rem}
+.ci-num{
+  width:44px;height:26px;text-align:center;font:inherit;font-size:.82rem;font-weight:700;
+  color:var(--green-900);background:transparent;border:0;border-radius:7px;padding:0;
+  -moz-appearance:textfield;appearance:textfield;
+}
+.ci-num::-webkit-outer-spin-button,.ci-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ci-num:focus{outline:2px solid var(--green-500);background:#fff}
 .ci-remove{width:26px;height:26px;display:grid;place-items:center;color:var(--muted);border-radius:50%}
 .ci-remove:hover{background:rgba(185,100,60,.12);color:var(--terra)}
 .ci-remove svg{width:14px;height:14px}

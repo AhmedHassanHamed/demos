@@ -7,6 +7,7 @@
   "use strict";
 
   var CART_KEY = "nabta_cart_v1";
+  var MAX_QTY = 300;
   var CAT_IMG = {
     indoor: "img/p-monstera.webp",
     outdoor: "img/p-jasmine.webp",
@@ -27,7 +28,7 @@
       var obj = raw ? JSON.parse(raw) : {};
       var clean = {};
       Object.keys(obj).forEach(function (id) {
-        if (productById(id) && obj[id] > 0) clean[id] = Math.min(99, Math.floor(obj[id]));
+        if (productById(id) && obj[id] > 0) clean[id] = Math.min(MAX_QTY, Math.floor(obj[id]));
       });
       return clean;
     } catch (e) { return {}; }
@@ -121,7 +122,7 @@
 
   /* ---------- السلة ---------- */
   function addToCart(id) {
-    cart[id] = Math.min(99, (cart[id] || 0) + 1);
+    cart[id] = Math.min(MAX_QTY, (cart[id] || 0) + 1);
     saveCart();
     syncCartUI();
     toast("تمت الإضافة: " + productById(id).name);
@@ -130,6 +131,16 @@
   function changeQty(id, delta) {
     cart[id] = (cart[id] || 0) + delta;
     if (cart[id] <= 0) delete cart[id];
+    saveCart();
+    syncCartUI();
+  }
+
+  function setQty(id, raw) {
+    var s = String(raw).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+    s = s.replace(/[^\d]/g, "");
+    var n = parseInt(s, 10);
+    if (!isFinite(n) || n <= 0) { removeItem(id); return; }
+    cart[id] = Math.min(MAX_QTY, n);
     saveCart();
     syncCartUI();
   }
@@ -154,7 +165,7 @@
             '<div class="ci-info"><h3>' + p.name + "</h3><span>" + (p.price ? money(p.price) : STORE.priceFallback) + "</span></div>" +
             '<div class="ci-qty">' +
               '<button type="button" data-dec="' + id + '" aria-label="قلل ' + p.name + '">−</button>' +
-              "<b>" + cart[id] + "</b>" +
+              '<input class="ci-num" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="' + MAX_QTY + '" step="1" value="' + cart[id] + '" data-qty="' + id + '" aria-label="كمية ' + p.name + '">' +
               '<button type="button" data-inc="' + id + '" aria-label="زود ' + p.name + '">+</button>' +
             "</div>" +
             '<button class="ci-remove" type="button" data-del="' + id + '" aria-label="شيل ' + p.name + '">' +
@@ -186,6 +197,12 @@
     $$("[data-inc]", body).forEach(function (b) { b.onclick = function () { changeQty(b.dataset.inc, 1); }; });
     $$("[data-dec]", body).forEach(function (b) { b.onclick = function () { changeQty(b.dataset.dec, -1); }; });
     $$("[data-del]", body).forEach(function (b) { b.onclick = function () { removeItem(b.dataset.del); }; });
+    $$("[data-qty]", body).forEach(function (inp) {
+      inp.addEventListener("change", function () { setQty(inp.dataset.qty, inp.value); });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); setQty(inp.dataset.qty, inp.value); inp.blur(); }
+      });
+    });
   }
 
   function syncCartUI() {
