@@ -231,7 +231,56 @@
     .svc-row ul li{font-size:13.5px}
     .svc-th{width:88px;height:88px}
   }
+
+  /* ---------- faq ---------- */
+  .faq{padding:44px 0 34px}
+  .faq .k{font-size:10.5px;font-weight:800;letter-spacing:1.6px;color:var(--rose)}
+  .faq h2{font-family:"Marcellus",serif;font-size:clamp(22px,5.4vw,30px);color:var(--plum);margin-top:6px}
+  .faq-list{margin-top:16px}
+  .faq-list details{border-top:1px solid var(--line)}
+  .faq-list details:last-child{border-bottom:1px solid var(--line)}
+  .faq-list summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 0;
+    font-size:14px;font-weight:800;color:var(--plum)}
+  .faq-list summary::-webkit-details-marker{display:none}
+  .faq-list summary:after{content:'+';margin-inline-start:auto;color:var(--rose-light);font-size:20px;line-height:1;transition:transform .3s}
+  .faq-list details[open] summary:after{transform:rotate(45deg)}
+  .faq-list p{font-size:12.5px;color:var(--muted);line-height:1.95;padding:0 0 16px;margin:0;max-width:58ch}
+
+  /* ---------- whatsapp form ---------- */
+  .lv-form{position:relative;display:grid;gap:9px;margin-top:16px}
+  .lv-form .f{display:grid;gap:5px}
+  .lv-form label{font-size:10.5px;font-weight:800;letter-spacing:.4px;color:rgba(255,255,255,.86)}
+  .lv-form input,.lv-form select{font:inherit;font-size:13.5px;padding:11px 13px;border-radius:14px;
+    border:1.4px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;outline:none}
+  .lv-form input::placeholder{color:rgba(255,255,255,.62)}
+  .lv-form input:focus,.lv-form select:focus{border-color:#fff;background:rgba(255,255,255,.24)}
+  .lv-form select option{color:var(--plum)}
+  .lv-form .note{font-size:10.5px;color:rgba(255,255,255,.78);line-height:1.7}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BeautySalon",
+  "name": "La Vie Hair and Skin Care",
+  "alternateName": "مركز تجميل رشا المصري",
+  "url": "https://ahmedhassanhamed.github.io/demos/beauty-center/",
+  "image": "https://ahmedhassanhamed.github.io/demos/beauty-center/og-image.png",
+  "telephone": "+201032681511",
+  "description": "مركز تجميل للشعر والبشرة والرموش والمكياج الدائم — حجز بموعد مسبق.",
+  "areaServed": {"@type": "Place", "name": "الجيزة، مصر"},
+  "knowsLanguage": "ar",
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "خدمات المركز",
+    "itemListElement": [
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "علاج وتجميل الشعر"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "العناية بالبشرة"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "تركيب الرموش"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "المكياج الدائم"}}
+    ]
+  }
+}
+</script>
 </head>
 <body>
 <script>document.documentElement.classList.add('js')</script>
@@ -435,6 +484,31 @@
   </section>
 
   <!-- CONTACT -->
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <span class="k">أسئلة شائعة</span>
+      <h2>قبل ما تحجزي</h2>
+      <div class="faq-list">
+        <details>
+          <summary>الحجز إزاي بالظبط؟</summary>
+          <p>الحجز بموعد مسبق فقط. ابعتي على واتساب واكتبي الخدمة اللي محتاجاها والوقت اللي يناسبك، والمركز يأكدلك الميعاد والسعر قبل الحضور.</p>
+        </details>
+        <details>
+          <summary>السعر بيتحدد على إيه؟</summary>
+          <p>السعر بيتحدد مع المركز حسب الخدمة وحسب حالة الشعر أو البشرة، وبيتأكد قبل الحضور — مش سعر ثابت لكل حالة.</p>
+        </details>
+        <details>
+          <summary>فيه أنواع مختلفة من تركيب الرموش؟</summary>
+          <p>أيوه، فيه هير باي هير ورموش لمدة شهر ورموش لمدة شهرين، والمركز بيرشح الأنسب بعد سؤال بسيط عن النتيجة اللي بتحبيها.</p>
+        </details>
+        <details>
+          <summary>بتوفروا منتجات عناية للبيت؟</summary>
+          <p>المركز بيوفر منتجات أصلية، ومنها منتجات علاجية مناسبة للأطفال والحوامل — اسألي عن المتوفر منها وقت الحجز.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <section class="contact" id="contact">
     <div class="wrap">
       <div class="band rv">
@@ -449,6 +523,20 @@
           </a>
           <a class="btn btn-line" href="tel:+201032681511">اتصال</a>
         </div>
+        <form class="lv-form" onsubmit="return lvSend(this)">
+          <div class="f"><label for="lvn">الاسم</label><input id="lvn" name="name" required placeholder="اسمك"></div>
+          <div class="f"><label for="lvp">رقم الموبايل</label><input id="lvp" name="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
+          <div class="f"><label for="lvs">الخدمة</label>
+            <select id="lvs" name="svc">
+              <option>علاج وتجميل الشعر</option>
+              <option>العناية بالبشرة</option>
+              <option>تركيب الرموش</option>
+              <option>المكياج الدائم</option>
+            </select>
+          </div>
+          <button class="btn btn-white" type="submit">ابعتي الطلب على واتساب</button>
+          <span class="note">مفيش تسجيل ولا قاعدة بيانات — الزرار بيفتح واتساب والرسالة جاهزة فيها بياناتك.</span>
+        </form>
         <div class="tags">
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>تعقيم كامل</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>موعد مسبق فقط</span>
@@ -479,6 +567,13 @@
   els.forEach(function(e){io.observe(e)});
   setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},2500);
 })();
+</script>
+<script>
+function lvSend(f){
+  var t='أهلاً La Vie، أنا '+f.name.value.trim()+' — عايزة أحجز '+f.svc.value+'. رقمي: '+f.phone.value.trim();
+  window.open('https://wa.me/201032681511?text='+encodeURIComponent(t),'_blank');
+  return false;
+}
 </script>
 </body>
 </html>
