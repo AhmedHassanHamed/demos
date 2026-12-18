@@ -143,6 +143,24 @@ footer{border-top:1px solid var(--line2);padding-block:34px;background:rgba(255,
   .cta-top span{display:none}
   .cta-top{padding:11px 13px}
 }
+
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:6px}
+.gal-it{margin:0}
+.gal-btn{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:20px;overflow:hidden;box-shadow:0 14px 30px -22px rgba(0,0,0,.6)}
+.gal-btn img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;transition:transform .55s cubic-bezier(.2,.7,.3,1)}
+.gal-btn:hover img{transform:scale(1.045)}
+.gal-z{position:absolute;inset-inline-end:10px;inset-block-start:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#222;display:grid;place-items:center;font-size:17px;font-weight:700;line-height:1;opacity:0;transition:opacity .25s}
+.gal-btn:hover .gal-z,.gal-btn:focus-visible .gal-z{opacity:1}
+.gal-it figcaption{margin-top:9px;font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
+.lb{position:fixed;inset:0;z-index:120;background:rgba(18,8,13,.93);display:grid;place-items:center;padding:26px}
+.lb[hidden]{display:none}
+.lb-in{position:relative;max-width:min(1080px,94vw);display:flex;flex-direction:column;align-items:center;gap:12px}
+.lb-in img{max-width:100%;max-height:82vh;border-radius:14px;box-shadow:0 40px 90px -40px #000;display:block}
+.lb-x{position:absolute;inset-block-start:-16px;inset-inline-end:-16px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#222;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 10px 24px -10px #000}
+.lb-x:hover{background:#f2f2f2}
+.lb-cap{color:#fff;font-size:14px;opacity:.9;text-align:center}
+body.noscroll{overflow:hidden}
+@media (max-width:600px){.gal{grid-template-columns:repeat(2,1fr);gap:10px}.gal-btn{border-radius:14px}.lb-x{inset-block-start:-12px;inset-inline-end:-6px}}
 </style>
 </head>
 <body>
@@ -163,28 +181,14 @@ footer{border-top:1px solid var(--line2);padding-block:34px;background:rgba(255,
       <a class="btn btn-ghost" href="#gallery">شوف الموديلات</a>
     </div>
   </div>
-  <div class="hero-media reveal"><img src="hero.webp" alt="محل فساتين" fetchpriority="high" decoding="async"><div class="badge">٢٦ يوليو — وسط البلد</div></div>
+  <div class="hero-media reveal"><img src="hero.webp" alt="محل فساتين" fetchpriority="high" decoding="async"><div class="badge">26 يوليو — وسط البلد</div></div>
 </div></section>
 <div class="strip"><div class="wrap"><div class="it"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 16 18 4M16 16 6 4"/></svg></span><div><b>تفصيل على المقاس</b><small>القماش والتفصيل عندنا</small></div></div><div class="it"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 4 4 5-2 9H8L6 12l4-5-1-4Z"/></svg></span><div><b>موديلات كتير</b><small>لكل مناسبة</small></div></div><div class="it"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/></svg></span><div><b>حجز على واتساب</b><small>قبل ما تيجي</small></div></div></div></div>
 <section class="sec" id="gallery"><div class="wrap"><div class="sec-head reveal">
-      <span class="kicker">الموديلات</span>
-      <h2>من ألبوم المحل</h2>
-      <p>موديلات سواريه بتتنفذ على مقاسك — ولو عندك موديل من صورة، نعمله.</p>
-    </div><div class="grid g2"><article class="card media-card reveal">
-      <img src="fabric.webp" alt="تطريز وخامات" decoding="async">
-      <div class="body">
-        <span class="tag">شغل إيد</span>
-        <h3>تطريز وخامات</h3>
-        <p>تطريز وخامات بتختارها بنفسك قبل التفصيل.</p>
-        
-      </div></article><article class="card media-card reveal">
-      <img src="sketch.webp" alt="القماش والتفصيل" decoding="async">
-      <div class="body">
-        <span class="tag">تفصيل</span>
-        <h3>القماش والتفصيل</h3>
-        <p>تختار القماش، والتفصيل على مقاسك.</p>
-        
-      </div></article></div><p class="note">الصور توضيحية للعرض — بتتستبدل بصور شغل المحل.</p></div></section><section class="sec" id="how"><div class="wrap"><div class="sec-head reveal">
+      <span class="kicker">من الورشة</span>
+      <h2>صور من شغلنا</h2>
+      <p>موديلات وتطريز وخامات — اضغط على أي صورة تكبر.</p>
+    </div><div class="gal"><figure class="gal-it reveal"><button class="gal-btn" type="button" data-full="g1.webp" data-cap="موديل 01 — قفطان مطرز على مانيكان"><img src="g1.webp" alt="موديل 01 — قفطان مطرز على مانيكان" decoding="async"><span class="gal-z" aria-hidden="true">+</span></button><figcaption>موديل 01 — قفطان مطرز على مانيكان</figcaption></figure><figure class="gal-it reveal"><button class="gal-btn" type="button" data-full="g2.webp" data-cap="تطريز وخامات — تفاصيل شغل الإيد"><img src="g2.webp" alt="تطريز وخامات — تفاصيل شغل الإيد" decoding="async"><span class="gal-z" aria-hidden="true">+</span></button><figcaption>تطريز وخامات — تفاصيل شغل الإيد</figcaption></figure><figure class="gal-it reveal"><button class="gal-btn" type="button" data-full="g3.webp" data-cap="موديل 02 — فستان على مانيكان"><img src="g3.webp" alt="موديل 02 — فستان على مانيكان" decoding="async"><span class="gal-z" aria-hidden="true">+</span></button><figcaption>موديل 02 — فستان على مانيكان</figcaption></figure><figure class="gal-it reveal"><button class="gal-btn" type="button" data-full="g4.webp" data-cap="من الفاترينة — موديلات معروضة"><img src="g4.webp" alt="من الفاترينة — موديلات معروضة" decoding="async"><span class="gal-z" aria-hidden="true">+</span></button><figcaption>من الفاترينة — موديلات معروضة</figcaption></figure><figure class="gal-it reveal"><button class="gal-btn" type="button" data-full="g5.webp" data-cap="أقمشة بروكار"><img src="g5.webp" alt="أقمشة بروكار" decoding="async"><span class="gal-z" aria-hidden="true">+</span></button><figcaption>أقمشة بروكار</figcaption></figure><figure class="gal-it reveal"><button class="gal-btn" type="button" data-full="g6.webp" data-cap="تطريز على قماش طبيعي"><img src="g6.webp" alt="تطريز على قماش طبيعي" decoding="async"><span class="gal-z" aria-hidden="true">+</span></button><figcaption>تطريز على قماش طبيعي</figcaption></figure><figure class="gal-it reveal"><button class="gal-btn" type="button" data-full="g7.webp" data-cap="اسكتش موديل قبل التفصيل"><img src="g7.webp" alt="اسكتش موديل قبل التفصيل" decoding="async"><span class="gal-z" aria-hidden="true">+</span></button><figcaption>اسكتش موديل قبل التفصيل</figcaption></figure><figure class="gal-it reveal"><button class="gal-btn" type="button" data-full="g8.webp" data-cap="الفاترينة — موديلات معروضة"><img src="g8.webp" alt="الفاترينة — موديلات معروضة" decoding="async"><span class="gal-z" aria-hidden="true">+</span></button><figcaption>الفاترينة — موديلات معروضة</figcaption></figure></div><p class="note">الصور توضيحية للعرض — بتتستبدل بصور شغل المحل.</p></div></section><section class="sec" id="how"><div class="wrap"><div class="sec-head reveal">
       <span class="kicker">الحجز</span>
       <h2>إزاي تحجز</h2>
       
@@ -195,7 +199,7 @@ footer{border-top:1px solid var(--line2);padding-block:34px;background:rgba(255,
     </div><div class="grid g2"><article class="card reveal">
       <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12A7 7 0 0 0 5 10c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.4"/></svg></div>
       <h3>العنوان</h3>
-      <p>٢٦ يوليو، وسط البلد، القاهرة — أمام بنك فيصل.</p></article><article class="card reveal">
+      <p>26 يوليو، وسط البلد، القاهرة — أمام بنك فيصل.</p></article><article class="card reveal">
       <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg></div>
       <h3>التواصل</h3>
       <p>01226544126 — واتساب ومكالمات.</p></article></div></div></section>
@@ -208,7 +212,7 @@ footer{border-top:1px solid var(--line2);padding-block:34px;background:rgba(255,
     <div class="cta-row"><a class="btn btn-primary" href="https://wa.me/201226544126" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.1c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.02.24-3.42-.72-2.9-1.16-4.72-4.16-4.86-4.35-.14-.2-1.15-1.55-1.15-2.95s.73-2.09 1-2.38c.26-.29.57-.36.77-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.13.07.73-.17 1.41z"/></svg>احجز ميعادك</a></div>
   </div>
   <div class="contact-side">
-    <div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12A7 7 0 0 0 5 10c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.4"/></svg></i><span>٢٦ يوليو — وسط البلد</span></div><div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg></i><span>01226544126</span></div><div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 16 18 4M16 16 6 4"/></svg></i><span>تفصيل على المقاس</span></div>
+    <div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12A7 7 0 0 0 5 10c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.4"/></svg></i><span>26 يوليو — وسط البلد</span></div><div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg></i><span>01226544126</span></div><div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 16 18 4M16 16 6 4"/></svg></i><span>تفصيل على المقاس</span></div>
   </div>
 </div></div></section>
 </main>
@@ -216,8 +220,23 @@ footer{border-top:1px solid var(--line2);padding-block:34px;background:rgba(255,
   <div>فساتين سواريه 2026 — <span dir="ltr">01226544126</span></div>
   <div>تصميم وتطوير: <a href="https://wa.me/201147729020" target="_blank" rel="noopener">أحمد حسن</a></div>
 </div><div class="wrap"><p class="note">الصور توضيحية للعرض. الأسعار والمواعيد بتتأكد من المحل.</p></div></footer>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="عرض الصورة">
+  <div class="lb-in"><button class="lb-x" type="button" aria-label="إغلاق">&times;</button><img id="lb-img" alt=""><div class="lb-cap" id="lb-cap"></div></div>
+</div>
 <script>
 (function(){
+
+  var lb=document.getElementById('lb');
+  if(lb){
+    var lbImg=document.getElementById('lb-img'),lbCap=document.getElementById('lb-cap');
+    var openLb=function(b){lbImg.src=b.getAttribute('data-full');lbImg.alt=b.getAttribute('data-cap')||'';lbCap.textContent=b.getAttribute('data-cap')||'';lb.hidden=false;document.body.classList.add('noscroll');};
+    var closeLb=function(){lb.hidden=true;lbImg.removeAttribute('src');document.body.classList.remove('noscroll');};
+    document.querySelectorAll('.gal-btn').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openLb(b);});});
+    lb.addEventListener('click',function(e){if(e.target===lb||e.target.classList.contains('lb-in'))closeLb();});
+    lb.querySelector('.lb-x').addEventListener('click',closeLb);
+    document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&!lb.hidden)closeLb();});
+  }
+
   var bar=document.getElementById('bar');
   addEventListener('scroll',function(){bar.classList.toggle('stuck',scrollY>8);},{passive:true});
   if('IntersectionObserver' in window){
