@@ -161,6 +161,13 @@ footer{border-top:1px solid var(--line2);padding-block:34px;background:rgba(255,
 .lb-cap{color:#fff;font-size:14px;opacity:.9;text-align:center}
 body.noscroll{overflow:hidden}
 @media (max-width:600px){.gal{grid-template-columns:repeat(2,1fr);gap:10px}.gal-btn{border-radius:14px}.lb-x{inset-block-start:-12px;inset-inline-end:-6px}}
+
+.soc-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.soc{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:14px;font-weight:600;text-decoration:none;transition:background .2s,border-color .2s}
+.soc:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.55)}
+.soc svg{width:16px;height:16px}
+footer .soc{border-color:rgba(0,0,0,.14);color:inherit;padding:7px 13px;font-size:13px;background:rgba(0,0,0,.03)}
+footer .soc:hover{background:rgba(0,0,0,.07)}
 </style>
 </head>
 <body>
@@ -213,11 +220,13 @@ body.noscroll{overflow:hidden}
   </div>
   <div class="contact-side">
     <div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12A7 7 0 0 0 5 10c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.4"/></svg></i><span>26 يوليو — وسط البلد</span></div><div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg></i><span>01226544126</span></div><div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 16 18 4M16 16 6 4"/></svg></i><span>تفصيل على المقاس</span></div>
+    <div class="soc-row"><a class="soc" href="https://www.facebook.com/1943962545841391/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h6"/></svg><span>فيسبوك</span></a></div>
   </div>
 </div></div></section>
 </main>
 <footer><div class="wrap foot">
   <div>فساتين سواريه 2026 — <span dir="ltr">01226544126</span></div>
+  <div class="foot-soc"><div class="soc-row"><a class="soc" href="https://www.facebook.com/1943962545841391/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h6"/></svg><span>فيسبوك</span></a></div></div>
   <div>تصميم وتطوير: <a href="https://wa.me/201147729020" target="_blank" rel="noopener">أحمد حسن</a></div>
 </div><div class="wrap"><p class="note">الصور توضيحية للعرض. الأسعار والمواعيد بتتأكد من المحل.</p></div></footer>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="عرض الصورة">
