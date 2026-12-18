@@ -143,6 +143,31 @@ footer{border-top:1px solid var(--line2);padding-block:34px;background:rgba(255,
   .cta-top span{display:none}
   .cta-top{padding:11px 13px}
 }
+
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:6px}
+.gal-it{margin:0}
+.gal-btn{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:20px;overflow:hidden;box-shadow:0 14px 30px -22px rgba(0,0,0,.6)}
+.gal-btn img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;transition:transform .55s cubic-bezier(.2,.7,.3,1)}
+.gal-btn:hover img{transform:scale(1.045)}
+.gal-z{position:absolute;inset-inline-end:10px;inset-block-start:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#222;display:grid;place-items:center;font-size:17px;font-weight:700;line-height:1;opacity:0;transition:opacity .25s}
+.gal-btn:hover .gal-z,.gal-btn:focus-visible .gal-z{opacity:1}
+.gal-it figcaption{margin-top:9px;font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
+.lb{position:fixed;inset:0;z-index:120;background:rgba(18,8,13,.93);display:grid;place-items:center;padding:26px}
+.lb[hidden]{display:none}
+.lb-in{position:relative;max-width:min(1080px,94vw);display:flex;flex-direction:column;align-items:center;gap:12px}
+.lb-in img{max-width:100%;max-height:82vh;border-radius:14px;box-shadow:0 40px 90px -40px #000;display:block}
+.lb-x{position:absolute;inset-block-start:-16px;inset-inline-end:-16px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#222;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 10px 24px -10px #000}
+.lb-x:hover{background:#f2f2f2}
+.lb-cap{color:#fff;font-size:14px;opacity:.9;text-align:center}
+body.noscroll{overflow:hidden}
+@media (max-width:600px){.gal{grid-template-columns:repeat(2,1fr);gap:10px}.gal-btn{border-radius:14px}.lb-x{inset-block-start:-12px;inset-inline-end:-6px}}
+
+.soc-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.soc{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:14px;font-weight:600;text-decoration:none;transition:background .2s,border-color .2s}
+.soc:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.55)}
+.soc svg{width:16px;height:16px}
+footer .soc{border-color:rgba(0,0,0,.14);color:inherit;padding:7px 13px;font-size:13px;background:rgba(0,0,0,.03)}
+footer .soc:hover{background:rgba(0,0,0,.07)}
 </style>
 </head>
 <body>
@@ -204,15 +229,32 @@ footer{border-top:1px solid var(--line2);padding-block:34px;background:rgba(255,
   </div>
   <div class="contact-side">
     <div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12A7 7 0 0 0 5 10c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.4"/></svg></i><span>مدينة نصر — عباس العقاد</span></div><div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg></i><span>01017187685</span></div><div class="row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M9.5 13.5 8.5 20M14.5 13.5 15.5 20M10 7.5h.01M14 7.5h.01"/></svg></i><span>٣ شهور — ٤ سنين</span></div>
+    <div class="soc-row"><a class="soc" href="https://www.facebook.com/1448743425376103/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h6"/></svg><span>فيسبوك</span></a></div>
   </div>
 </div></div></section>
 </main>
 <footer><div class="wrap foot">
   <div>Pioneer Kids Academy — <span dir="ltr">01017187685</span></div>
+  <div class="foot-soc"><div class="soc-row"><a class="soc" href="https://www.facebook.com/1448743425376103/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h6"/></svg><span>فيسبوك</span></a></div></div>
   <div>تصميم وتطوير: <a href="https://wa.me/201147729020" target="_blank" rel="noopener">أحمد حسن</a></div>
 </div><div class="wrap"><p class="note">البرامج والمواعيد بتتأكد من الحضانة.</p></div></footer>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="عرض الصورة">
+  <div class="lb-in"><button class="lb-x" type="button" aria-label="إغلاق">&times;</button><img id="lb-img" alt=""><div class="lb-cap" id="lb-cap"></div></div>
+</div>
 <script>
 (function(){
+
+  var lb=document.getElementById('lb');
+  if(lb){
+    var lbImg=document.getElementById('lb-img'),lbCap=document.getElementById('lb-cap');
+    var openLb=function(b){lbImg.src=b.getAttribute('data-full');lbImg.alt=b.getAttribute('data-cap')||'';lbCap.textContent=b.getAttribute('data-cap')||'';lb.hidden=false;document.body.classList.add('noscroll');};
+    var closeLb=function(){lb.hidden=true;lbImg.removeAttribute('src');document.body.classList.remove('noscroll');};
+    document.querySelectorAll('.gal-btn').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openLb(b);});});
+    lb.addEventListener('click',function(e){if(e.target===lb||e.target.classList.contains('lb-in'))closeLb();});
+    lb.querySelector('.lb-x').addEventListener('click',closeLb);
+    document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&!lb.hidden)closeLb();});
+  }
+
   var bar=document.getElementById('bar');
   addEventListener('scroll',function(){bar.classList.toggle('stuck',scrollY>8);},{passive:true});
   if('IntersectionObserver' in window){
