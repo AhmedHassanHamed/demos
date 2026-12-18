@@ -174,13 +174,25 @@ footer .soc:hover{background:rgba(24,119,242,.12)}
 .cta-fb svg{width:16px;height:16px;color:#1877F2}
 .bar{display:flex;align-items:center;gap:14px}
 @media (max-width:760px){.cta-fb span{display:none}.cta-fb{padding:9px 11px}}
+
+.book{background:var(--card,#fff);border:1px solid rgba(0,0,0,.07);border-radius:24px;padding:26px;box-shadow:0 24px 50px -34px rgba(0,0,0,.45)}
+.book h3{margin:0 0 6px;font-size:20px}
+.book p.sub{margin:0 0 18px;color:var(--muted);font-size:14px}
+.book .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.book label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.book input,.book select{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(0,0,0,.14);font:inherit;background:#fff;color:inherit}
+.book input:focus,.book select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(0,0,0,.05)}
+.book .full{grid-column:1/-1}
+.book .send{margin-top:18px;width:100%;justify-content:center}
+.book .hint{font-size:12.5px;color:var(--muted);margin-top:10px;text-align:center}
+@media (max-width:640px){.book .fields{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="notice">معاينة تصميم <b>غير رسمية</b> — دي نسخة مبدئية اتعملت لـد. رباب المهيري، مش الموقع الرسمي للنشاط.</div>
 <header class="topbar" id="bar"><div class="wrap bar">
   <a class="brand" href="#top"><img src="logo.webp" alt="د. رباب المهيري" width="46" height="46"><span><strong>د. رباب المهيري</strong><span>Dermatology & Laser</span></span></a>
-  <nav class="nav"><a href="#services">الخدمات</a><a href="#how">الحجز</a><a href="#place">الفروع</a></nav>
+  <nav class="nav"><a href="#services">الخدمات</a><a href="#how">الحجز</a><a href="#book">احجز</a><a href="#place">الفروع</a></nav>
   <a class="cta-fb" href="https://www.facebook.com/103423711358376/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.45 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg><span>صفحتنا على فيسبوك</span></a>
   <a class="cta-top" href="https://wa.me/201154071266" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.1c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.02.24-3.42-.72-2.9-1.16-4.72-4.16-4.86-4.35-.14-.2-1.15-1.55-1.15-2.95s.73-2.09 1-2.38c.26-.29.57-.36.77-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.13.07.73-.17 1.41z"/></svg><span>واتساب</span></a>
 </div></header>
@@ -215,7 +227,26 @@ footer .soc:hover{background:rgba(24,119,242,.12)}
       <span class="kicker">الحجز</span>
       <h2>إزاي تحجزي</h2>
       
-    </div><div class="steps"><div class="step reveal"><div><b>ابعتي على واتساب</b><p>قولي المشكلة والفرع الأقرب لك.</p></div></div><div class="step reveal"><div><b>تأكيد الموعد</b><p>الفريق يأكد الميعاد على نفس المحادثة.</p></div></div><div class="step reveal"><div><b>زيارة ومتابعة</b><p>التشخيص والخطة، وبعدها متابعة.</p></div></div></div></div></section><section class="sec" id="place"><div class="wrap"><div class="sec-head reveal">
+    </div><div class="steps"><div class="step reveal"><div><b>ابعتي على واتساب</b><p>قولي المشكلة والفرع الأقرب لك.</p></div></div><div class="step reveal"><div><b>تأكيد الموعد</b><p>الفريق يأكد الميعاد على نفس المحادثة.</p></div></div><div class="step reveal"><div><b>زيارة ومتابعة</b><p>التشخيص والخطة، وبعدها متابعة.</p></div></div></div></div></section><section class="sec" id="book"><div class="wrap"><div class="sec-head reveal">
+      <span class="kicker">حجز</span>
+      <h2>احجز كشف</h2>
+      
+    </div><div class="book reveal">
+      <h3>احجز كشف</h3>
+      <p class="sub">اكتب الاسم والرقم والخدمة، والرسالة توصل للعيادة على واتساب.</p>
+      <p class="sub" style="margin-top:-8px"><b>الكشف والميعاد على واتساب.</b></p>
+      <form id="book-form" data-biz="د. رباب" data-phone="201154071266" data-datelabel="اليوم المناسب" data-itemlabel="الخدمة" novalidate>
+        <div class="fields">
+          <div><label>الاسم</label><input name="name" type="text" placeholder="اسمك" required></div>
+          <div><label>رقم الموبايل</label><input name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" required></div>
+          <div><label>اليوم المناسب</label><input name="date" type="date"></div>
+          <div><label>الخدمة</label><select name="item"><option value="">اختار</option><option value="مشاكل الجلد">مشاكل الجلد</option><option value="تجميل">تجميل</option><option value="ليزر">ليزر</option><option value="استشارة">استشارة</option></select></div>
+          <div class="full"><label>ملاحظة عن الحالة (اختياري)</label><input name="extra" type="text" placeholder=""></div>
+        </div>
+        <button class="btn btn-primary send" type="submit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.1c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.02.24-3.42-.72-2.9-1.16-4.72-4.16-4.86-4.35-.14-.2-1.15-1.55-1.15-2.95s.73-2.09 1-2.38c.26-.29.57-.36.77-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.13.07.73-.17 1.41z"/></svg>ابعت الحجز على واتساب</button>
+        <p class="hint">هيتفتح واتساب المحل بالرسالة جاهزة — انت بس تدوس إرسال.</p>
+        <p class="err hint" style="color:#b3261e"></p>
+      </form></div></div></section><section class="sec" id="place"><div class="wrap"><div class="sec-head reveal">
       <span class="kicker">الفروع</span>
       <h2>تلاقينا فين</h2>
       
@@ -260,6 +291,23 @@ footer .soc:hover{background:rgba(24,119,242,.12)}
     lb.addEventListener('click',function(e){if(e.target===lb||e.target.classList.contains('lb-in'))closeLb();});
     lb.querySelector('.lb-x').addEventListener('click',closeLb);
     document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&!lb.hidden)closeLb();});
+  }
+
+
+  var bk=document.getElementById('book-form');
+  if(bk){
+    bk.addEventListener('submit',function(e){
+      e.preventDefault();
+      var f=bk, g=function(n){return (f.querySelector('[name="'+n+'"]')||{}).value||'';};
+      var name=g('name').trim(), phone=g('phone').trim();
+      if(!name||!phone){var m=f.querySelector('.err');if(m){m.textContent='اكتب الاسم والرقم الأول.';}return;}
+      var parts=['طلب من موقع '+f.dataset.biz,'الاسم: '+name,'الرقم: '+phone];
+      var date=g('date'); if(date)parts.push(f.dataset.datelabel+': '+date);
+      var item=g('item'); if(item)parts.push(f.dataset.itemlabel+': '+item);
+      var extra=g('extra'); if(extra)parts.push(extra);
+      var url='https://wa.me/'+f.dataset.phone+'?text='+encodeURIComponent(parts.join('\n'));
+      window.open(url,'_blank','noopener');
+    });
   }
 
   var bar=document.getElementById('bar');
