@@ -655,6 +655,7 @@ window.SEED_IMGS = {
     workers: [],
     deleted: [],
     deletedSizes: [],
+    productImgs: {},
     log: [],
     view: 'dashboard',
     q: '',
@@ -703,7 +704,7 @@ window.SEED_IMGS = {
     try {
       localStorage.setItem(KEY, JSON.stringify({
         products: state.products, orders: state.orders, workers: state.workers, log: state.log, user: state.user,
-        deleted: state.deleted, deletedSizes: state.deletedSizes,
+        deleted: state.deleted, deletedSizes: state.deletedSizes, productImgs: state.productImgs,
         guideSeen: state.guide.seen
       }));
     } catch (e) { /* ignore quota errors */ }
@@ -716,6 +717,8 @@ window.SEED_IMGS = {
     state.workers = JSON.parse(JSON.stringify(d.workers || []));
     state.deleted = [];
     state.deletedSizes = [];
+    state.productImgs = {};
+    state.products.forEach(function (p) { if (p.img && !state.productImgs[p.name]) state.productImgs[p.name] = { imgs: [p.img] }; });
     state.log = [];
   }
   function load() {
@@ -731,6 +734,13 @@ window.SEED_IMGS = {
           });
           state.workers = (d.workers && d.workers.length) ? d.workers : JSON.parse(JSON.stringify(window.SEED.workers || []));
           state.deleted = d.deleted || []; state.deletedSizes = d.deletedSizes || [];
+          state.productImgs = d.productImgs || {};
+          state.products.forEach(function (p) {
+            if (state.productImgs[p.name]) return;
+            var src = (p.imgs && p.imgs.length) ? p.imgs : (p.img ? [p.img] : null);
+            if (src) state.productImgs[p.name] = { imgs: src.slice(0, 4) };
+            else if (p.imgCleared) state.productImgs[p.name] = { imgs: [] };
+          });
           state.log = d.log || []; state.user = d.user || null;
           state.guide.seen = !!d.guideSeen;
           return;
@@ -1403,7 +1413,8 @@ window.SEED_IMGS = {
           '<button class="btn btn-ghost" data-act="closeModal">إلغاء</button>' +
         '</div>' +
       '</div></div>';
-    formImgs = (p.imgs && p.imgs.length) ? p.imgs.slice(0) : (p.img ? [p.img] : []);
+    var pimgs = state.productImgs[p.name];
+    formImgs = (pimgs && pimgs.imgs) ? pimgs.imgs.slice(0) : ((p.imgs && p.imgs.length) ? p.imgs.slice(0) : (p.img ? [p.img] : []));
     renderImgPrev();
     var fi = $('#f_img');
     if (fi) fi.addEventListener('change', function () {
@@ -1458,11 +1469,15 @@ window.SEED_IMGS = {
       price: Math.max(0, parseInt($('#f_price').value, 10) || 0),
       cost: Math.max(0, parseInt($('#f_cost').value, 10) || 0),
       min: Math.max(0, parseInt($('#f_min').value, 10) || 0),
-      barcode: ($('#f_barcode').value || '').trim(),
-      imgs: formImgs.slice(0, 4),
-      img: formImgs[0] || '',
-      imgCleared: !formImgs.length
+      barcode: ($('#f_barcode').value || '').trim()
     };
+    var oldName = '';
+    if (id) {
+      var cur = state.products.filter(function (x) { return x.id === id; })[0];
+      if (cur) oldName = cur.name;
+    }
+    if (oldName && oldName !== name) delete state.productImgs[oldName];
+    state.productImgs[name] = { imgs: formImgs.slice(0, 4) };
     if (id) {
       state.products.forEach(function (p) { if (p.id === id) { for (var k in data) p[k] = data[k]; } });
       toast('اتعدّل الصنف: ' + name);
