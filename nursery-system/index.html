@@ -624,6 +624,7 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
     orders: [],
     workers: [],
     deleted: [],
+    deletedSizes: [],
     log: [],
     view: 'dashboard',
     q: '',
@@ -672,7 +673,7 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
     try {
       localStorage.setItem(KEY, JSON.stringify({
         products: state.products, orders: state.orders, workers: state.workers, log: state.log, user: state.user,
-        deleted: state.deleted,
+        deleted: state.deleted, deletedSizes: state.deletedSizes,
         guideSeen: state.guide.seen
       }));
     } catch (e) { /* ignore quota errors */ }
@@ -684,6 +685,7 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
     state.orders.forEach(function (o) { o.seen = true; });
     state.workers = JSON.parse(JSON.stringify(d.workers || []));
     state.deleted = [];
+    state.deletedSizes = [];
     state.log = [];
   }
   function load() {
@@ -695,7 +697,7 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
         if (d && d.products && d.products.length) {
           state.products = d.products; state.orders = d.orders || [];
           state.workers = (d.workers && d.workers.length) ? d.workers : JSON.parse(JSON.stringify(window.SEED.workers || []));
-          state.deleted = d.deleted || [];
+          state.deleted = d.deleted || []; state.deletedSizes = d.deletedSizes || [];
           state.log = d.log || []; state.user = d.user || null;
           state.guide.seen = !!d.guideSeen;
           return;
@@ -1494,6 +1496,7 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
       var dp = state.products.filter(function (x) { return x.id === id; })[0];
       if (dp) {
         state.deleted.push(dp.name);
+        state.deletedSizes.push(dp.name + '|' + (dp.size || ''));
         state.products = state.products.filter(function (x) { return x.id !== id; });
         save(); closeModal(); render();
         toast('اتحذف الصنف: ' + dp.name);
