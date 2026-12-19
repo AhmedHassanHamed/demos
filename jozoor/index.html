@@ -1094,6 +1094,9 @@ function route() {
   document.getElementById('product').hidden = !isPdp;
   document.getElementById('cats').hidden = isPdp;
   document.getElementById('shop').hidden = isPdp;
+  var hero = document.querySelector('.hero'), strip = document.querySelector('.strip');
+  if (hero) hero.hidden = isPdp;
+  if (strip) strip.hidden = isPdp;
   if (isPdp) {
     renderProduct(h.split('#/p/')[1]);
     window.scrollTo({ top: 0, behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
