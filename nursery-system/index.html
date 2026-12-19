@@ -1393,7 +1393,7 @@ window.SEED_IMGS = {
               '<label class="img-pick">ضيف صورة أو صوّر' +
                 '<input type="file" id="f_img" accept="image/*" multiple style="display:none">' +
               '</label>' +
-              '<span style="font-size:11.5px;color:#8C8677">لحد ٤ صور — بتتصغّر تلقائيًا قبل الحفظ</span>' +
+              '<span style="font-size:11.5px;color:#8C8677">لحد ٤ صور — الصورة الجديدة بتبقى الأساسية، وبتتصغّر تلقائيًا قبل الحفظ</span>' +
             '</div>' +
           '</div>' +
           '<div class="demo-note" style="margin-top:4px">التعديلات هنا بتتحفظ على الجهاز وبتظهر في الجداول والأرقام فورًا — بيانات تجريبية.</div>' +
@@ -1409,7 +1409,7 @@ window.SEED_IMGS = {
     if (fi) fi.addEventListener('change', function () {
       var files = [].slice.call(fi.files || []).slice(0, 4 - formImgs.length);
       files.forEach(function (f) {
-        shrinkImg(f, function (src) { if (src && formImgs.length < 4) { formImgs.push(src); renderImgPrev(); } });
+        shrinkImg(f, function (src) { if (src && formImgs.length < 4) { formImgs.unshift(src); renderImgPrev(); } });
       });
       fi.value = '';
     });
