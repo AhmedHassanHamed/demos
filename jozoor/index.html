@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>جذور — مشتل ونباتات مختارة</title>
+<meta name="description" content="مشتل جذور: نباتات داخلية وخارجية، أشجار ظل، أصص فخار، وخدمات تنسيق وتوريد. نموذج تجريبي.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23A8502C'/%3E%3Cpath d='M16 25c0-7 3-11 9-13-1 7-4 11-9 13Z' fill='%23FBF6EE'/%3E%3Cpath d='M16 25c0-6-3-9-8-11 1 6 3 9 8 11Z' fill='%23F0D9B8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17130F;
+  --ink2:#2A241D;
+  --clay:#A8502C;
+  --clay-d:#8C3F21;
+  --sand:#F1E6D6;
+  --cream:#FBF6EE;
+  --gold:#B8873B;
+  --muted:#6E6459;
+  --line:#E2D5C2;
+  --r:18px;
+  --shadow:0 18px 40px -24px rgba(23,19,15,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Almarai',system-ui,sans-serif;
+  background:var(--cream);color:var(--ink);
+  line-height:1.75;-webkit-font-smoothing:antialiased;
+  padding-bottom:0;
+}
+h1,h2,h3,.serif{font-family:'El Messiri','Almarai',serif;line-height:1.25;font-weight:600}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.eyebrow{font-size:12.5px;letter-spacing:.16em;color:var(--clay);font-weight:700;display:flex;align-items:center;gap:9px}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--clay);display:inline-block}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:60;background:rgba(251,246,238,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:26px;height:70px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:var(--clay);display:grid;place-items:center;box-shadow:0 8px 18px -10px rgba(168,80,44,.9)}
+.brand-mark svg{width:22px;height:22px}
+.brand-t{font-family:'El Messiri',serif;font-size:23px;font-weight:700;line-height:1}
+.brand-s{font-size:10.5px;color:var(--muted);letter-spacing:.12em;margin-top:2px}
+.top-nav{display:flex;gap:24px;margin-inline-start:14px;font-size:14px;font-weight:700;color:var(--ink2)}
+.top-nav a{padding:6px 0;border-bottom:2px solid transparent;transition:.2s}
+.top-nav a:hover{border-color:var(--clay);color:var(--clay)}
+.top-cta{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;padding:12px 20px;font-weight:700;font-size:14px;transition:.2s;border:1.5px solid transparent}
+.btn-primary{background:var(--clay);color:#fff;box-shadow:0 12px 24px -16px rgba(168,80,44,.9)}
+.btn-primary:hover{background:var(--clay-d);transform:translateY(-1px)}
+.btn-ghost{border-color:var(--ink);color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--cream)}
+.btn-sm{padding:9px 15px;font-size:13px}
+.btn svg{width:17px;height:17px}
+
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(180deg,var(--sand) 0%,var(--sand) 62%,var(--cream) 100%);padding:52px 0 64px;overflow:hidden}
+.hero-in{display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center}
+.hero h1{font-size:clamp(32px,4.6vw,60px);margin:16px 0 18px;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--clay);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;inset-inline:0;bottom:4px;height:8px;background:rgba(184,135,59,.32);z-index:-1;border-radius:4px}
+.hero p.lead{font-size:16.5px;color:#4C443A;max-width:46ch}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 22px}
+.hero-facts{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.hero-facts span{display:flex;align-items:center;gap:7px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none}
+.hero-fig{position:relative}
+.hero-fig .frame{border-radius:200px 200px 22px 22px;overflow:hidden;border:8px solid var(--cream);box-shadow:var(--shadow);aspect-ratio:3/4}
+.hero-fig img{width:100%;height:100%;object-fit:cover}
+.hero-tag{position:absolute;bottom:20px;inset-inline-start:-18px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:10px}
+.hero-tag b{display:block;font-family:'El Messiri',serif;font-size:15px}
+.hero-tag small{color:var(--muted);font-weight:400}
+
+/* ---------- marquee ---------- */
+.strip{background:var(--ink);color:var(--cream);overflow:hidden;padding:13px 0}
+.strip-track{display:flex;gap:34px;white-space:nowrap;animation:slide 34s linear infinite;font-family:'El Messiri',serif;font-size:15px;letter-spacing:.02em}
+.strip-track span{display:flex;align-items:center;gap:34px;color:#E8DCCB}
+.strip-track span::after{content:"✦";color:var(--gold);font-size:11px}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
+
+/* ---------- sections ---------- */
+.sec{padding:70px 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:30px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(24px,3.2vw,38px)}
+.sec-head p{color:var(--muted);font-size:14.5px;max-width:52ch}
+
+/* categories */
+.cats{border-top:1px solid var(--line)}
+.cat{display:grid;grid-template-columns:56px 1fr auto 92px;align-items:center;gap:18px;padding:18px 4px;border-bottom:1px solid var(--line);cursor:pointer;transition:.25s}
+.cat:hover{background:#fff;padding-inline:14px}
+.cat-n{font-family:'El Messiri',serif;color:var(--gold);font-size:15px}
+.cat-t{font-family:'El Messiri',serif;font-size:clamp(19px,2.4vw,27px);font-weight:600}
+.cat-t small{display:block;font-family:'Almarai',sans-serif;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.cat-c{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.cat-th{width:92px;height:64px;border-radius:12px;overflow:hidden;opacity:.55;transition:.25s}
+.cat:hover .cat-th{opacity:1;transform:scale(1.03)}
+.cat-th img{width:100%;height:100%;object-fit:cover}
+
+/* products */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;color:var(--ink2);background:#fff;transition:.2s}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:.25s}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:#D3C3AC}
+.card-img{aspect-ratio:4/5;overflow:hidden;background:var(--sand)}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:.5s}
+.card:hover .card-img img{transform:scale(1.05)}
+.card-b{padding:14px 15px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card-cat{font-size:11px;color:var(--clay);font-weight:700;letter-spacing:.04em}
+.card-n{font-family:'El Messiri',serif;font-size:18px;font-weight:600;line-height:1.3}
+.card-l{font-size:11.5px;color:#9C9083;font-style:italic}
+.card-m{font-size:12px;color:var(--muted);margin-top:2px}
+.card-f{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:12px}
+.price{font-weight:800;font-size:16px}
+.price small{font-weight:400;font-size:11px;color:var(--muted);display:block;line-height:1}
+.add{width:38px;height:38px;border-radius:12px;background:var(--sand);display:grid;place-items:center;transition:.2s;flex:none}
+.add:hover{background:var(--clay);color:#fff}
+.add svg{width:18px;height:18px}
+
+/* services */
+.services{background:var(--ink);color:var(--cream)}
+.services .sec-head p{color:#BDB0A0}
+.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.svc-i{border-top:1px solid rgba(251,246,238,.18);padding-top:20px}
+.svc-n{font-family:'El Messiri',serif;color:var(--gold);font-size:14px;margin-bottom:10px}
+.svc h3{font-size:21px;margin-bottom:8px}
+.svc p{font-size:13.5px;color:#BDB0A0}
+
+/* visit */
+.visit-in{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center}
+.visit-img{border-radius:22px;overflow:hidden;aspect-ratio:4/3;box-shadow:var(--shadow)}
+.visit-img img{width:100%;height:100%;object-fit:cover}
+.info{display:grid;gap:0;margin-top:18px}
+.info-row{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+.info-row b{font-weight:700}
+.info-row span{color:var(--muted)}
+.tbd{border-bottom:1px dashed var(--gold);color:var(--clay);font-weight:700}
+.hint{font-size:12px;color:var(--muted);margin-top:14px}
+
+/* footer */
+.foot{background:var(--ink);color:var(--cream);padding:54px 0 30px}
+.foot-top{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.foot-word{font-family:'El Messiri',serif;font-size:clamp(44px,9vw,96px);line-height:.9;color:#FBF6EE;opacity:.96}
+.foot-col{font-size:13.5px;color:#BDB0A0;display:grid;gap:8px}
+.foot-col b{color:var(--cream)}
+.foot-bot{margin-top:38px;padding-top:18px;border-top:1px solid rgba(251,246,238,.16);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#A2958A}
+.credit{color:var(--gold);font-weight:700;border-bottom:1px solid rgba(184,135,59,.5)}
+.credit:hover{color:#E8C48A}
+.demo-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(251,246,238,.08);border:1px solid rgba(251,246,238,.2);border-radius:999px;padding:5px 12px;font-size:11.5px;color:#D9CBB8}
+
+/* cart */
+.cart-btn{position:fixed;inset-inline-end:22px;bottom:22px;z-index:70;width:58px;height:58px;border-radius:50%;background:var(--clay);color:#fff;display:grid;place-items:center;box-shadow:0 16px 30px -12px rgba(168,80,44,.85)}
+.cart-btn svg{width:24px;height:24px}
+.cart-count{position:absolute;top:-4px;inset-inline-start:-4px;min-width:22px;height:22px;border-radius:999px;background:var(--ink);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.drawer{position:fixed;inset:0;z-index:90;display:none}
+.drawer.open{display:block}
+.drawer-bg{position:absolute;inset:0;background:rgba(23,19,15,.45);backdrop-filter:blur(2px)}
+.panel{position:absolute;inset-inline-end:0;top:0;bottom:0;width:min(420px,100%);background:var(--cream);display:flex;flex-direction:column;box-shadow:-20px 0 50px -30px rgba(0,0,0,.5);animation:in .25s ease}
+@keyframes in{from{transform:translateX(-24px);opacity:.6}to{transform:none;opacity:1}}
+.panel-h{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.panel-h h3{font-size:20px}
+.panel-b{padding:16px 20px;overflow:auto;flex:1;display:grid;gap:12px;align-content:start}
+.li{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+.li img{width:56px;height:64px;object-fit:cover;border-radius:9px}
+.li-n{font-weight:700;font-size:14px;line-height:1.35}
+.li-p{font-size:12.5px;color:var(--muted)}
+.qty{display:flex;align-items:center;gap:6px;margin-top:6px}
+.qty button{width:24px;height:24px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;font-weight:800;line-height:1}
+.qty span{min-width:18px;text-align:center;font-weight:700;font-size:13px}
+.panel-f{padding:16px 20px 20px;border-top:1px solid var(--line);display:grid;gap:10px}
+.total{display:flex;justify-content:space-between;font-size:15px;font-weight:800}
+.total small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:34px 10px}
+.note-sm{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6}
+
+/* mobile bar */
+.mbar{display:none;position:fixed;inset-inline:0;bottom:0;z-index:65;background:var(--cream);border-top:1px solid var(--line);padding:8px 10px;gap:8px;box-shadow:0 -8px 24px -18px rgba(0,0,0,.4)}
+.mbar a,.mbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--ink2);padding:7px 4px;border-radius:10px}
+.mbar a:first-child{background:var(--clay);color:#fff}
+.mbar svg{width:18px;height:18px}
+
+.toast{position:fixed;bottom:96px;inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--cream);padding:11px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:120;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;bottom:104px}
+
+@media (max-width:1000px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .svc{grid-template-columns:1fr;gap:26px}
+}
+@media (max-width:860px){
+  .top-nav{display:none}
+  .top-in{height:62px;gap:12px}
+  .top-cta .btn-ghost{display:none}
+  .hero{padding:34px 0 46px}
+  .hero-in{grid-template-columns:1fr;gap:30px}
+  .hero-fig{order:-1}
+  .hero-fig .frame{aspect-ratio:1/1;border-radius:120px 120px 20px 20px}
+  .hero-tag{inset-inline-start:10px;bottom:12px}
+  .sec{padding:48px 0}
+  .cat{grid-template-columns:34px 1fr 74px;gap:12px}
+  .cat-c{display:none}
+  .cat-th{width:74px;height:54px;opacity:1}
+  .visit-in{grid-template-columns:1fr;gap:24px}
+  .cart-btn{bottom:86px;width:52px;height:52px}
+  .mbar{display:flex}
+  body{padding-bottom:70px}
+  .foot-word{font-size:64px}
+  .panel{width:100%;inset-inline:0;top:auto;height:82vh;border-radius:20px 20px 0 0}
+  @keyframes in{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+}
+.reveal{opacity:0;transform:translateY(18px);transition:.7s cubic-bezier(.2,.7,.3,1)}
+.reveal.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="جذور">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 21c0-6 2.6-9.4 8-11-1 6-3.6 9.4-8 11Z" fill="#FBF6EE"/><path d="M12 21c0-5-2.4-8-7-9.5.9 5 2.4 8 7 9.5Z" fill="#F0D9B8"/><path d="M12 21v-6" stroke="#FBF6EE" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span>
+      <span>
+        <span class="brand-t">جذور</span>
+        <span class="brand-s">JOZOOR · مشتل ونباتات</span>
+      </span>
+    </a>
+    <nav class="top-nav">
+      <a href="#cats">التشكيلة</a>
+      <a href="#shop">مختارات المشتل</a>
+      <a href="#services">خدماتنا</a>
+      <a href="#visit">زيارة المشتل</a>
+    </nav>
+    <div class="top-cta">
+      <a class="btn btn-ghost btn-sm" href="#visit">العنوان والمواعيد</a>
+      <button class="btn btn-primary btn-sm" data-open-cart>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 7H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
+        طلبي
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div>
+      <div class="eyebrow">مشتل · نباتات وتنسيق</div>
+      <h1>كل نبتة <em>مختارة</em> بإيد، وماشية معاك للبيت.</h1>
+      <p class="lead">نباتات داخلية وخارجية، أشجار ظل، وأصص فخار — بنساعدك تختار النبتة اللي تناسب مكانك وضوءه، وبنوصّلها لباب البيت أو بنركّبها في المكان.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#shop">اتفرج على التشكيلة
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </a>
+        <button class="btn btn-ghost" data-open-cart>اسأل عن نبتة</button>
+      </div>
+      <div class="hero-facts">
+        <span><i class="dot"></i>توصيل للقاهرة والجيزة</span>
+        <span><i class="dot"></i>تنسيق وتركيب في المكان</span>
+        <span><i class="dot"></i>استبدال لو وصلت متضررة</span>
+      </div>
+    </div>
+    <figure class="hero-fig">
+      <div class="frame"><img src="https://images.pexels.com/photos/34353693/pexels-photo-34353693.jpeg?auto=compress&cs=tinysrgb&w=900" alt="مشتل نباتات من الداخل" loading="eager"></div>
+      <figcaption class="hero-tag">
+        <span>
+          <b>تشكيلة المشتل</b>
+          <small>شتلات · أشجار · أصص فخار</small>
+        </span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="strip" aria-hidden="true">
+  <div class="strip-track">
+    <span>نباتات داخلية</span><span>أشجار ظل</span><span>مزهرات خارجية</span><span>أصص فخار</span><span>تربة وسماد</span><span>تنسيق حدائق</span><span>توصيل وتركيب</span>
+    <span>نباتات داخلية</span><span>أشجار ظل</span><span>مزهرات خارجية</span><span>أصص فخار</span><span>تربة وسماد</span><span>تنسيق حدائق</span><span>توصيل وتركيب</span>
+  </div>
+</div>
+
+<section class="sec" id="cats">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="eyebrow">التشكيلة</div>
+        <h2>ابدأ من اللي محتاجه مكانك</h2>
+      </div>
+      <p>أربع مجموعات بتغطي البيت والمكتب والحديقة — دوس على أي مجموعة تشوف اللي فيها.</p>
+    </div>
+    <div class="cats reveal" id="catList"></div>
+  </div>
+</section>
+
+<section class="sec" id="shop" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="eyebrow">مختارات المشتل</div>
+        <h2>نباتات جاهزة للطلب</h2>
+      </div>
+      <p>كل نبتة مكتوب جنبها مقاسها واحتياجها للضوء. الأسعار مبدئية وبتتأكد مع المشتل قبل التسليم.</p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+    <p class="hint">مش لاقي اللي بتدور عليه؟ اكتبلنا اسم النبتة في الطلب وإحنا نشوفها لك من المشتل.</p>
+  </div>
+</section>
+
+<section class="sec services" id="services">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="eyebrow" style="color:#E0B978">خدمات المشتل</div>
+        <h2 style="color:#FBF6EE">مش بس نبات — إحنا بنظبّط المكان</h2>
+      </div>
+      <p>لما المكان يكون كبير أو الشغل محتاج ترتيب، بنشتغل معاك من التصور لحد آخر أصيص.</p>
+    </div>
+    <div class="svc">
+      <div class="svc-i reveal">
+        <div class="svc-n">٠١</div>
+        <h3>توريد للمشاريع</h3>
+        <p>كمبوندات، شركات، كافيهات ومحلات — توريد نباتات وأشجار بكميات وبمقاسات متفق عليها، وجدول ري وعناية.</p>
+      </div>
+      <div class="svc-i reveal">
+        <div class="svc-n">٠٢</div>
+        <h3>تنسيق وتشجير</h3>
+        <p>تصميم وتنفيذ زراعة الحدائق والأسطح والمداخل: اختيار الأنواع المناسبة للضوء، وتوزيع الأشجار، وتركيب شبكة الري.</p>
+      </div>
+      <div class="svc-i reveal">
+        <div class="svc-n">٠٣</div>
+        <h3>عناية ومتابعة</h3>
+        <p>زيارات متابعة دورية: تقليم، تسميد، ومكافحة — عشان الزرع يفضل حيّ وسليم مش بس أول أسبوع.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="visit">
+  <div class="wrap visit-in">
+    <div class="visit-img reveal"><img src="https://images.pexels.com/photos/3965567/pexels-photo-3965567.jpeg?auto=compress&cs=tinysrgb&w=900" alt="نباتات معلقة في المشتل" loading="lazy"></div>
+    <div class="reveal">
+      <div class="eyebrow">زيارة المشتل</div>
+      <h2 style="margin:12px 0 10px">تعالى شوف الزرع بعينك</h2>
+      <p style="color:var(--muted);font-size:14.5px">أحسن حاجة إنك تختار النبتة بنفسك. عدّي على المشتل، أو ابعتلنا صورة للمكان وإحنا نقترح عليك.</p>
+      <div class="info">
+        <div class="info-row"><b>العنوان</b><span class="tbd">بيتحدد مع المشتل</span></div>
+        <div class="info-row"><b>المواعيد</b><span class="tbd">بيتحدد مع المشتل</span></div>
+        <div class="info-row"><b>الطلب والاستفسار</b><span>واتساب — من الزرار اللي تحت</span></div>
+        <div class="info-row"><b>التوصيل</b><span>القاهرة والجيزة</span></div>
+      </div>
+      <p class="hint">العنوان والمواعيد ورقم المشتل بيتحطوا في مكان واحد في الصفحة، وأول ما توصلنا البيانات بتظهر هنا فورًا.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-word">جذور</div>
+      <div class="foot-col">
+        <b>المجموعات</b>
+        <a href="#shop">نباتات داخلية</a>
+        <a href="#shop">أشجار ظل</a>
+        <a href="#shop">مزهرات خارجية</a>
+        <a href="#shop">أصص ومستلزمات</a>
+      </div>
+      <div class="foot-col">
+        <b>المشتل</b>
+        <a href="#services">توريد وتنسيق</a>
+        <a href="#visit">زيارة المشتل</a>
+        <a href="#shop">اطلب نبتة</a>
+      </div>
+      <div class="foot-col">
+        <b>نموذج تجريبي</b>
+        <span class="demo-pill">معاينة تصميم — الصور توضيحية</span>
+        <span style="font-size:12px">الصفحة دي نموذج لعرض الشكل فقط. الأسعار والبيانات النهائية بتتأكد مع المشتل.</span>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span>© 2026 جذور — نموذج تجريبي</span>
+      <a class="credit" href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">تصميم وتطوير: أحمد حسن</a>
+    </div>
+  </div>
+</footer>
+
+<button class="cart-btn" data-open-cart aria-label="السلة">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 7H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
+  <span class="cart-count" id="cartCount">٠</span>
+</button>
+
+<div class="mbar">
+  <a href="#" data-wa-top>
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.7-.2-2.3-.9-3.7-2.5-1.1-1.2-1.6-2.3-1.8-2.9-.2-.6 0-1.1.2-1.4l.5-.6c.2-.2.3-.2.5-.2h.4c.2 0 .3 0 .4.3l.6 1.4c.1.2 0 .4-.1.5l-.4.5c-.1.1-.2.3-.1.5.2.4.7 1.1 1.3 1.6.7.6 1.3.9 1.6 1 .2.1.4.1.5-.1l.5-.6c.1-.2.3-.2.5-.1l1.4.7c.2.1.3.2.3.3 0 .2 0 .5-.1.8Z"/></svg>
+    واتساب
+  </a>
+  <a href="#" data-call>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
+    اتصال
+  </a>
+  <a href="#visit" data-loc>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+    لوكيشن
+  </a>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-bg" data-close-cart></div>
+  <aside class="panel" role="dialog" aria-label="سلة الطلب">
+    <div class="panel-h">
+      <h3>طلبك</h3>
+      <button data-close-cart aria-label="إغلاق" style="font-size:24px;line-height:1;color:var(--muted)">×</button>
+    </div>
+    <div class="panel-b" id="cartBody"></div>
+    <div class="panel-f">
+      <div class="total"><span>الإجمالي التقريبي</span><span id="cartTotal">٠ ج.م</span></div>
+      <button class="btn btn-primary" id="waOrder" style="justify-content:center">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.7-.2-2.3-.9-3.7-2.5-1.1-1.2-1.6-2.3-1.8-2.9-.2-.6 0-1.1.2-1.4l.5-.6c.2-.2.3-.2.5-.2h.4c.2 0 .3 0 .4.3l.6 1.4c.1.2 0 .4-.1.5l-.4.5c-.1.1-.2.3-.1.5.2.4.7 1.1 1.3 1.6.7.6 1.3.9 1.6 1 .2.1.4.1.5-.1l.5-.6c.1-.2.3-.2.5-.1l1.4.7c.2.1.3.2.3.3 0 .2 0 .5-.1.8Z"/></svg>
+        ابعت الطلب على واتساب
+      </button>
+      <p class="note-sm">الطلب بيتبعت على واتساب المشتل للتأكيد النهائي — الأسعار مبدئية لحد ما المشتل يرد.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====== بيانات المشتل — كل حاجة بتتظبط من هنا ====== */
+var BRAND = {
+  name: 'جذور',
+  /* النموذج التجريبي: الرقم مؤقت (رقم أحمد) — يتحول لرقم المشتل */
+  whatsapp: '201147729020',
+  phone: '+201147729020',
+  address: '',   /* فاضي = بيظهر «بيتحدد مع المشتل» */
+  hours: ''
+};
+
+var CATS = [
+  { id: 'trees', name: 'أشجار وظل', sub: 'نخل وأشجار للحديقة والمدخل', img: 'https://images.pexels.com/photos/20697255/pexels-photo-20697255.jpeg?auto=compress&cs=tinysrgb&w=300' },
+  { id: 'indoor', name: 'نباتات داخلية', sub: 'للبيت والمكتب، ضوء قليل أو ساطع', img: 'https://images.pexels.com/photos/32293880/pexels-photo-32293880.jpeg?auto=compress&cs=tinysrgb&w=300' },
+  { id: 'outdoor', name: 'مزهرات خارجية', sub: 'بلكونة وسطح وحديقة', img: 'https://images.pexels.com/photos/12010795/pexels-photo-12010795.jpeg?auto=compress&cs=tinysrgb&w=300' },
+  { id: 'supplies', name: 'أصص ومستلزمات', sub: 'فخار، تربة، سماد وأدوات', img: 'https://images.pexels.com/photos/5780833/pexels-photo-5780833.jpeg?auto=compress&cs=tinysrgb&w=300' }
+];
+
+var PX = 'https://images.pexels.com/photos/';
+function px(id, w) { return PX + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=' + (w || 700); }
+
+var PRODUCTS = [
+  { id: 'monstera', cat: 'indoor', name: 'مونستيرا', latin: 'Monstera deliciosa', size: 'وعاء ٢٥ سم', light: 'ضوء ساطع غير مباشر', price: 850, img: px('32293880') },
+  { id: 'ficus', cat: 'indoor', name: 'فيكس ليراتا', latin: 'Ficus lyrata', size: 'وعاء ٣٠ سم', light: 'ضوء ساطع', price: 1250, img: px('13697012') },
+  { id: 'sansev', cat: 'indoor', name: 'سانسيفيريا', latin: 'Dracaena trifasciata', size: 'وعاء ٢٥ سم', light: 'يتحمل الضوء القليل', price: 650, img: px('2922353') },
+  { id: 'zz', cat: 'indoor', name: 'زاميا', latin: 'Zamioculcas zamiifolia', size: 'وعاء ٢٥ سم', light: 'ضوء متوسط', price: 700, img: px('35175817') },
+  { id: 'palm', cat: 'trees', name: 'نخيل زينة', latin: 'Dypsis lutescens', size: 'وعاء ٤٠ سم', light: 'شمس أو ضوء قوي', price: 1450, img: px('20697255') },
+  { id: 'jasmine', cat: 'outdoor', name: 'ياسمين بلدي', latin: 'Jasminum sambac', size: 'قصري ١.٥ م', light: 'شمس مباشرة', price: 480, img: px('12133998') },
+  { id: 'bougain', cat: 'outdoor', name: 'بوانفيلا', latin: 'Bougainvillea glabra', size: 'قصري ١.٢ م', light: 'شمس مباشرة', price: 620, img: px('12010795') },
+  { id: 'gardenia', cat: 'outdoor', name: 'جاردينيا', latin: 'Gardenia jasminoides', size: 'وعاء ٣٠ سم', light: 'ضوء ساطع مع ظل خفيف', price: 540, img: px('23614073') },
+  { id: 'pots', cat: 'supplies', name: 'أصص فخار مشوية', latin: '', size: 'من ٢٠ لـ ٤٠ سم', light: 'للداخل والخارج', price: 120, img: px('5780833') },
+  { id: 'soil', cat: 'supplies', name: 'تربة وسماد', latin: '', size: 'كيس ١٠ لتر', light: 'خلطة زراعية جاهزة', price: 95, img: px('4750388') }
+];
+
+var AR = '٠١٢٣٤٥٦٧٨٩';
+function ar(s) { return String(s).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+function money(n) { return ar(Number(n).toLocaleString('en-US')) + ' ج.م'; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+/* ---------- categories ---------- */
+var catWrap = document.getElementById('catList');
+catWrap.innerHTML = CATS.map(function (c, i) {
+  var n = PRODUCTS.filter(function (p) { return p.cat === c.id; }).length;
+  return '<div class="cat" data-cat="' + c.id + '">' +
+    '<div class="cat-n">' + ar('0' + (i + 1)) + '</div>' +
+    '<div class="cat-t">' + c.name + '<small>' + c.sub + '</small></div>' +
+    '<div class="cat-c">' + ar(n) + ' أصناف</div>' +
+    '<div class="cat-th"><img src="' + c.img + '" alt="' + c.name + '" loading="lazy"></div>' +
+  '</div>';
+}).join('');
+
+/* ---------- filters + grid ---------- */
+var activeCat = 'all';
+var filterWrap = document.getElementById('filters');
+var gridWrap = document.getElementById('grid');
+
+function renderFilters() {
+  var items = [{ id: 'all', name: 'الكل' }].concat(CATS.map(function (c) { return { id: c.id, name: c.name }; }));
+  filterWrap.innerHTML = items.map(function (c) {
+    return '<button class="chip' + (activeCat === c.id ? ' on' : '') + '" data-filter="' + c.id + '">' + c.name + '</button>';
+  }).join('');
+}
+function renderGrid() {
+  var list = PRODUCTS.filter(function (p) { return activeCat === 'all' || p.cat === activeCat; });
+  gridWrap.innerHTML = list.map(function (p) {
+    var cat = CATS.filter(function (c) { return c.id === p.cat; })[0];
+    return '<article class="card">' +
+      '<div class="card-img"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy"></div>' +
+      '<div class="card-b">' +
+        '<div class="card-cat">' + esc(cat ? cat.name : '') + '</div>' +
+        '<h3 class="card-n">' + esc(p.name) + '</h3>' +
+        (p.latin ? '<div class="card-l">' + esc(p.latin) + '</div>' : '') +
+        '<div class="card-m">' + esc(p.size) + ' · ' + esc(p.light) + '</div>' +
+        '<div class="card-f">' +
+          '<div class="price">' + money(p.price) + '<small>سعر مبدئي</small></div>' +
+          '<button class="add" data-add="' + p.id + '" aria-label="أضف ' + esc(p.name) + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+}
+renderFilters(); renderGrid();
+
+filterWrap.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-filter]'); if (!b) return;
+  activeCat = b.getAttribute('data-filter');
+  renderFilters(); renderGrid();
+});
+catWrap.addEventListener('click', function (e) {
+  var row = e.target.closest('[data-cat]'); if (!row) return;
+  activeCat = row.getAttribute('data-cat');
+  renderFilters(); renderGrid();
+  document.getElementById('shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+/* ---------- cart ---------- */
+var cart = {};
+var drawer = document.getElementById('drawer');
+var cartBody = document.getElementById('cartBody');
+var cartCount = document.getElementById('cartCount');
+var cartTotal = document.getElementById('cartTotal');
+
+function cartQty() { return Object.keys(cart).reduce(function (s, k) { return s + cart[k]; }, 0); }
+function cartSum() { return Object.keys(cart).reduce(function (s, k) { var p = byId(k); return s + (p ? p.price * cart[k] : 0); }, 0); }
+function byId(id) { return PRODUCTS.filter(function (p) { return p.id === id; })[0]; }
+
+function renderCart() {
+  var n = cartQty();
+  cartCount.textContent = ar(n);
+  cartTotal.textContent = money(cartSum());
+  var keys = Object.keys(cart);
+  if (!keys.length) {
+    cartBody.innerHTML = '<div class="empty">السلة فاضية — اختار نبتة من التشكيلة، وإحنا نجهزهالك.</div>';
+    return;
+  }
+  cartBody.innerHTML = keys.map(function (k) {
+    var p = byId(k);
+    return '<div class="li">' +
+      '<img src="' + p.img + '" alt="' + esc(p.name) + '">' +
+      '<div><div class="li-n">' + esc(p.name) + '</div><div class="li-p">' + money(p.price) + ' · ' + esc(p.size) + '</div>' +
+        '<div class="qty"><button data-dec="' + k + '">−</button><span>' + ar(cart[k]) + '</span><button data-inc="' + k + '">+</button></div></div>' +
+      '<div class="li-p">' + money(p.price * cart[k]) + '</div>' +
+    '</div>';
+  }).join('');
+}
+function openCart() { drawer.classList.add('open'); renderCart(); }
+function closeCart() { drawer.classList.remove('open'); }
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 2200);
+}
+
+document.addEventListener('click', function (e) {
+  var add = e.target.closest('[data-add]');
+  if (add) {
+    var id = add.getAttribute('data-add');
+    cart[id] = (cart[id] || 0) + 1;
+    renderCart();
+    toast('اتضافت: ' + byId(id).name);
+    return;
+  }
+  if (e.target.closest('[data-open-cart]')) { openCart(); return; }
+  if (e.target.closest('[data-close-cart]')) { closeCart(); return; }
+  var inc = e.target.closest('[data-inc]');
+  if (inc) { cart[inc.getAttribute('data-inc')] += 1; renderCart(); return; }
+  var dec = e.target.closest('[data-dec]');
+  if (dec) {
+    var k = dec.getAttribute('data-dec');
+    cart[k] -= 1;
+    if (cart[k] <= 0) delete cart[k];
+    renderCart(); return;
+  }
+  var wa = e.target.closest('[data-wa-top]');
+  if (wa) { e.preventDefault(); openCart(); return; }
+  var call = e.target.closest('[data-call]');
+  if (call) { e.preventDefault(); window.location.href = 'tel:' + BRAND.phone; return; }
+});
+
+function orderText() {
+  var lines = ['طلب من ' + BRAND.name + ':'];
+  Object.keys(cart).forEach(function (k) {
+    var p = byId(k);
+    lines.push('• ' + p.name + ' — ' + p.size + ' × ' + ar(cart[k]) + ' = ' + money(p.price * cart[k]));
+  });
+  lines.push('');
+  lines.push('الإجمالي التقريبي: ' + money(cartSum()));
+  lines.push('(الأسعار مبدئية — محتاج تأكيد التوفر والسعر)');
+  return lines.join('\n');
+}
+document.getElementById('waOrder').addEventListener('click', function () {
+  if (!cartQty()) { toast('اختار نبتة الأول'); return; }
+  var url = 'https://wa.me/' + BRAND.whatsapp + '?text=' + encodeURIComponent(orderText());
+  window.open(url, '_blank', 'noopener');
+});
+renderCart();
+
+/* ---------- reveal ---------- */
+var io = new IntersectionObserver(function (entries) {
+  entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('on'); io.unobserve(en.target); } });
+}, { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+</script>
+</body>
+</html>
