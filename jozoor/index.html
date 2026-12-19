@@ -131,6 +131,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .add{width:38px;height:38px;border-radius:12px;background:var(--sand);display:grid;place-items:center;transition:.2s;flex:none}
 .add:hover{background:var(--clay);color:#fff}
 .add.out{width:auto;padding:0 12px;font-size:11.5px;font-weight:800;color:#9C9083;background:#EFE7DB;cursor:not-allowed}
+.add.incart{width:auto;padding:0 11px;font-size:11.5px;font-weight:800;background:#EAF1E7;color:#3F6B4B;border-radius:10px;cursor:default}
 .syncpill{display:inline-flex;align-items:center;gap:6px;background:#E9F0E7;border:1px solid #C9DCC5;color:#3F6B4B;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800}
 .add svg{width:18px;height:18px}
 
@@ -172,6 +173,20 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .card-link{font-size:12.5px;font-weight:800;color:var(--clay)}
 .card-link:hover{text-decoration:underline}
 .card{cursor:pointer}
+.fav{position:absolute;top:10px;inset-inline-start:10px;width:34px;height:34px;border-radius:50%;background:rgba(251,246,238,.92);display:grid;place-items:center;box-shadow:0 4px 12px -6px rgba(0,0,0,.35);transition:.18s;z-index:2}
+.fav svg{width:17px;height:17px;stroke:var(--ink);fill:none;stroke-width:2}
+.fav:hover{transform:scale(1.06)}
+.fav.on svg{fill:#C0402F;stroke:#C0402F}
+.card-img{position:relative}
+.fav-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--ink2);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.fav-link:hover{border-color:var(--ink)}
+.fav-link b{background:var(--clay);color:#fff;border-radius:999px;min-width:19px;height:19px;display:grid;place-items:center;font-size:11px}
+.fav-link svg{width:15px;height:15px;fill:#C0402F;stroke:#C0402F}
+.pdp-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pdp-fav{position:static;width:40px;height:40px;flex:none}
+.favs-empty{text-align:center;padding:46px 18px;background:#fff;border:1px dashed var(--line);border-radius:18px}
+.favs-empty b{display:block;font-family:'El Messiri',serif;font-size:20px;margin-bottom:6px}
+.favs-empty span{color:var(--muted);font-size:13.5px}
 
 /* product page */
 .crumb{font-size:12.5px;color:var(--muted);margin-bottom:18px;display:flex;gap:7px;flex-wrap:wrap}
@@ -315,6 +330,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
       <a href="#visit">زيارة المشتل</a>
     </nav>
     <div class="top-cta">
+      <a class="fav-link" href="#/favs"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.5-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.5 6c-2 4.3-9.5 9-9.5 9Z"/></svg>المفضلة <b id="favCount">٠</b></a>
       <a class="btn btn-ghost btn-sm" href="#visit">العنوان والمواعيد</a>
       <button class="btn btn-primary btn-sm" data-open-cart>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 7H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
@@ -413,6 +429,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 </section>
 
 <section class="sec" id="product" hidden></section>
+<section class="sec" id="favs" hidden></section>
 
 <section class="sec services" id="services">
   <div class="wrap">
@@ -733,34 +750,7 @@ function renderSizeOptions() {
 
 function renderGrid() {
   var list = PRODUCTS.filter(matchProduct);
-  gridWrap.innerHTML = list.map(function (p) {
-    var cat = CATS.filter(function (c) { return c.id === p.cat; })[0];
-    var out = allOut(p);
-    var badge = '';
-    if (LINKED) {
-      badge = out
-        ? '<span class="card-avail none">خلص</span>'
-        : (totalStock(p) > 0 ? '<span class="card-avail">متاح ' + ar(totalStock(p)) + '</span>' : '');
-    }
-    var s0 = cheapestOk(p);
-    return '<article class="card" data-open="' + p.id + '">' +
-      '<div class="card-img"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy"></div>' +
-      '<div class="card-b">' +
-        '<div class="card-top"><span class="card-cat">' + esc(cat ? cat.name : '') + '</span>' + badge + '</div>' +
-        '<h3 class="card-n">' + esc(p.name) + '</h3>' +
-        (p.latin ? '<div class="card-l">' + esc(p.latin) + '</div>' : '') +
-        '<div class="card-m"><span>' + (p.sizes.length === 1 ? 'مقاس واحد' : ar(p.sizes.length) + ' مقاسات') + '</span><span class="dotsep">من ' + money(priceFrom(p)) + '</span></div>' +
-        '<div class="card-f">' +
-          '<a class="card-link" href="#/p/' + p.id + '">التفاصيل ←</a>' +
-          (out
-            ? '<span class="add out">مش متاح</span>'
-            : '<button class="add" data-add="' + p.id + '" aria-label="أضف ' + esc(p.name) + '">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
-            '</button>') +
-        '</div>' +
-      '</div>' +
-    '</article>';
-  }).join('');
+  gridWrap.innerHTML = list.map(cardHTML).join('');
   emptyWrap.hidden = list.length > 0;
   var row = document.getElementById('syncRow');
   if (row) {
@@ -768,6 +758,74 @@ function renderGrid() {
       ? '<span class="syncpill">● متزامن مع نظام المخزون — الأسعار والكميات والمقاسات بتتحدث من النظام</span>'
       : '';
   }
+}
+
+/* ====== المفضلة ====== */
+var FAV_KEY = 'jozoor_favs';
+var favs = {};
+try { favs = JSON.parse(localStorage.getItem(FAV_KEY) || '{}') || {}; } catch (e) { favs = {}; }
+function saveFavs() { try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) {} }
+function isFav(id) { return !!favs[id]; }
+function favCount() { return Object.keys(favs).filter(function (id) { return !!byId(id); }).length; }
+function updateFavCount() {
+  var el = document.getElementById('favCount');
+  if (el) el.textContent = ar(favCount());
+}
+function toggleFav(id) {
+  if (!byId(id)) return;
+  if (favs[id]) { delete favs[id]; toast('اتشال من المفضلة'); }
+  else { favs[id] = 1; toast('اتضاف للمفضلة ❤'); }
+  saveFavs(); updateFavCount();
+  if (location.hash === '#/favs') renderFavs();
+  if (location.hash.indexOf('#/p/') === 0) renderProduct(location.hash.split('#/p/')[1]);
+  else renderGrid();
+}
+function heartSVG() { return '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.5-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.5 6c-2 4.3-9.5 9-9.5 9Z"/></svg>'; }
+
+function cardHTML(p) {
+  var cat = CATS.filter(function (c) { return c.id === p.cat; })[0];
+  var out = allOut(p);
+  var badge = '';
+  if (LINKED) {
+    badge = out
+      ? '<span class="card-avail none">خلص</span>'
+      : (totalStock(p) > 0 ? '<span class="card-avail">متاح ' + ar(totalStock(p)) + '</span>' : '');
+  }
+  return '<article class="card" data-open="' + p.id + '">' +
+    '<div class="card-img">' +
+      '<button class="fav' + (isFav(p.id) ? ' on' : '') + '" data-fav="' + p.id + '" aria-label="المفضلة">' + heartSVG() + '</button>' +
+      '<img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy">' +
+    '</div>' +
+    '<div class="card-b">' +
+      '<div class="card-top"><span class="card-cat">' + esc(cat ? cat.name : '') + '</span>' + badge + '</div>' +
+      '<h3 class="card-n">' + esc(p.name) + '</h3>' +
+      (p.latin ? '<div class="card-l">' + esc(p.latin) + '</div>' : '') +
+      '<div class="card-m"><span>' + (p.sizes.length === 1 ? 'مقاس واحد' : ar(p.sizes.length) + ' مقاسات') + '</span><span class="dotsep">من ' + money(priceFrom(p)) + '</span></div>' +
+      '<div class="card-f">' +
+        '<a class="card-link" href="#/p/' + p.id + '">التفاصيل ←</a>' +
+        (out
+          ? '<span class="add out">مش متاح</span>'
+          : (inCart(p)
+            ? '<span class="add incart">في السلة ✓</span>'
+            : '<button class="add" data-add="' + p.id + '" aria-label="أضف ' + esc(p.name) + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
+            '</button>')) +
+      '</div>' +
+    '</div>' +
+  '</article>';
+}
+
+function renderFavs() {
+  var ids = Object.keys(favs).filter(function (id) { return !!byId(id); });
+  var host = document.getElementById('favs');
+  var cards = ids.map(function (id) { return cardHTML(byId(id)); }).join('');
+  host.innerHTML = '<div class="wrap">' +
+    '<div class="sec-head"><div><div class="eyebrow">المفضلة</div><h2>الحاجات اللي عجبتك</h2></div>' +
+    '<p>' + (ids.length ? 'أي حاجة تضيفها للسلة بتتشال من هنا لوحدها.' : 'لسه فاضية — دوس على القلب في أي نبتة تحبها.') + '</p></div>' +
+    (ids.length
+      ? '<div class="grid">' + cards + '</div>'
+      : '<div class="favs-empty"><b>المفضلة فاضية</b><span>دوس على ❤ في أي منتج وهتلاقيه هنا.</span><div style="margin-top:14px"><a class="btn btn-ghost btn-sm" href="#shop">اتفرج على التشكيلة</a></div></div>') +
+  '</div>';
 }
 
 /* ====== السلة ====== */
@@ -830,14 +888,32 @@ function addToCart(p, s, q) {
   if (mx <= 0) { toast('المقاس ده مش متاح حاليًا'); return; }
   var k = keyOf(p.id, s.size);
   var next = (cart[k] || 0) + (q || 1);
-  if (next > mx) next = mx;
+  if (next > mx) { next = mx; toast('المتاح ' + ar(mx) + ' بس من المقاس ده'); }
   cart[k] = next;
+  var wasFav = !!favs[p.id];
+  if (wasFav) { delete favs[p.id]; saveFavs(); updateFavCount(); }
   renderCart();
-  toast('اتضاف: ' + p.name + ' — ' + s.size);
+  refreshCards();
+  toast(wasFav ? 'اتضاف للسلة واتشال من المفضلة ✓' : 'اتضاف للسلة: ' + p.name + ' — ' + s.size);
+}
+function inCart(p) { return Object.keys(cart).some(function (k) { return k.split('|')[0] === p.id; }); }
+function refreshCards() {
+  if (!document.getElementById('shop').hidden) renderGrid();
+  if (location.hash.indexOf('#/p/') === 0) renderProduct(location.hash.split('#/p/')[1]);
+}
+function clampCart() {
+  var changed = false;
+  cartLines().forEach(function (l) {
+    var mx = maxFor(l.s);
+    if (l.q > mx) { if (mx <= 0) { delete cart[l.k]; } else { cart[l.k] = mx; } changed = true; }
+  });
+  if (changed) { renderCart(); refreshCards(); toast('كمية في السلة اتعدّلت للمتاح الحالي'); }
 }
 
 /* ====== أحداث ====== */
 document.addEventListener('click', function (e) {
+  var fv = e.target.closest('[data-fav]');
+  if (fv) { toggleFav(fv.getAttribute('data-fav')); return; }
   var add = e.target.closest('[data-add]');
   if (add) {
     var ap = byId(add.getAttribute('data-add'));
@@ -861,7 +937,7 @@ document.addEventListener('click', function (e) {
     var kd = dec.getAttribute('data-dec');
     cart[kd] -= 1;
     if (cart[kd] <= 0) delete cart[kd];
-    renderCart(); return;
+    renderCart(); refreshCards(); return;
   }
   var wa = e.target.closest('[data-wa-top]');
   if (wa) { e.preventDefault(); openCart(); return; }
@@ -933,7 +1009,9 @@ document.addEventListener('input', function (e) {
   var raw = inp.value.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^\d]/g, '');
   if (raw === '') return;
   var v = parseInt(raw, 10);
-  if (v <= 0) { delete cart[k]; renderCart(); return; }
+  if (v <= 0) { delete cart[k]; renderCart(); refreshCards(); return; }
+  var mx = maxFor(s);
+  if (v > mx) { v = mx; toast('المتاح ' + ar(mx) + ' بس'); }
   cart[k] = v;
   var shown = ar(v);
   if (inp.value !== shown) { inp.value = shown; try { inp.setSelectionRange(shown.length, shown.length); } catch (err) {} }
@@ -941,7 +1019,7 @@ document.addEventListener('input', function (e) {
   var sub = line ? line.querySelector('.li-sub') : null;
   if (sub) sub.textContent = money(s.price * v);
   var warn = line ? line.querySelector('.li-warn') : null;
-  if (warn) warn.textContent = (v > maxFor(s)) ? 'المتاح ' + ar(maxFor(s)) + ' بس — هنأكد الكمية مع المشتل' : '';
+  if (warn) warn.textContent = '';
   var n = cartQty();
   cartTotal.textContent = money(cartSum());
   cartCount.textContent = ar(n);
@@ -986,7 +1064,7 @@ document.getElementById('waOrder').addEventListener('click', function () {
 window.addEventListener('storage', function (e) {
   if (e.key !== SYSTEM_KEY) return;
   LINKED = syncSystem();
-  renderSizeOptions(); renderGrid();
+  renderSizeOptions(); renderGrid(); clampCart();
   if (location.hash.indexOf('#/p/') === 0) renderProduct(location.hash.split('#/p/')[1]);
 });
 
@@ -1018,7 +1096,8 @@ function renderProduct(id) {
           '<div class="card-top"><span class="card-cat">' + esc(cat ? cat.name : '') + '</span>' +
             (q === null ? '' : (q > 0 ? '<span class="card-avail">متاح ' + ar(q) + '</span>' : '<span class="card-avail none">خلص</span>')) +
           '</div>' +
-          '<h1>' + esc(p.name) + '</h1>' +
+          '<div class="pdp-title-row"><h1>' + esc(p.name) + '</h1>' +
+            '<button class="fav pdp-fav' + (isFav(p.id) ? ' on' : '') + '" data-fav="' + p.id + '" aria-label="المفضلة">' + heartSVG() + '</button></div>' +
           (p.latin ? '<div class="pdp-latin">' + esc(p.latin) + '</div>' : '') +
           '<p class="pdp-desc">' + esc(p.desc) + '</p>' +
           '<div class="pdp-specs">' +
@@ -1040,10 +1119,12 @@ function renderProduct(id) {
           '<div class="pdp-buy">' +
             '<div class="pdp-price">' + money(s.price) + '<small>سعر مبدئي للمقاس المختار</small></div>' +
             (ok
-              ? '<div class="pdp-actions"><div class="qty"><button data-pdp-dec>−</button>' +
-                '<input class="qty-in" id="pdpQty" type="text" inputmode="numeric" value="١">' +
-                '<button data-pdp-inc>+</button></div>' +
-                '<button class="btn btn-primary" data-pdp-add="' + p.id + '">ضيف للسلة</button></div>'
+              ? (cart[keyOf(p.id, s.size)]
+                ? '<div class="pdp-actions"><span class="btn btn-ghost" style="cursor:default">في السلة ✓</span><button class="btn btn-primary" data-open-cart>افتح السلة</button></div>'
+                : '<div class="pdp-actions"><div class="qty"><button data-pdp-dec>−</button>' +
+                  '<input class="qty-in" id="pdpQty" type="text" inputmode="numeric" value="١">' +
+                  '<button data-pdp-inc>+</button></div>' +
+                  '<button class="btn btn-primary" data-pdp-add="' + p.id + '">ضيف للسلة</button></div>')
               : '<div class="pdp-actions"><span class="add out">المقاس ده مش متاح</span></div>') +
           '</div>' +
           '<p class="hint">الأسعار مبدئية وبتتأكد مع المشتل قبل التسليم. التوصيل للقاهرة والجيزة.</p>' +
@@ -1091,15 +1172,20 @@ function renderProduct(id) {
 function route() {
   var h = location.hash || '';
   var isPdp = h.indexOf('#/p/') === 0;
+  var isFavs = h === '#/favs';
   document.getElementById('product').hidden = !isPdp;
-  document.getElementById('cats').hidden = isPdp;
-  document.getElementById('shop').hidden = isPdp;
+  document.getElementById('favs').hidden = !isFavs;
+  document.getElementById('cats').hidden = isPdp || isFavs;
+  document.getElementById('shop').hidden = isPdp || isFavs;
   var hero = document.querySelector('.hero'), strip = document.querySelector('.strip');
-  if (hero) hero.hidden = isPdp;
-  if (strip) strip.hidden = isPdp;
+  if (hero) hero.hidden = isPdp || isFavs;
+  if (strip) strip.hidden = isPdp || isFavs;
   if (isPdp) {
     renderProduct(h.split('#/p/')[1]);
-    window.scrollTo({ top: 0, behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
+    window.scrollTo(0, 0);
+  } else if (isFavs) {
+    renderFavs();
+    window.scrollTo(0, 0);
   } else {
     renderGrid();
   }
@@ -1111,6 +1197,8 @@ renderFilters();
 renderSizeOptions();
 renderGrid();
 renderCart();
+clampCart();
+updateFavCount();
 route();
 
 var io = new IntersectionObserver(function (entries) {
