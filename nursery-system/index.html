@@ -374,6 +374,19 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
 .mono{direction:ltr;font-variant-numeric:tabular-nums}
 
 /* ---------- mobile nav ---------- */
+.bellcount{position:absolute;top:-5px;inset-inline-start:-5px;min-width:17px;height:17px;border-radius:999px;background:#B23A2E;color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px #fff}
+.bellcount.hide{display:none}
+.icon-btn.bell{position:relative}
+.bell-panel{position:fixed;inset-inline-end:18px;top:64px;width:330px;max-width:calc(100% - 36px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -22px rgba(0,0,0,.45);z-index:80;overflow:hidden}
+.bell-panel.hidden{display:none}
+.bell-panel h4{font-size:13px;padding:12px 14px;border-bottom:1px solid var(--line2);margin:0;color:#6E7A73;font-weight:800}
+.bell-item{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line2);font-size:12.5px;cursor:pointer}
+.bell-item:hover{background:#F6F9F7}
+.bell-item b{display:block;font-size:13px}
+.bell-item span{color:#8C8677}
+.bell-empty{padding:18px 14px;font-size:12.5px;color:#8C8677;text-align:center}
+tr.is-new td{background:#FBF7EC}
+tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
 .mnav{display:none}
 .mtop{display:none}
 
@@ -546,6 +559,7 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
         <div class="mtop-t">مشتل الواحة الخضراء</div>
         <div class="mtop-s" id="mtopSub">فرع ٦ أكتوبر</div>
       </div>
+      <button class="icon-btn bell" data-act="bell" title="إشعارات"><svg class="i"><use href="#i-bell"/></svg><span class="bellcount hide" data-bellcount>٠</span></button>
       <button class="icon-btn help" data-act="help" title="إزاي أستخدم النظام؟"><svg class="i"><use href="#i-help"/></svg></button>
       <button class="icon-btn" id="logout2" title="خروج"><svg class="i"><use href="#i-out"/></svg></button>
     </div>
@@ -558,7 +572,7 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
       <div class="top-actions">
         <div class="branch-chip"><svg class="i" style="width:15px;height:15px"><use href="#i-pin"/></svg><span id="branchChip">فرع ٦ أكتوبر</span></div>
         <button class="icon-btn help" data-act="help" title="إزاي أستخدم النظام؟"><svg class="i"><use href="#i-help"/></svg></button>
-        <button class="icon-btn" title="تنبيهات"><svg class="i"><use href="#i-bell"/></svg><span class="dot"></span></button>
+        <button class="icon-btn bell" data-act="bell" title="إشعارات"><svg class="i"><use href="#i-bell"/></svg><span class="bellcount hide" data-bellcount>٠</span></button>
         <div class="top-av">م</div>
       </div>
     </div>
@@ -584,6 +598,7 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
 </div>
 
 <div id="modalRoot"></div>
+<div class="bell-panel hidden" id="bellPanel"></div>
 <div class="toast-wrap" id="toasts"></div>
 
 <script>window.SEED = {"products":[{"name":"مونستيرا دليسيسوسا","latin":"Monstera deliciosa","type":"نبات داخلي","size":"وعاء ٢٥ سم","qty":18,"price":420,"cost":255,"barcode":"100234","id":"p001","addedDaysAgo":226},{"name":"فيكس ليراتا","latin":"Ficus lyrata","type":"نبات داخلي","size":"وعاء ٣٠ سم","qty":6,"price":650,"cost":410,"barcode":"100118","id":"p002","addedDaysAgo":199},{"name":"بوتس ذهبي","latin":"Epipremnum aureum","type":"نبات متسلق","size":"وعاء ١٨ سم","qty":64,"price":180,"cost":95,"barcode":"100407","id":"p003","addedDaysAgo":101},{"name":"صبار زبرينا","latin":"Tradescantia zebrina","type":"عصاريات","size":"وعاء ١٤ سم","qty":120,"price":85,"cost":38,"barcode":"100512","id":"p004","addedDaysAgo":79},{"name":"ياسمين بلدي","latin":"Jasminum sambac","type":"نبات خارجي","size":"وعاء ٣٥ سم","qty":0,"price":240,"cost":150,"barcode":"100733","id":"p005","addedDaysAgo":110},{"name":"روزماري","latin":"Rosmarinus officinalis","type":"أعشاب","size":"وعاء ١٤ سم","qty":210,"price":60,"cost":27,"barcode":"100801","id":"p006","addedDaysAgo":105},{"name":"لافندر","latin":"Lavandula angustifolia","type":"أعشاب","size":"وعاء ١٨ سم","qty":9,"price":95,"cost":48,"barcode":"100842","id":"p007","addedDaysAgo":189},{"name":"كروتون فروي","latin":"Codiaeum variegatum","type":"نبات داخلي","size":"وعاء ٣٠ سم","qty":42,"price":310,"cost":185,"barcode":"100915","id":"p008","addedDaysAgo":143},{"name":"فيلودندرون برازيلي","latin":"Philodendron hederaceum","type":"نبات متسلق","size":"وعاء ١٤ سم","qty":29,"price":130,"cost":70,"barcode":"100272","id":"p009","addedDaysAgo":208},{"name":"سانسيفيريا","latin":"Dracaena trifasciata","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":23,"price":375,"cost":235,"barcode":"100306","id":"p010","addedDaysAgo":60},{"name":"زاميوكولكاس زاميا","latin":"Zamioculcas zamiifolia","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":22,"price":445,"cost":240,"barcode":"100325","id":"p011","addedDaysAgo":65},{"name":"دراسينا مارجيناتا","latin":"Dracaena marginata","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":36,"price":275,"cost":175,"barcode":"100331","id":"p012","addedDaysAgo":156},{"name":"سرخس بوسطن","latin":"Nephrolepis exaltata","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":26,"price":360,"cost":230,"barcode":"100370","id":"p013","addedDaysAgo":60},{"name":"بوانفيلا","latin":"Bougainvillea glabra","type":"نبات خارجي","size":"وعاء ١٤ سم","qty":24,"price":245,"cost":160,"barcode":"100375","id":"p014","addedDaysAgo":94},{"name":"أقحوان","latin":"Chrysanthemum morifolium","type":"نبات خارجي","size":"وعاء ١٤ سم","qty":21,"price":285,"cost":180,"barcode":"100414","id":"p015","addedDaysAgo":159},{"name":"بيبروميا","latin":"Peperomia obtusifolia","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":24,"price":355,"cost":190,"barcode":"100439","id":"p016","addedDaysAgo":74},{"name":"كالاتيا","latin":"Calathea orbifolia","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":24,"price":290,"cost":170,"barcode":"100454","id":"p017","addedDaysAgo":231},{"name":"أريكا بالم","latin":"Dypsis lutescens","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":39,"price":380,"cost":250,"barcode":"100493","id":"p018","addedDaysAgo":72},{"name":"نولينا","latin":"Beaucarnea recurvata","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":25,"price":425,"cost":225,"barcode":"100502","id":"p019","addedDaysAgo":116},{"name":"صبار إيشينو","latin":"Echinocactus grusonii","type":"عصاريات","size":"وعاء ١٤ سم","qty":40,"price":95,"cost":55,"barcode":"100538","id":"p020","addedDaysAgo":193},{"name":"ألوفيرا","latin":"Aloe vera","type":"عصاريات","size":"وعاء ١٤ سم","qty":24,"price":120,"cost":70,"barcode":"100564","id":"p021","addedDaysAgo":5},{"name":"هاورثيا","latin":"Haworthia fasciata","type":"عصاريات","size":"وعاء ١٤ سم","qty":24,"price":125,"cost":65,"barcode":"100570","id":"p022","addedDaysAgo":139},{"name":"سيدم مورجان","latin":"Sedum morganianum","type":"عصاريات","size":"وعاء ١٤ سم","qty":37,"price":120,"cost":75,"barcode":"100591","id":"p023","addedDaysAgo":102},{"name":"كاكتوس باريل","latin":"Ferocactus","type":"عصاريات","size":"وعاء ١٤ سم","qty":27,"price":125,"cost":80,"barcode":"100602","id":"p024","addedDaysAgo":29},{"name":"جاردينيا","latin":"Gardenia jasminoides","type":"نبات خارجي","size":"وعاء ١٤ سم","qty":30,"price":305,"cost":175,"barcode":"100614","id":"p025","addedDaysAgo":131},{"name":"هبسكس","latin":"Hibiscus rosa-sinensis","type":"نبات خارجي","size":"وعاء ١٤ سم","qty":26,"price":335,"cost":195,"barcode":"100645","id":"p026","addedDaysAgo":8},{"name":"ورد بلدي","latin":"Rosa chinensis","type":"نبات خارجي","size":"وعاء ١٤ سم","qty":23,"price":315,"cost":195,"barcode":"100676","id":"p027","addedDaysAgo":126},{"name":"مورايا","latin":"Murraya paniculata","type":"نبات خارجي","size":"وعاء ١٤ سم","qty":24,"price":240,"cost":130,"barcode":"100713","id":"p028","addedDaysAgo":201},{"name":"نعناع","latin":"Mentha spicata","type":"أعشاب","size":"وعاء ١٤ سم","qty":23,"price":80,"cost":40,"barcode":"100726","id":"p029","addedDaysAgo":48},{"name":"ريحان","latin":"Ocimum basilicum","type":"أعشاب","size":"وعاء ١٤ سم","qty":31,"price":90,"cost":55,"barcode":"100747","id":"p030","addedDaysAgo":167},{"name":"زعتر","latin":"Thymus vulgaris","type":"أعشاب","size":"وعاء ١٤ سم","qty":0,"price":75,"cost":45,"barcode":"100782","id":"p031","addedDaysAgo":77},{"name":"بردقوش","latin":"Origanum majorana","type":"أعشاب","size":"وعاء ١٤ سم","qty":27,"price":85,"cost":50,"barcode":"100802","id":"p032","addedDaysAgo":158},{"name":"شيح","latin":"Artemisia absinthium","type":"أعشاب","size":"وعاء ١٤ سم","qty":21,"price":45,"cost":25,"barcode":"100812","id":"p033","addedDaysAgo":73},{"name":"كاليانكوي","latin":"Kalanchoe blossfeldiana","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":27,"price":300,"cost":190,"barcode":"100815","id":"p034","addedDaysAgo":216},{"name":"أنثوريوم","latin":"Anthurium andraeanum","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":12,"price":435,"cost":240,"barcode":"100855","id":"p035","addedDaysAgo":177},{"name":"سباثيفيلوم","latin":"Spathiphyllum wallisii","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":22,"price":470,"cost":295,"barcode":"100862","id":"p036","addedDaysAgo":108},{"name":"بوتس نيون","latin":"Epipremnum neon","type":"نبات متسلق","size":"وعاء ١٤ سم","qty":48,"price":145,"cost":95,"barcode":"100894","id":"p037","addedDaysAgo":124},{"name":"ستر النيل","latin":"Scindapsus pictus","type":"نبات متسلق","size":"وعاء ١٤ سم","qty":21,"price":170,"cost":110,"barcode":"100926","id":"p038","addedDaysAgo":106},{"name":"هويا","latin":"Hoya carnosa","type":"نبات متسلق","size":"وعاء ١٤ سم","qty":27,"price":220,"cost":115,"barcode":"100966","id":"p039","addedDaysAgo":26},{"name":"فيكس بنجامينا","latin":"Ficus benjamina","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":12,"price":450,"cost":295,"barcode":"100980","id":"p040","addedDaysAgo":210},{"name":"دراسينا دراجون","latin":"Dracaena draco","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":25,"price":385,"cost":245,"barcode":"100991","id":"p041","addedDaysAgo":178},{"name":"أجلونيما","latin":"Aglaonema commutatum","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":25,"price":360,"cost":235,"barcode":"101020","id":"p042","addedDaysAgo":194},{"name":"كورديلين","latin":"Cordyline fruticosa","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":21,"price":345,"cost":210,"barcode":"101049","id":"p043","addedDaysAgo":46},{"name":"بيجونيا","latin":"Begonia rex","type":"نبات داخلي","size":"وعاء ١٤ سم","qty":24,"price":310,"cost":170,"barcode":"101088","id":"p044","addedDaysAgo":27},{"name":"فيلودندرون برازيلي","latin":"Philodendron hederaceum","type":"نبات متسلق","size":"وعاء ١٦ سم","qty":23,"price":195,"cost":120,"barcode":"101121","id":"p045","addedDaysAgo":8},{"name":"سانسيفيريا","latin":"Dracaena trifasciata","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":21,"price":305,"cost":200,"barcode":"101136","id":"p046","addedDaysAgo":96},{"name":"زاميوكولكاس زاميا","latin":"Zamioculcas zamiifolia","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":41,"price":410,"cost":255,"barcode":"101149","id":"p047","addedDaysAgo":202},{"name":"دراسينا مارجيناتا","latin":"Dracaena marginata","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":23,"price":275,"cost":170,"barcode":"101168","id":"p048","addedDaysAgo":109},{"name":"سرخس بوسطن","latin":"Nephrolepis exaltata","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":27,"price":395,"cost":240,"barcode":"101182","id":"p049","addedDaysAgo":39},{"name":"بوانفيلا","latin":"Bougainvillea glabra","type":"نبات خارجي","size":"وعاء ١٦ سم","qty":22,"price":295,"cost":180,"barcode":"101213","id":"p050","addedDaysAgo":158},{"name":"أقحوان","latin":"Chrysanthemum morifolium","type":"نبات خارجي","size":"وعاء ١٦ سم","qty":22,"price":320,"cost":175,"barcode":"101245","id":"p051","addedDaysAgo":209},{"name":"بيبروميا","latin":"Peperomia obtusifolia","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":26,"price":405,"cost":215,"barcode":"101278","id":"p052","addedDaysAgo":151},{"name":"كالاتيا","latin":"Calathea orbifolia","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":24,"price":470,"cost":280,"barcode":"101281","id":"p053","addedDaysAgo":78},{"name":"أريكا بالم","latin":"Dypsis lutescens","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":21,"price":430,"cost":255,"barcode":"101315","id":"p054","addedDaysAgo":222},{"name":"نولينا","latin":"Beaucarnea recurvata","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":12,"price":420,"cost":250,"barcode":"101337","id":"p055","addedDaysAgo":172},{"name":"صبار إيشينو","latin":"Echinocactus grusonii","type":"عصاريات","size":"وعاء ١٦ سم","qty":2,"price":105,"cost":70,"barcode":"101360","id":"p056","addedDaysAgo":22},{"name":"ألوفيرا","latin":"Aloe vera","type":"عصاريات","size":"وعاء ١٦ سم","qty":25,"price":75,"cost":45,"barcode":"101396","id":"p057","addedDaysAgo":8},{"name":"هاورثيا","latin":"Haworthia fasciata","type":"عصاريات","size":"وعاء ١٦ سم","qty":24,"price":130,"cost":70,"barcode":"101424","id":"p058","addedDaysAgo":132},{"name":"سيدم مورجان","latin":"Sedum morganianum","type":"عصاريات","size":"وعاء ١٦ سم","qty":26,"price":105,"cost":60,"barcode":"101446","id":"p059","addedDaysAgo":153},{"name":"كاكتوس باريل","latin":"Ferocactus","type":"عصاريات","size":"وعاء ١٦ سم","qty":23,"price":115,"cost":60,"barcode":"101451","id":"p060","addedDaysAgo":228},{"name":"جاردينيا","latin":"Gardenia jasminoides","type":"نبات خارجي","size":"وعاء ١٦ سم","qty":27,"price":245,"cost":160,"barcode":"101474","id":"p061","addedDaysAgo":14},{"name":"هبسكس","latin":"Hibiscus rosa-sinensis","type":"نبات خارجي","size":"وعاء ١٦ سم","qty":21,"price":185,"cost":95,"barcode":"101497","id":"p062","addedDaysAgo":12},{"name":"ورد بلدي","latin":"Rosa chinensis","type":"نبات خارجي","size":"وعاء ١٦ سم","qty":26,"price":335,"cost":180,"barcode":"101536","id":"p063","addedDaysAgo":11},{"name":"مورايا","latin":"Murraya paniculata","type":"نبات خارجي","size":"وعاء ١٦ سم","qty":21,"price":245,"cost":150,"barcode":"101570","id":"p064","addedDaysAgo":227},{"name":"نعناع","latin":"Mentha spicata","type":"أعشاب","size":"وعاء ١٦ سم","qty":42,"price":100,"cost":55,"barcode":"101590","id":"p065","addedDaysAgo":116},{"name":"ريحان","latin":"Ocimum basilicum","type":"أعشاب","size":"وعاء ١٦ سم","qty":21,"price":90,"cost":55,"barcode":"101604","id":"p066","addedDaysAgo":61},{"name":"زعتر","latin":"Thymus vulgaris","type":"أعشاب","size":"وعاء ١٦ سم","qty":7,"price":70,"cost":40,"barcode":"101618","id":"p067","addedDaysAgo":56},{"name":"بردقوش","latin":"Origanum majorana","type":"أعشاب","size":"وعاء ١٦ سم","qty":23,"price":65,"cost":40,"barcode":"101621","id":"p068","addedDaysAgo":188},{"name":"شيح","latin":"Artemisia absinthium","type":"أعشاب","size":"وعاء ١٦ سم","qty":24,"price":60,"cost":30,"barcode":"101644","id":"p069","addedDaysAgo":42},{"name":"كاليانكوي","latin":"Kalanchoe blossfeldiana","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":21,"price":430,"cost":255,"barcode":"101655","id":"p070","addedDaysAgo":191},{"name":"أنثوريوم","latin":"Anthurium andraeanum","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":23,"price":270,"cost":180,"barcode":"101671","id":"p071","addedDaysAgo":215},{"name":"سباثيفيلوم","latin":"Spathiphyllum wallisii","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":24,"price":440,"cost":245,"barcode":"101694","id":"p072","addedDaysAgo":174},{"name":"بوتس نيون","latin":"Epipremnum neon","type":"نبات متسلق","size":"وعاء ١٦ سم","qty":34,"price":165,"cost":105,"barcode":"101730","id":"p073","addedDaysAgo":80},{"name":"ستر النيل","latin":"Scindapsus pictus","type":"نبات متسلق","size":"وعاء ١٦ سم","qty":27,"price":200,"cost":130,"barcode":"101759","id":"p074","addedDaysAgo":176},{"name":"هويا","latin":"Hoya carnosa","type":"نبات متسلق","size":"وعاء ١٦ سم","qty":46,"price":150,"cost":85,"barcode":"101790","id":"p075","addedDaysAgo":175},{"name":"فيكس بنجامينا","latin":"Ficus benjamina","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":21,"price":440,"cost":245,"barcode":"101823","id":"p076","addedDaysAgo":183},{"name":"دراسينا دراجون","latin":"Dracaena draco","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":38,"price":275,"cost":884,"barcode":"101836","id":"p077","addedDaysAgo":145},{"name":"أجلونيما","latin":"Aglaonema commutatum","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":28,"price":300,"cost":170,"barcode":"101853","id":"p078","addedDaysAgo":160},{"name":"كورديلين","latin":"Cordyline fruticosa","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":27,"price":460,"cost":295,"barcode":"101877","id":"p079","addedDaysAgo":205},{"name":"بيجونيا","latin":"Begonia rex","type":"نبات داخلي","size":"وعاء ١٦ سم","qty":24,"price":340,"cost":185,"barcode":"101881","id":"p080","addedDaysAgo":9},{"name":"فيلودندرون برازيلي","latin":"Philodendron hederaceum","type":"نبات متسلق","size":"وعاء ١٨ سم","qty":31,"price":205,"cost":115,"barcode":"101885","id":"p081","addedDaysAgo":224},{"name":"سانسيفيريا","latin":"Dracaena trifasciata","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":17,"price":270,"cost":170,"barcode":"101904","id":"p082","addedDaysAgo":182},{"name":"زاميوكولكاس زاميا","latin":"Zamioculcas zamiifolia","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":23,"price":415,"cost":235,"barcode":"101944","id":"p083","addedDaysAgo":16},{"name":"دراسينا مارجيناتا","latin":"Dracaena marginata","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":24,"price":315,"cost":205,"barcode":"101965","id":"p084","addedDaysAgo":58},{"name":"سرخس بوسطن","latin":"Nephrolepis exaltata","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":26,"price":465,"cost":270,"barcode":"101971","id":"p085","addedDaysAgo":25},{"name":"بوانفيلا","latin":"Bougainvillea glabra","type":"نبات خارجي","size":"وعاء ١٨ سم","qty":17,"price":210,"cost":135,"barcode":"102008","id":"p086","addedDaysAgo":64},{"name":"أقحوان","latin":"Chrysanthemum morifolium","type":"نبات خارجي","size":"وعاء ١٨ سم","qty":22,"price":285,"cost":150,"barcode":"102043","id":"p087","addedDaysAgo":159},{"name":"بيبروميا","latin":"Peperomia obtusifolia","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":25,"price":470,"cost":260,"barcode":"102047","id":"p088","addedDaysAgo":75},{"name":"كالاتيا","latin":"Calathea orbifolia","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":37,"price":320,"cost":180,"barcode":"102050","id":"p089","addedDaysAgo":140},{"name":"أريكا بالم","latin":"Dypsis lutescens","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":22,"price":315,"cost":170,"barcode":"102057","id":"p090","addedDaysAgo":156},{"name":"نولينا","latin":"Beaucarnea recurvata","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":24,"price":430,"cost":260,"barcode":"102064","id":"p091","addedDaysAgo":95},{"name":"صبار إيشينو","latin":"Echinocactus grusonii","type":"عصاريات","size":"وعاء ١٨ سم","qty":27,"price":130,"cost":70,"barcode":"102097","id":"p092","addedDaysAgo":3},{"name":"ألوفيرا","latin":"Aloe vera","type":"عصاريات","size":"وعاء ١٨ سم","qty":27,"price":75,"cost":50,"barcode":"102123","id":"p093","addedDaysAgo":54},{"name":"هاورثيا","latin":"Haworthia fasciata","type":"عصاريات","size":"وعاء ١٨ سم","qty":21,"price":80,"cost":45,"barcode":"102148","id":"p094","addedDaysAgo":78},{"name":"سيدم مورجان","latin":"Sedum morganianum","type":"عصاريات","size":"وعاء ١٨ سم","qty":27,"price":65,"cost":40,"barcode":"102167","id":"p095","addedDaysAgo":184},{"name":"كاكتوس باريل","latin":"Ferocactus","type":"عصاريات","size":"وعاء ١٨ سم","qty":21,"price":140,"cost":90,"barcode":"102187","id":"p096","addedDaysAgo":41},{"name":"جاردينيا","latin":"Gardenia jasminoides","type":"نبات خارجي","size":"وعاء ١٨ سم","qty":35,"price":300,"cost":160,"barcode":"102206","id":"p097","addedDaysAgo":154},{"name":"هبسكس","latin":"Hibiscus rosa-sinensis","type":"نبات خارجي","size":"وعاء ١٨ سم","qty":21,"price":285,"cost":180,"barcode":"102222","id":"p098","addedDaysAgo":90},{"name":"ورد بلدي","latin":"Rosa chinensis","type":"نبات خارجي","size":"وعاء ١٨ سم","qty":23,"price":265,"cost":170,"barcode":"102237","id":"p099","addedDaysAgo":223},{"name":"مورايا","latin":"Murraya paniculata","type":"نبات خارجي","size":"وعاء ١٨ سم","qty":33,"price":235,"cost":140,"barcode":"102266","id":"p100","addedDaysAgo":23},{"name":"نعناع","latin":"Mentha spicata","type":"أعشاب","size":"وعاء ١٨ سم","qty":21,"price":50,"cost":30,"barcode":"102280","id":"p101","addedDaysAgo":97},{"name":"ريحان","latin":"Ocimum basilicum","type":"أعشاب","size":"وعاء ١٨ سم","qty":21,"price":100,"cost":65,"barcode":"102315","id":"p102","addedDaysAgo":18},{"name":"زعتر","latin":"Thymus vulgaris","type":"أعشاب","size":"وعاء ١٨ سم","qty":0,"price":60,"cost":35,"barcode":"102321","id":"p103","addedDaysAgo":105},{"name":"بردقوش","latin":"Origanum majorana","type":"أعشاب","size":"وعاء ١٨ سم","qty":25,"price":60,"cost":35,"barcode":"102333","id":"p104","addedDaysAgo":102},{"name":"شيح","latin":"Artemisia absinthium","type":"أعشاب","size":"وعاء ١٨ سم","qty":26,"price":85,"cost":55,"barcode":"102357","id":"p105","addedDaysAgo":134},{"name":"كاليانكوي","latin":"Kalanchoe blossfeldiana","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":28,"price":275,"cost":165,"barcode":"102360","id":"p106","addedDaysAgo":187},{"name":"أنثوريوم","latin":"Anthurium andraeanum","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":22,"price":265,"cost":165,"barcode":"102379","id":"p107","addedDaysAgo":111},{"name":"سباثيفيلوم","latin":"Spathiphyllum wallisii","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":25,"price":470,"cost":310,"barcode":"102405","id":"p108","addedDaysAgo":196},{"name":"بوتس نيون","latin":"Epipremnum neon","type":"نبات متسلق","size":"وعاء ١٨ سم","qty":27,"price":215,"cost":130,"barcode":"102434","id":"p109","addedDaysAgo":82},{"name":"ستر النيل","latin":"Scindapsus pictus","type":"نبات متسلق","size":"وعاء ١٨ سم","qty":25,"price":200,"cost":130,"barcode":"102468","id":"p110","addedDaysAgo":46},{"name":"هويا","latin":"Hoya carnosa","type":"نبات متسلق","size":"وعاء ١٨ سم","qty":48,"price":155,"cost":90,"barcode":"102484","id":"p111","addedDaysAgo":218},{"name":"فيكس بنجامينا","latin":"Ficus benjamina","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":14,"price":435,"cost":250,"barcode":"102488","id":"p112","addedDaysAgo":133},{"name":"دراسينا دراجون","latin":"Dracaena draco","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":26,"price":365,"cost":225,"barcode":"102507","id":"p113","addedDaysAgo":117},{"name":"أجلونيما","latin":"Aglaonema commutatum","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":14,"price":405,"cost":235,"barcode":"102518","id":"p114","addedDaysAgo":216},{"name":"كورديلين","latin":"Cordyline fruticosa","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":25,"price":275,"cost":150,"barcode":"102525","id":"p115","addedDaysAgo":72},{"name":"بيجونيا","latin":"Begonia rex","type":"نبات داخلي","size":"وعاء ١٨ سم","qty":50,"price":415,"cost":270,"barcode":"102529","id":"p116","addedDaysAgo":120},{"name":"أصص فخار مشوية","latin":"","type":"أصص ومستلزمات","size":"وعاء ٢٠ سم","qty":23,"price":75,"cost":42,"barcode":"102538","id":"p117","addedDaysAgo":62},{"name":"أصص فخار مشوية","latin":"","type":"أصص ومستلزمات","size":"وعاء ٣٠ سم","qty":22,"price":130,"cost":74,"barcode":"102567","id":"p118","addedDaysAgo":93},{"name":"أصص بلاستيك أسود","latin":"","type":"أصص ومستلزمات","size":"وعاء ٢٥ سم","qty":26,"price":45,"cost":22,"barcode":"102593","id":"p119","addedDaysAgo":57},{"name":"تربة زراعية جاهزة","latin":"","type":"أصص ومستلزمات","size":"كيس ٥ لتر","qty":24,"price":60,"cost":31,"barcode":"102613","id":"p120","addedDaysAgo":19},{"name":"تربة بيتموس","latin":"","type":"أصص ومستلزمات","size":"كيس ١٠ لتر","qty":26,"price":95,"cost":52,"barcode":"102647","id":"p121","addedDaysAgo":15},{"name":"سماد سائل متوازن","latin":"","type":"أصص ومستلزمات","size":"زجاجة ٥٠٠ مل","qty":21,"price":110,"cost":61,"barcode":"102684","id":"p122","addedDaysAgo":31},{"name":"سماد حبيبات بطيء","latin":"","type":"أصص ومستلزمات","size":"كيس ١ كجم","qty":22,"price":150,"cost":88,"barcode":"102721","id":"p123","addedDaysAgo":122},{"name":"مرش مياه يدوي","latin":"","type":"أصص ومستلزمات","size":"١ لتر","qty":21,"price":85,"cost":44,"barcode":"102725","id":"p124","addedDaysAgo":41},{"name":"مرش مياه ضغط","latin":"","type":"أصص ومستلزمات","size":"٢ لتر","qty":34,"price":140,"cost":79,"barcode":"102748","id":"p125","addedDaysAgo":134},{"name":"مقص تقليم","latin":"","type":"أصص ومستلزمات","size":"مقاس وسط","qty":23,"price":120,"cost":66,"barcode":"102769","id":"p126","addedDaysAgo":72},{"name":"قفازات شغل","latin":"","type":"أصص ومستلزمات","size":"زوج","qty":25,"price":35,"cost":16,"barcode":"102782","id":"p127","addedDaysAgo":36},{"name":"حجر طحالب","latin":"","type":"أصص ومستلزمات","size":"كيس صغير","qty":23,"price":40,"cost":18,"barcode":"102811","id":"p128","addedDaysAgo":143}],"orders":[{"id":"ORD-1042","customer":"منة الله سامي","phone":"0100 234 8871","date":"اليوم ٩:١٢ ص","items":[{"name":"مونستيرا دليسيسوسا","qty":1,"price":420},{"name":"أصص فخار مشوية — وعاء ٢٠ سم","qty":2,"price":75}],"total":570,"status":"جديد","pay":"فودافون كاش"},{"id":"ORD-1041","customer":"كريم عبد العال","phone":"0111 902 3345","date":"اليوم ٨:٤٠ ص","items":[{"name":"فيكس ليراتا","qty":1,"price":650},{"name":"تربة زراعية جاهزة — كيس ٥ لتر","qty":1,"price":60}],"total":710,"status":"بيتجهّز","pay":"إنستاباي"},{"id":"ORD-1040","customer":"نورهان مجدي","phone":"0122 445 6710","date":"أمس ٧:٢٥ م","items":[{"name":"بوتس ذهبي","qty":2,"price":180},{"name":"مرش مياه يدوي — ١ لتر","qty":1,"price":85}],"total":445,"status":"اتشحن","pay":"كاش عند الاستلام"},{"id":"ORD-1039","customer":"أحمد الشريف","phone":"0106 771 2298","date":"أمس ٥:٠٥ م","items":[{"name":"لافندر","qty":3,"price":95}],"total":285,"status":"اتسلّم","pay":"إنستاباي"},{"id":"ORD-1038","customer":"سلمى فتحي","phone":"0128 330 9012","date":"أمس ١:٣٠ م","items":[{"name":"صبار زبرينا","qty":4,"price":85},{"name":"أصص بلاستيك أسود — وعاء ٢٥ سم","qty":2,"price":45}],"total":430,"status":"اتسلّم","pay":"فودافون كاش"},{"id":"ORD-1037","customer":"محمد جابر","phone":"0109 118 4455","date":"١٥ ديسمبر ١١:١٥ ص","items":[{"name":"كروتون فروي","qty":1,"price":310},{"name":"سماد سائل متوازن — زجاجة ٥٠٠ مل","qty":1,"price":110}],"total":420,"status":"اتسلّم","pay":"كاش عند الاستلام"}],"workers":[{"id":"w1","name":"محمود السيد","role":"مشرف مشتل","phone":"0100 118 2245","wage":350,"present":true},{"id":"w2","name":"سيد إبراهيم","role":"عامل ري","phone":"0111 447 9082","wage":220,"present":true},{"id":"w3","name":"حسن علي","role":"عامل تحميل","phone":"0122 903 6614","wage":200,"present":false},{"id":"w4","name":"عماد فتحي","role":"مندوب توصيل","phone":"0106 552 3318","wage":250,"present":true}],"branch":"فرع ٦ أكتوبر","store":"مشتل الواحة الخضراء"};
@@ -1077,13 +1092,51 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
     state.stock.reason = ''; state.stock.note = ''; state.stock.q = '';
   }
 
+  /* ---------- notifications ---------- */
+  function unread() {
+    return state.orders.filter(function (o) { return o.status === 'جديد' && o.seen !== true; }).length;
+  }
+  function updateBell() {
+    var n = unread();
+    $$('[data-bellcount]').forEach(function (e) {
+      e.textContent = ar(n);
+      e.classList.toggle('hide', n === 0);
+    });
+  }
+  function openBell() {
+    var list = state.orders.filter(function (o) { return o.status === 'جديد' && o.seen !== true; });
+    $('#bellPanel').innerHTML = '<h4>طلبات جديدة من المتجر</h4>' + (list.length ? list.map(function (o) {
+      return '<div class="bell-item" data-act="goOrder" data-id="' + esc(o.id) + '"><div><b>' + esc(o.id) + ' — ' + esc(o.customer) + '</b><span>' + ar(o.items.length) + ' أصناف · ' + money(o.total) + '</span></div></div>';
+    }).join('') : '<div class="bell-empty">مفيش إشعارات جديدة</div>');
+    $('#bellPanel').classList.remove('hidden');
+    state.orders.forEach(function (o) { if (o.status === 'جديد') o.seen = true; });
+    save(); updateBell();
+    if (state.view === 'orders') renderOrders();
+  }
+  function confirmDelete(id) {
+    var o = state.orders.filter(function (x) { return x.id === id; })[0];
+    if (!o) return;
+    $('#modalRoot').innerHTML =
+      '<div class="overlay" id="ov"><div class="modal" style="max-width:430px">' +
+        '<div class="modal-head"><h3>حذف الطلب ' + esc(o.id) + '؟</h3>' +
+          '<button class="close" data-act="closeModal"><svg class="i"><use href="#i-x"/></svg></button></div>' +
+        '<div class="modal-body"><p style="font-size:13.5px;color:#4A5A52;line-height:1.9">الطلب هيتشال من القايمة خلاص ومش هيرجع.</p>' +
+          (o.deducted ? '<p style="font-size:12.5px;color:#9C6B1E;background:#FDF7EA;border:1px solid #F0E2C4;border-radius:10px;padding:10px 12px;line-height:1.8">الكمية اللي اتخصمت من المخزون مش هترجع لوحدها. لو عايز ترجّعها، اضغط «رجّع لـ ...» قبل ما تحذف.</p>' : '') +
+        '</div>' +
+        '<div class="modal-foot">' +
+          '<button class="btn btn-primary" style="background:#B23A2E" data-act="delOrderYes" data-id="' + o.id + '">احذف الطلب</button>' +
+          '<button class="btn btn-ghost" data-act="closeModal">إلغاء</button>' +
+        '</div></div></div>';
+  }
+
   /* ---------- orders ---------- */
   function renderOrders() {
     var rows = state.orders.map(function (o) {
       var items = o.items.map(function (it) { return '<div>' + ar(it.qty) + ' × ' + esc(it.name) + '</div>'; }).join('');
       var idx = ORDER_FLOW.indexOf(o.status);
       var nextLbl = idx > -1 && idx < ORDER_FLOW.length - 1 ? 'نقل لـ ' + ORDER_FLOW[idx + 1] : '';
-      return '<tr>' +
+      var prevLbl = idx > 0 ? 'رجّع لـ ' + ORDER_FLOW[idx - 1] : '';
+      return '<tr' + (o.status === 'جديد' ? ' class="is-new"' : '') + '>' +
         '<td data-l="رقم الطلب"><span class="num" style="font-size:12.5px">' + esc(o.id) + '</span></td>' +
         '<td data-l="العميل"><div class="prod-n" style="font-size:12.5px">' + esc(o.customer) + '</div>' +
           '<div class="prod-b" dir="ltr" style="text-align:right">' + esc(o.phone) + '</div></td>' +
@@ -1092,7 +1145,11 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
         '<td data-l="الإجمالي"><span class="o-total">' + money(o.total) + '</span></td>' +
         '<td data-l="الحالة"><span class="chip ' + (ORDER_CLS[o.status] || 'grey') + '"><i></i>' + esc(o.status) + '</span>' +
           (o.deducted ? '<div style="font-size:10.5px;color:#4F7F62;margin-top:3px">اتخصم من المخزون ✓</div>' : '') + '</td>' +
-        '<td class="c-act">' + (nextLbl ? '<button class="btn btn-ghost btn-sm" data-act="advance" data-id="' + o.id + '">' + nextLbl + '</button>' : '') + '</td>' +
+        '<td class="c-act">' +
+          (prevLbl ? '<button class="btn btn-ghost btn-sm" data-act="undo" data-id="' + o.id + '">' + prevLbl + '</button>' : '') +
+          (nextLbl ? '<button class="btn btn-ghost btn-sm" data-act="advance" data-id="' + o.id + '">' + nextLbl + '</button>' : '') +
+          '<button class="row-edit" data-act="delOrder" data-id="' + o.id + '" title="حذف الطلب"><svg class="i"><use href="#i-x"/></svg></button>' +
+        '</td>' +
       '</tr>';
     }).join('');
 
@@ -1233,6 +1290,7 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
     $$('[data-count="products"]').forEach(function (e) { e.textContent = n; });
     $$('[data-count="orders"]').forEach(function (e) { e.textContent = state.orders.length; });
     $$('[data-count="workers"]').forEach(function (e) { e.textContent = state.workers.length; });
+    updateBell();
     if (state.view === 'dashboard') renderDashboard();
     else if (state.view === 'products') renderProducts();
     else if (state.view === 'stocktake') renderStocktake();
@@ -1322,6 +1380,10 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
+    if (!e.target.closest('#bellPanel') && !e.target.closest('[data-act="bell"]')) {
+      var bp = document.getElementById('bellPanel');
+      if (bp) bp.classList.add('hidden');
+    }
     var t = e.target.closest('[data-act]');
     if (!t) return;
     var act = t.getAttribute('data-act');
@@ -1384,6 +1446,34 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
       toast(diff === 0 ? 'اتسجل: ' + p.name + ' مطابق' : 'اتسجل: ' + p.name + ' بفرق ' + (diff > 0 ? '+' : '') + diff);
       nextStock(); renderStocktake();
     }
+    else if (act === 'undo') {
+      var uo = state.orders.filter(function (x) { return x.id === id; })[0];
+      if (!uo) return;
+      var ui = ORDER_FLOW.indexOf(uo.status);
+      if (ui <= 0) return;
+      var restored = false;
+      if (uo.status === 'اتسلّم' && uo.deducted) {
+        uo.items.forEach(function (it) {
+          var pr = productByItemName(it.name);
+          if (pr) { pr.qty += it.qty; restored = true; }
+        });
+        uo.deducted = false;
+      }
+      uo.status = ORDER_FLOW[ui - 1];
+      save(); renderOrders(); updateBell();
+      toast('الطلب رجع لـ ' + uo.status + (restored ? ' — الكمية رجعت للمخزون' : ''));
+    }
+    else if (act === 'delOrder') { confirmDelete(id); }
+    else if (act === 'delOrderYes') {
+      state.orders = state.orders.filter(function (x) { return x.id !== id; });
+      save(); closeModal(); renderOrders(); updateBell();
+      toast('اتحذف الطلب ' + id);
+    }
+    else if (act === 'bell') { openBell(); }
+    else if (act === 'goOrder') {
+      $('#bellPanel').classList.add('hidden');
+      setView('orders');
+    }
     else if (act === 'advance') {
       var o = state.orders.filter(function (x) { return x.id === id; })[0];
       if (o) {
@@ -1398,7 +1488,7 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
               else { missed += 1; }
             });
             o.deducted = true;
-            save(); renderOrders();
+            save(); renderOrders(); updateBell();
             toast('الطلب ' + o.id + ' اتسلّم — اتخصم ' + cut + ' قطعة من المخزون' + (missed ? ' (' + missed + ' بند مش متطابق)' : ''));
           } else {
             save(); renderOrders();
