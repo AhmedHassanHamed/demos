@@ -352,7 +352,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
         <a class="btn btn-primary" href="#shop">اتفرج على التشكيلة
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         </a>
-        <button class="btn btn-ghost" data-open-cart>اسأل عن نبتة</button>
+        <button class="btn btn-ghost" data-wa-ask>اسأل عن نبتة</button>
       </div>
       <div class="hero-facts">
         <span><i class="dot"></i>توصيل للقاهرة والجيزة</span>
@@ -515,11 +515,11 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 </button>
 
 <div class="mbar">
-  <a href="#" data-wa-top>
+  <a href="https://wa.me/201009809402" target="_blank" rel="noopener" data-wa-top>
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.7-.2-2.3-.9-3.7-2.5-1.1-1.2-1.6-2.3-1.8-2.9-.2-.6 0-1.1.2-1.4l.5-.6c.2-.2.3-.2.5-.2h.4c.2 0 .3 0 .4.3l.6 1.4c.1.2 0 .4-.1.5l-.4.5c-.1.1-.2.3-.1.5.2.4.7 1.1 1.3 1.6.7.6 1.3.9 1.6 1 .2.1.4.1.5-.1l.5-.6c.1-.2.3-.2.5-.1l1.4.7c.2.1.3.2.3.3 0 .2 0 .5-.1.8Z"/></svg>
     واتساب
   </a>
-  <a href="#" data-call>
+  <a href="tel:+201009809402" data-call>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
     اتصال
   </a>
@@ -941,6 +941,8 @@ document.addEventListener('click', function (e) {
     return;
   }
   if (e.target.closest('[data-open-cart]')) { openCart(); return; }
+  var askWa = e.target.closest('[data-wa-ask]');
+  if (askWa) { window.open('https://wa.me/' + BRAND.whatsapp + '?text=' + encodeURIComponent('مساء الخير، عايز أسأل عن نبتة'), '_blank', 'noopener'); return; }
   if (e.target.closest('[data-close-cart]')) { closeCart(); return; }
   var inc = e.target.closest('[data-inc]');
   if (inc) {
@@ -965,11 +967,8 @@ document.addEventListener('click', function (e) {
     if (cart[kd] <= 0) delete cart[kd];
     renderCart(); refreshCards(); return;
   }
-  var wa = e.target.closest('[data-wa-top]');
-  if (wa) { e.preventDefault(); openCart(); return; }
   var call = e.target.closest('[data-call]');
-  if (call) { e.preventDefault(); window.location.href = 'tel:' + BRAND.phone; return; }
-
+  if (call) { return; }
   var chip = e.target.closest('[data-filter]');
   if (chip) { state.cat = chip.getAttribute('data-filter'); renderFilters(); renderGrid(); return; }
 
