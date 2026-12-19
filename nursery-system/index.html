@@ -679,6 +679,7 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
     var d = window.SEED;
     state.products = JSON.parse(JSON.stringify(d.products));
     state.orders = JSON.parse(JSON.stringify(d.orders));
+    state.orders.forEach(function (o) { o.seen = true; });
     state.workers = JSON.parse(JSON.stringify(d.workers || []));
     state.log = [];
   }
