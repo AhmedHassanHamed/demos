@@ -117,6 +117,9 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .card:hover .card-img img{transform:scale(1.05)}
 .card-b{padding:14px 15px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
 .card-cat{font-size:11px;color:var(--clay);font-weight:700;letter-spacing:.04em}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-avail{font-size:10.5px;font-weight:800;color:#3F6B4B;background:#EDF3EC;border:1px solid #D5E3D2;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.card-avail.none{color:#9C3B1E;background:#FBEDE7;border-color:#F0D3C7}
 .card-n{font-family:'El Messiri',serif;font-size:18px;font-weight:600;line-height:1.3}
 .card-l{font-size:11.5px;color:#9C9083;font-style:italic}
 .card-m{font-size:12px;color:var(--muted);margin-top:2px}
@@ -566,11 +569,12 @@ function renderGrid() {
     var cat = CATS.filter(function (c) { return c.id === p.cat; })[0];
     var out = (typeof p.qty === 'number' && p.qty <= 0);
     var meta = esc(p.size);
-    var meta2 = esc(p.light) + (p.linked && typeof p.qty === 'number' ? ' · متاح ' + ar(p.qty) : '');
+    var meta2 = esc(p.light);
+    var avail = (p.linked && typeof p.qty === 'number') ? (out ? '<span class="card-avail none">خلص</span>' : '<span class="card-avail">متاح ' + ar(p.qty) + '</span>') : '';
     return '<article class="card">' +
       '<div class="card-img"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy"></div>' +
       '<div class="card-b">' +
-        '<div class="card-cat">' + esc(cat ? cat.name : '') + (out ? ' · خلص' : '') + '</div>' +
+        '<div class="card-top"><span class="card-cat">' + esc(cat ? cat.name : '') + '</span>' + avail + '</div>' +
         '<h3 class="card-n">' + esc(p.name) + '</h3>' +
         (p.latin ? '<div class="card-l">' + esc(p.latin) + '</div>' : '') +
         '<div class="card-m">' + meta + '</div>' +
@@ -578,7 +582,7 @@ function renderGrid() {
         '<div class="card-f">' +
           '<div class="price">' + money(p.price) + '<small>سعر مبدئي</small></div>' +
           (out
-            ? '<span class="add out">خلص</span>'
+            ? '<span class="add out">مش متاح</span>'
             : '<button class="add" data-add="' + p.id + '" aria-label="أضف ' + esc(p.name) + '">' +
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
             '</button>') +
@@ -636,7 +640,7 @@ function renderCart() {
       '<img src="' + p.img + '" alt="' + esc(p.name) + '">' +
       '<div><div class="li-n">' + esc(p.name) + '</div><div class="li-p">' + money(p.price) + ' · ' + esc(p.size) + '</div>' +
         '<div class="qty"><button data-dec="' + k + '" aria-label="أقل">−</button>' +
-        '<input class="qty-in" data-qty="' + k + '" type="number" inputmode="numeric" min="1" value="' + cart[k] + '" aria-label="الكمية">' +
+        '<input class="qty-in" data-qty="' + k + '" type="text" inputmode="numeric" value="' + ar(cart[k]) + '" aria-label="الكمية">' +
         '<button data-inc="' + k + '" aria-label="أكتر">+</button></div>' +
         '<div class="li-warn" data-warn="' + k + '"></div></div>' +
       '<div class="li-p li-sub">' + money(p.price * cart[k]) + '</div>' +
@@ -692,12 +696,14 @@ document.addEventListener('input', function (e) {
   var k = inp.getAttribute('data-qty');
   var p = byId(k);
   if (!p) return;
-  var raw = inp.value.replace(/[^\d]/g, '');
+  var raw = inp.value.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^\d]/g, '');
   if (raw === '') return;                     /* سيبه يمسح ويكتب */
   var v = parseInt(raw, 10);
   var mx = maxQty(p);
   if (v <= 0) { delete cart[k]; renderCart(); return; }
   cart[k] = v;
+  var shown = ar(v);
+  if (inp.value !== shown) { inp.value = shown; try { inp.setSelectionRange(shown.length, shown.length); } catch (err) {} }
   var line = inp.closest('.li');
   var sub = line ? line.querySelector('.li-sub') : null;
   if (sub) sub.textContent = money(p.price * v);
