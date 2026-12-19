@@ -125,6 +125,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .price small{font-weight:400;font-size:11px;color:var(--muted);display:block;line-height:1}
 .add{width:38px;height:38px;border-radius:12px;background:var(--sand);display:grid;place-items:center;transition:.2s;flex:none}
 .add:hover{background:var(--clay);color:#fff}
+.add.out{width:auto;padding:0 12px;font-size:11.5px;font-weight:800;color:#9C9083;background:#EFE7DB;cursor:not-allowed}
+.syncpill{display:inline-flex;align-items:center;gap:6px;background:#E9F0E7;border:1px solid #C9DCC5;color:#3F6B4B;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800}
 .add svg{width:18px;height:18px}
 
 /* services */
@@ -316,6 +318,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
       <p>كل نبتة مكتوب جنبها مقاسها واحتياجها للضوء. الأسعار مبدئية وبتتأكد مع المشتل قبل التسليم.</p>
     </div>
     <div class="filters" id="filters"></div>
+    <div id="syncRow" style="margin:-6px 0 16px"></div>
     <div class="grid" id="grid"></div>
     <p class="hint">مش لاقي اللي بتدور عليه؟ اكتبلنا اسم النبتة في الطلب وإحنا نشوفها لك من المشتل.</p>
   </div>
@@ -461,17 +464,63 @@ var PX = 'https://images.pexels.com/photos/';
 function px(id, w) { return PX + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=' + (w || 700); }
 
 var PRODUCTS = [
-  { id: 'monstera', cat: 'indoor', name: 'مونستيرا', latin: 'Monstera deliciosa', size: 'وعاء ٢٥ سم', light: 'ضوء ساطع غير مباشر', price: 850, img: px('32293880') },
-  { id: 'ficus', cat: 'indoor', name: 'فيكس ليراتا', latin: 'Ficus lyrata', size: 'وعاء ٣٠ سم', light: 'ضوء ساطع', price: 1250, img: px('13697012') },
-  { id: 'sansev', cat: 'indoor', name: 'سانسيفيريا', latin: 'Dracaena trifasciata', size: 'وعاء ٢٥ سم', light: 'يتحمل الضوء القليل', price: 650, img: px('2922353') },
-  { id: 'zz', cat: 'indoor', name: 'زاميا', latin: 'Zamioculcas zamiifolia', size: 'وعاء ٢٥ سم', light: 'ضوء متوسط', price: 700, img: px('35175817') },
-  { id: 'palm', cat: 'trees', name: 'نخيل زينة', latin: 'Dypsis lutescens', size: 'وعاء ٤٠ سم', light: 'شمس أو ضوء قوي', price: 1450, img: px('20697255') },
-  { id: 'jasmine', cat: 'outdoor', name: 'ياسمين بلدي', latin: 'Jasminum sambac', size: 'قصري ١.٥ م', light: 'شمس مباشرة', price: 480, img: px('12133998') },
-  { id: 'bougain', cat: 'outdoor', name: 'بوانفيلا', latin: 'Bougainvillea glabra', size: 'قصري ١.٢ م', light: 'شمس مباشرة', price: 620, img: px('12010795') },
-  { id: 'gardenia', cat: 'outdoor', name: 'جاردينيا', latin: 'Gardenia jasminoides', size: 'وعاء ٣٠ سم', light: 'ضوء ساطع مع ظل خفيف', price: 540, img: px('23614073') },
-  { id: 'pots', cat: 'supplies', name: 'أصص فخار مشوية', latin: '', size: 'من ٢٠ لـ ٤٠ سم', light: 'للداخل والخارج', price: 120, img: px('5780833') },
-  { id: 'soil', cat: 'supplies', name: 'تربة وسماد', latin: '', size: 'كيس ١٠ لتر', light: 'خلطة زراعية جاهزة', price: 95, img: px('4750388') }
+  { id: 'monstera', cat: 'indoor', name: 'مونستيرا', sys: 'مونستيرا دليسيسوسا', latin: 'Monstera deliciosa', size: 'وعاء ٢٥ سم', light: 'ضوء ساطع غير مباشر', price: 850, img: px('32293880') },
+  { id: 'ficus', cat: 'indoor', name: 'فيكس ليراتا', sys: 'فيكس ليراتا', latin: 'Ficus lyrata', size: 'وعاء ٣٠ سم', light: 'ضوء ساطع', price: 1250, img: px('13697012') },
+  { id: 'sansev', cat: 'indoor', name: 'سانسيفيريا', sys: 'سانسيفيريا', latin: 'Dracaena trifasciata', size: 'وعاء ٢٥ سم', light: 'يتحمل الضوء القليل', price: 650, img: px('2922353') },
+  { id: 'zz', cat: 'indoor', name: 'زاميا', sys: 'زاميوكولكاس زاميا', latin: 'Zamioculcas zamiifolia', size: 'وعاء ٢٥ سم', light: 'ضوء متوسط', price: 700, img: px('35175817') },
+  { id: 'palm', cat: 'trees', name: 'نخيل زينة', sys: 'أريكا بالم', latin: 'Dypsis lutescens', size: 'وعاء ٤٠ سم', light: 'شمس أو ضوء قوي', price: 1450, img: px('20697255') },
+  { id: 'jasmine', cat: 'outdoor', name: 'ياسمين بلدي', sys: 'ياسمين بلدي', latin: 'Jasminum sambac', size: 'قصري ١.٥ م', light: 'شمس مباشرة', price: 480, img: px('12133998') },
+  { id: 'bougain', cat: 'outdoor', name: 'بوانفيلا', sys: 'بوانفيلا', latin: 'Bougainvillea glabra', size: 'قصري ١.٢ م', light: 'شمس مباشرة', price: 620, img: px('12010795') },
+  { id: 'gardenia', cat: 'outdoor', name: 'جاردينيا', sys: 'جاردينيا', latin: 'Gardenia jasminoides', size: 'وعاء ٣٠ سم', light: 'ضوء ساطع مع ظل خفيف', price: 540, img: px('23614073') },
+  { id: 'pots', cat: 'supplies', name: 'أصص فخار مشوية', sys: 'أصص فخار مشوية', latin: '', size: 'من ٢٠ لـ ٤٠ سم', light: 'للداخل والخارج', price: 120, img: px('5780833') },
+  { id: 'soil', cat: 'supplies', name: 'تربة وسماد', sys: 'تربة زراعية جاهزة', latin: '', size: 'كيس ١٠ لتر', light: 'خلطة زراعية جاهزة', price: 95, img: px('4750388') }
 ];
+
+/* ====== الربط بنظام المخزون (نفس المتصفح) ====== */
+var SYSTEM_KEY = 'nursery_demo_v2';
+function systemData() { try { return JSON.parse(localStorage.getItem(SYSTEM_KEY) || 'null'); } catch (e) { return null; } }
+function catFromType(t) {
+  if (t === 'أصص ومستلزمات') return 'supplies';
+  if (t === 'نبات خارجي' || t === 'أعشاب') return 'outdoor';
+  return 'indoor';
+}
+function syncWithSystem() {
+  var d = systemData();
+  if (!d || !d.products || !d.products.length) return false;
+  var sys = d.products;
+  PRODUCTS.forEach(function (p) {
+    var key = p.sys || p.name;
+    var m = sys.filter(function (s) { return s.name === key; })[0];
+    if (m) { p.price = m.price; p.qty = m.qty; p.size = m.size || p.size; p.linked = true; }
+  });
+  var known = [];
+  PRODUCTS.forEach(function (p) { known.push(p.name); if (p.sys) known.push(p.sys); });
+  sys.filter(function (s) { return !s.addedDaysAgo && known.indexOf(s.name) === -1; }).slice(-6).forEach(function (s) {
+    if (PRODUCTS.some(function (p) { return p.id === 'sys-' + s.id; })) return;
+    var c = catFromType(s.type);
+    PRODUCTS.push({
+      id: 'sys-' + s.id, cat: c, name: s.name, latin: s.latin || '',
+      size: s.size || '', light: c === 'outdoor' ? 'شمس مباشرة' : (c === 'supplies' ? 'للداخل والخارج' : 'ضوء غير مباشر'),
+      price: s.price, qty: s.qty, img: px('10903254'), fromSystem: true
+    });
+  });
+  return true;
+}
+function pushOrderToSystem() {
+  var d = systemData();
+  if (!d || !d.orders) return false;
+  var num = d.orders.reduce(function (m, o) { var n = parseInt(String(o.id).replace(/\D/g, ''), 10) || 0; return Math.max(m, n); }, 1040);
+  var items = Object.keys(cart).map(function (k) {
+    var p = byId(k);
+    return { name: p.name + (p.size ? ' — ' + p.size : ''), qty: cart[k], price: p.price };
+  });
+  d.orders.unshift({
+    id: 'ORD-' + (num + 1), customer: 'طلب من المتجر', phone: '', date: 'النهارده',
+    items: items, total: cartSum(), status: 'جديد', pay: 'واتساب'
+  });
+  try { localStorage.setItem(SYSTEM_KEY, JSON.stringify(d)); return true; } catch (e) { return false; }
+}
+var LINKED = syncWithSystem();
 
 var AR = '٠١٢٣٤٥٦٧٨٩';
 function ar(s) { return String(s).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
@@ -505,22 +554,32 @@ function renderGrid() {
   var list = PRODUCTS.filter(function (p) { return activeCat === 'all' || p.cat === activeCat; });
   gridWrap.innerHTML = list.map(function (p) {
     var cat = CATS.filter(function (c) { return c.id === p.cat; })[0];
+    var out = (typeof p.qty === 'number' && p.qty <= 0);
+    var meta = esc(p.size) + ' · ' + esc(p.light) + (p.linked && typeof p.qty === 'number' ? ' · متاح ' + ar(p.qty) : '');
     return '<article class="card">' +
       '<div class="card-img"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy"></div>' +
       '<div class="card-b">' +
-        '<div class="card-cat">' + esc(cat ? cat.name : '') + '</div>' +
+        '<div class="card-cat">' + esc(cat ? cat.name : '') + (out ? ' · خلص' : '') + '</div>' +
         '<h3 class="card-n">' + esc(p.name) + '</h3>' +
         (p.latin ? '<div class="card-l">' + esc(p.latin) + '</div>' : '') +
-        '<div class="card-m">' + esc(p.size) + ' · ' + esc(p.light) + '</div>' +
+        '<div class="card-m">' + meta + '</div>' +
         '<div class="card-f">' +
           '<div class="price">' + money(p.price) + '<small>سعر مبدئي</small></div>' +
-          '<button class="add" data-add="' + p.id + '" aria-label="أضف ' + esc(p.name) + '">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
-          '</button>' +
+          (out
+            ? '<span class="add out">خلص</span>'
+            : '<button class="add" data-add="' + p.id + '" aria-label="أضف ' + esc(p.name) + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
+            '</button>') +
         '</div>' +
       '</div>' +
     '</article>';
   }).join('');
+  var row = document.getElementById('syncRow');
+  if (row) {
+    row.innerHTML = LINKED
+      ? '<span class="syncpill">● متزامن مع نظام المخزون — الأسعار والكميات بتتحدث من النظام</span>'
+      : '';
+  }
 }
 renderFilters(); renderGrid();
 
@@ -615,8 +674,16 @@ function orderText() {
 }
 document.getElementById('waOrder').addEventListener('click', function () {
   if (!cartQty()) { toast('اختار نبتة الأول'); return; }
+  var pushed = pushOrderToSystem();
+  toast(pushed ? 'الطلب اتسجل في نظام المخزون ✓' : 'الطلب جاهز على واتساب');
   var url = 'https://wa.me/' + BRAND.whatsapp + '?text=' + encodeURIComponent(orderText());
   window.open(url, '_blank', 'noopener');
+});
+
+window.addEventListener('storage', function (e) {
+  if (e.key !== SYSTEM_KEY) return;
+  LINKED = syncWithSystem();
+  renderFilters(); renderGrid(); renderCart();
 });
 renderCart();
 
