@@ -678,13 +678,21 @@ function syncSystem() {
       if (row) { s.price = row.price; s.qty = row.qty; s.linked = true; }
     });
   });
+  var PIMGS = d.productImgs || {};
   PRODUCTS.forEach(function (p) {
     var nm = p.sys || p.name;
     var rows = sys.filter(function (x) { return x.name === nm || x.name === p.name; });
     if (!rows.length) return;
-    var irow = rows.filter(function (r) { return (r.imgs && r.imgs.length) || r.img; })[0];
-    p.imgs = irow ? ((irow.imgs && irow.imgs.length) ? irow.imgs.slice(0, 4) : [irow.img]) : [];
-    p.img = p.imgs[0] || DEFAULT_IMG;
+    var entry = PIMGS[nm] || PIMGS[p.name] || null;
+    var arr = [];
+    if (entry) {
+      arr = (entry.imgs || []).slice(0, 4);
+    } else {
+      var irow = rows.filter(function (r) { return (r.imgs && r.imgs.length) || r.img; })[0];
+      if (irow) arr = (irow.imgs && irow.imgs.length) ? irow.imgs.slice(0, 4) : [irow.img];
+    }
+    p.imgs = arr;
+    p.img = arr[0] || DEFAULT_IMG;
   });
   var ds = d.deletedSizes || [];
   if (ds.length) {
@@ -709,8 +717,8 @@ function syncSystem() {
     var c = catFromType(x.type);
     PRODUCTS.push({
       id: 'sys-' + x.id, cat: c, name: x.name, latin: x.latin || '',
-      img: (x.imgs && x.imgs.length) ? x.imgs[0] : (x.img || DEFAULT_IMG),
-      imgs: (x.imgs && x.imgs.length) ? x.imgs.slice(0, 4) : (x.img ? [x.img] : []),
+      img: (PIMGS[x.name] ? ((PIMGS[x.name].imgs || [])[0] || DEFAULT_IMG) : ((x.imgs && x.imgs.length) ? x.imgs[0] : (x.img || DEFAULT_IMG))),
+      imgs: (PIMGS[x.name] ? (PIMGS[x.name].imgs || []).slice(0, 4) : ((x.imgs && x.imgs.length) ? x.imgs.slice(0, 4) : (x.img ? [x.img] : []))),
       desc: 'صنف متسجل في نظام المخزون.',
       light: c === 'outdoor' ? 'شمس مباشرة' : (c === 'supplies' ? 'للداخل والخارج' : 'ضوء غير مباشر'),
       water: 'حسب النوع',
