@@ -672,14 +672,21 @@ function syncSystem() {
       if (row) { s.price = row.price; s.qty = row.qty; s.linked = true; }
     });
   });
+  var ds = d.deletedSizes || [];
+  if (ds.length) {
+    PRODUCTS.forEach(function (p) {
+      var k1 = p.sys || p.name, k2 = p.name;
+      p.sizes = p.sizes.filter(function (s) {
+        return ds.indexOf(k1 + '|' + s.size) === -1 && ds.indexOf(k2 + '|' + s.size) === -1;
+      });
+    });
+  }
   var gone = (d.deleted || []).filter(function (n) {
     return !sys.some(function (x) { return x.name === n; });
   });
-  if (gone.length) {
-    for (var gi = PRODUCTS.length - 1; gi >= 0; gi--) {
-      var gkey = PRODUCTS[gi].sys || PRODUCTS[gi].name;
-      if (gone.indexOf(gkey) > -1) PRODUCTS.splice(gi, 1);
-    }
+  for (var gi = PRODUCTS.length - 1; gi >= 0; gi--) {
+    var gkey = PRODUCTS[gi].sys || PRODUCTS[gi].name;
+    if (gone.indexOf(gkey) > -1 || !PRODUCTS[gi].sizes.length) PRODUCTS.splice(gi, 1);
   }
   var known = [];
   PRODUCTS.forEach(function (p) { known.push(p.name); if (p.sys) known.push(p.sys); });
