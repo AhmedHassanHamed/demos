@@ -587,7 +587,7 @@ var PRODUCTS = [
   { id: 'jasmine', cat: 'outdoor', name: 'ياسمين بلدي', sys: 'ياسمين بلدي', latin: 'Jasminum sambac', img: px('12133998'),
     desc: 'رِيحة الياسمين بتملا البلكونة بالليل. بيزهر مع الشمس والري المنتظم.',
     light: 'شمس مباشرة', water: 'ري كل ٢–٣ أيام',
-    sizes: [ { size: 'وعاء ٣٥ سم', price: 240 }, { size: 'قصري ١.٥ م', price: 480 } ] },
+    sizes: [ { size: 'وعاء ٣٥ سم', price: 240 } ] },
 
   { id: 'bougain', cat: 'outdoor', name: 'بوانفيلا', sys: 'بوانفيلا', latin: 'Bougainvillea glabra', img: px('12010795'),
     desc: 'ألوان قوية على السطح أو المدخل. بتحب الشمس وتستحمل الحرارة.',
@@ -749,7 +749,7 @@ function renderGrid() {
         '<div class="card-top"><span class="card-cat">' + esc(cat ? cat.name : '') + '</span>' + badge + '</div>' +
         '<h3 class="card-n">' + esc(p.name) + '</h3>' +
         (p.latin ? '<div class="card-l">' + esc(p.latin) + '</div>' : '') +
-        '<div class="card-m"><span>' + ar(p.sizes.length) + ' مقاسات</span><span class="dotsep">من ' + money(priceFrom(p)) + '</span></div>' +
+        '<div class="card-m"><span>' + (p.sizes.length === 1 ? 'مقاس واحد' : ar(p.sizes.length) + ' مقاسات') + '</span><span class="dotsep">من ' + money(priceFrom(p)) + '</span></div>' +
         '<div class="card-f">' +
           '<a class="card-link" href="#/p/' + p.id + '">التفاصيل ←</a>' +
           (out
