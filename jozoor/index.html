@@ -847,7 +847,15 @@ function renderFavs() {
 }
 
 /* ====== السلة ====== */
+var CART_KEY = 'jozoor_cart';
 var cart = {};
+try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '{}') || {}; } catch (e) { cart = {}; }
+Object.keys(cart).forEach(function (k) {
+  var kp = k.split('|');
+  var kprod = PRODUCTS.filter(function (x) { return x.id === kp[0]; })[0];
+  if (!kprod || !kprod.sizes.some(function (s) { return s.size === kp[1]; })) delete cart[k];
+});
+function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
 var drawer = document.getElementById('drawer');
 var cartBody = document.getElementById('cartBody');
 var cartCount = document.getElementById('cartCount');
@@ -870,6 +878,7 @@ function cartSum() { return cartLines().reduce(function (n, l) { return n + l.s.
 function maxFor(s) { var q = sizeQty(s); return q === null ? 9999 : Math.max(0, q); }
 
 function renderCart() {
+  saveCart();
   var n = cartQty();
   cartCount.textContent = ar(n);
   if (cartCountTop) cartCountTop.textContent = ar(n);
