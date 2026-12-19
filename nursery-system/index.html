@@ -660,7 +660,7 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
     if (byFull) return byFull;
     var exact = state.products.filter(function (p) { return p.name === base; })[0];
     if (exact) return exact;
-    return state.products.filter(function (p) { return base.indexOf(p.name) === 0; })[0] || null;
+    return state.products.filter(function (p) { return base.indexOf(p.name) === 0 || p.name.indexOf(base) === 0; })[0] || null;
   }
   function totalPieces() { return state.products.reduce(function (s, p) { return s + p.qty; }, 0); }
   function stockValue() { return state.products.reduce(function (s, p) { return s + p.qty * p.cost; }, 0); }
@@ -1453,10 +1453,11 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
       if (ui <= 0) return;
       var restored = false;
       if (uo.status === 'اتسلّم' && uo.deducted) {
-        uo.items.forEach(function (it) {
-          var pr = productByItemName(it.name);
-          if (pr) { pr.qty += it.qty; restored = true; }
+        (uo.deductedItems || []).forEach(function (d) {
+          var pr = state.products.filter(function (x) { return x.id === d.id; })[0];
+          if (pr) { pr.qty += d.qty; restored = true; }
         });
+        uo.deductedItems = [];
         uo.deducted = false;
       }
       uo.status = ORDER_FLOW[ui - 1];
@@ -1482,9 +1483,10 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
           o.status = ORDER_FLOW[i + 1];
           if (o.status === 'اتسلّم' && !o.deducted) {
             var cut = 0, missed = 0;
+            o.deductedItems = [];
             o.items.forEach(function (it) {
               var pr = productByItemName(it.name);
-              if (pr) { pr.qty = Math.max(0, pr.qty - it.qty); cut += it.qty; }
+              if (pr) { pr.qty = Math.max(0, pr.qty - it.qty); o.deductedItems.push({ id: pr.id, qty: it.qty }); cut += it.qty; }
               else { missed += 1; }
             });
             o.deducted = true;
