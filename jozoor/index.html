@@ -248,7 +248,9 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .panel-h{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
 .panel-h h3{font-size:20px}
 .panel-b{padding:16px 20px;overflow:auto;flex:1;display:grid;gap:12px;align-content:start}
-.li{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+.li{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;position:relative}
+.li-del{position:absolute;top:8px;inset-inline-end:8px;width:24px;height:24px;border-radius:50%;background:#F5EDE6;color:#9C6B4E;font-size:15px;line-height:1;display:grid;place-items:center;font-weight:800}
+.li-del:hover{background:#B23A2E;color:#fff}
 .li img{width:56px;height:64px;object-fit:cover;border-radius:9px}
 .li-n{font-weight:700;font-size:14px;line-height:1.35}
 .li-p{font-size:12.5px;color:var(--muted)}
@@ -670,9 +672,16 @@ function syncSystem() {
       if (row) { s.price = row.price; s.qty = row.qty; s.linked = true; }
     });
   });
+  var gone = d.deleted || [];
+  if (gone.length) {
+    for (var gi = PRODUCTS.length - 1; gi >= 0; gi--) {
+      var gkey = PRODUCTS[gi].sys || PRODUCTS[gi].name;
+      if (gone.indexOf(gkey) > -1) PRODUCTS.splice(gi, 1);
+    }
+  }
   var known = [];
   PRODUCTS.forEach(function (p) { known.push(p.name); if (p.sys) known.push(p.sys); });
-  sys.filter(function (x) { return !x.addedDaysAgo && known.indexOf(x.name) === -1; }).slice(-6).forEach(function (x) {
+  sys.filter(function (x) { return !x.addedDaysAgo && known.indexOf(x.name) === -1 && gone.indexOf(x.name) === -1; }).slice(-6).forEach(function (x) {
     if (PRODUCTS.some(function (p) { return p.id === 'sys-' + x.id; })) return;
     var c = catFromType(x.type);
     PRODUCTS.push({
@@ -863,6 +872,7 @@ function renderCart() {
   }
   cartBody.innerHTML = lines.map(function (l) {
     return '<div class="li">' +
+      '<button class="li-del" data-del="' + l.k + '" aria-label="احذف من السلة">×</button>' +
       '<img src="' + l.p.img + '" alt="' + esc(l.p.name) + '">' +
       '<div><div class="li-n">' + esc(l.p.name) + '</div>' +
         '<div class="li-p">' + esc(l.s.size) + ' · ' + money(l.s.price) + '</div>' +
@@ -932,6 +942,12 @@ document.addEventListener('click', function (e) {
     if ((cart[k] || 0) + 1 > maxFor(s)) { toast('المتاح ' + ar(maxFor(s)) + ' بس'); return; }
     cart[k] = (cart[k] || 0) + 1;
     renderCart(); return;
+  }
+  var del = e.target.closest('[data-del]');
+  if (del) {
+    var kdel = del.getAttribute('data-del');
+    if (cart[kdel]) { delete cart[kdel]; renderCart(); refreshCards(); toast('اتشال من السلة'); }
+    return;
   }
   var dec = e.target.closest('[data-dec]');
   if (dec) {
