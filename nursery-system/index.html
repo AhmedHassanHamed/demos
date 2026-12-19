@@ -623,6 +623,7 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
     products: [],
     orders: [],
     workers: [],
+    deleted: [],
     log: [],
     view: 'dashboard',
     q: '',
@@ -671,6 +672,7 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
     try {
       localStorage.setItem(KEY, JSON.stringify({
         products: state.products, orders: state.orders, workers: state.workers, log: state.log, user: state.user,
+        deleted: state.deleted,
         guideSeen: state.guide.seen
       }));
     } catch (e) { /* ignore quota errors */ }
@@ -681,6 +683,7 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
     state.orders = JSON.parse(JSON.stringify(d.orders));
     state.orders.forEach(function (o) { o.seen = true; });
     state.workers = JSON.parse(JSON.stringify(d.workers || []));
+    state.deleted = [];
     state.log = [];
   }
   function load() {
@@ -692,6 +695,7 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
         if (d && d.products && d.products.length) {
           state.products = d.products; state.orders = d.orders || [];
           state.workers = (d.workers && d.workers.length) ? d.workers : JSON.parse(JSON.stringify(window.SEED.workers || []));
+          state.deleted = d.deleted || [];
           state.log = d.log || []; state.user = d.user || null;
           state.guide.seen = !!d.guideSeen;
           return;
@@ -815,7 +819,9 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
         '<td data-l="التكلفة"><span class="money">' + money(p.cost) + '</span></td>' +
         '<td data-l="الحالة"><span class="chip ' + STATUS[st].cls + '"><i></i>' + STATUS[st].label + '</span></td>' +
         '<td class="c-act"><button class="row-edit" data-act="edit" data-id="' + p.id + '" title="تعديل الصنف">' +
-          '<svg class="i" style="width:16px;height:16px"><use href="#i-pencil"/></svg></button></td>' +
+          '<svg class="i" style="width:16px;height:16px"><use href="#i-pencil"/></svg></button>' +
+          '<button class="row-edit" data-act="delProduct" data-id="' + p.id + '" title="حذف الصنف" style="color:#B23A2E;margin-inline-start:4px">' +
+          '<svg class="i" style="width:16px;height:16px"><use href="#i-x"/></svg></button></td>' +
         '</tr>';
     }).join('');
 
@@ -1126,6 +1132,23 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
         '</div>' +
         '<div class="modal-foot">' +
           '<button class="btn btn-primary" style="background:#B23A2E" data-act="delOrderYes" data-id="' + o.id + '">احذف الطلب</button>' +
+          '<button class="btn btn-ghost" data-act="closeModal">إلغاء</button>' +
+        '</div></div></div>';
+  }
+
+  function confirmDeleteProduct(id) {
+    var p = state.products.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    $('#modalRoot').innerHTML =
+      '<div class="overlay" id="ov"><div class="modal" style="max-width:440px">' +
+        '<div class="modal-head"><h3>حذف «' + esc(p.name) + '» نهائي؟</h3>' +
+          '<button class="close" data-act="closeModal"><svg class="i"><use href="#i-x"/></svg></button></div>' +
+        '<div class="modal-body">' +
+          '<p style="font-size:13.5px;color:#4A5A52;line-height:1.9">الصنف هيتشال من المخزون خالص ومن المتجر كمان.</p>' +
+          '<p style="font-size:12.5px;color:#6E7A73;line-height:1.9">الطلبات القديمة اللي فيها الصنف مش هتتأثر — اسمها وسعرها هيفضلوا زي ما هما في الطلب.</p>' +
+        '</div>' +
+        '<div class="modal-foot">' +
+          '<button class="btn btn-primary" style="background:#B23A2E" data-act="delProductYes" data-id="' + p.id + '">احذف الصنف</button>' +
           '<button class="btn btn-ghost" data-act="closeModal">إلغاء</button>' +
         '</div></div></div>';
   }
@@ -1466,6 +1489,16 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
       toast('الطلب رجع لـ ' + uo.status + (restored ? ' — الكمية رجعت للمخزون' : ''));
     }
     else if (act === 'delOrder') { confirmDelete(id); }
+    else if (act === 'delProduct') { confirmDeleteProduct(id); }
+    else if (act === 'delProductYes') {
+      var dp = state.products.filter(function (x) { return x.id === id; })[0];
+      if (dp) {
+        state.deleted.push(dp.name);
+        state.products = state.products.filter(function (x) { return x.id !== id; });
+        save(); closeModal(); render();
+        toast('اتحذف الصنف: ' + dp.name);
+      }
+    }
     else if (act === 'delOrderYes') {
       state.orders = state.orders.filter(function (x) { return x.id !== id; });
       save(); closeModal(); renderOrders(); updateBell();
