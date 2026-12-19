@@ -1413,6 +1413,13 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
   });
   $('#ov') && $('#ov').addEventListener('click', function (e) { if (e.target.id === 'ov') closeModal(); });
 
+  /* ---------- live link with the store ---------- */
+  window.addEventListener('storage', function (e) {
+    if (!e || e.key !== KEY) return;
+    load();
+    if (state.user) { render(); toast('وصل تحديث من المتجر'); }
+  });
+
   /* ---------- boot ---------- */
   load();
   if (state.user === 'admin') showApp(); else showLogin();
