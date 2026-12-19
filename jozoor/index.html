@@ -681,6 +681,7 @@ function syncSystem() {
   PRODUCTS.forEach(function (p) {
     var nm = p.sys || p.name;
     var rows = sys.filter(function (x) { return x.name === nm || x.name === p.name; });
+    if (!rows.length) return;
     var irow = rows.filter(function (r) { return (r.imgs && r.imgs.length) || r.img; })[0];
     p.imgs = irow ? ((irow.imgs && irow.imgs.length) ? irow.imgs.slice(0, 4) : [irow.img]) : [];
     p.img = p.imgs[0] || DEFAULT_IMG;
