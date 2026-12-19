@@ -467,6 +467,25 @@ tr.is-new td:first-child{box-shadow:inset -3px 0 0 #C9A227}
 .img-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .img-pick{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:#F1EADF;border:1px solid #E3D9C9;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;color:#3E4A33}
 .img-pick:hover{background:#E9E0D0}
+.gd{max-width:640px}
+.gd-intro{background:var(--sand-100);border:1px solid var(--sand-300);border-radius:14px;padding:13px 15px;margin-bottom:14px}
+.gd-intro h4{margin:0 0 7px;font-size:14.5px;font-weight:800;color:var(--g900)}
+.gd-intro ul{margin:0;padding-inline-start:17px;font-size:13px;line-height:1.8;color:var(--ink2)}
+.acc{border:1px solid var(--sand-300);border-radius:12px;margin-bottom:9px;background:#fff;overflow:hidden}
+.acc summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;list-style:none}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:'+';margin-inline-start:auto;font-size:17px;color:var(--g600);font-weight:800;line-height:1}
+.acc[open] summary::after{content:'−'}
+.acc summary:hover{background:var(--sand-50)}
+.acc-body{padding:0 14px 14px;font-size:13px;line-height:1.8;color:var(--ink2)}
+.acc-body .what{color:var(--muted);margin:0 0 9px;font-size:12.5px}
+.acc-body ol{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:7px}
+.acc-body .undo{margin-top:10px;background:var(--sand-50);border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--amber)}
+@media (max-width:480px){
+  .gd .modal-body{padding:14px}
+  .acc summary{font-size:13px;padding:11px 12px}
+  .acc-body{font-size:12.5px}
+}
 </style>
 </head>
 <body>
@@ -955,6 +974,97 @@ window.SEED_IMGS = {
     'افتح «الجرد» من القايمة، اختار نبتة، اكتب الكمية اللي عدّيتها، وشوف الفرق.',
     'افتح «طلبات المتجر»، وشوف طلب، واضغط الزرار اللي ينقل حالته للخطوة اللي بعدها.'
   ];
+  var GUIDE = [
+    {
+      t: 'لوحة التحكم',
+      what: 'نظرة سريعة على المشتل: كام صنف عندك، وإيه اللي قرب يخلص، وإيه آخر حاجة حصلت.',
+      steps: ['افتح «لوحة التحكم» من القايمة اللي على الجنب.', 'بص على الأرقام اللي فوق: عدد الأصناف، واللي قرب يخلص، واللي خلص خلاص.', 'تحت منهم فيه جدول بأهم الأصناف — دوس على اسم أي صنف يفتحلك تعديله.'],
+      undo: 'مفيش حاجة بتتغير من هنا — الشاشة دي للفرجة بس.'
+    },
+    {
+      t: 'الأصناف',
+      what: 'كل النباتات والأصص اللي عندك، وكل واحدة بكميتها وسعرها وصورتها.',
+      steps: ['افتح «الأصناف».', 'دوّر على النبتة من خانة البحث بالاسم أو بالباركود.', 'دوس «إضافة صنف» لو عايز تضيف واحدة جديدة، أو دوس القلم جنب أي صنف تعدله.'],
+      undo: 'لو غلطت في تعديل، افتح الصنف تاني وعدله. ولو خربت حاجة كبيرة، ارجع كل البيانات من «الإعدادات».'
+    },
+    {
+      t: 'الجرد',
+      what: 'بتعد اللي على الرف وتكتبه، والنظام يقولك الفرق بينه وبين اللي مكتوب عنده.',
+      steps: ['افتح «الجرد».', 'اختار النبتة اللي بتعدها.', 'اكتب الكمية اللي عديتها بـ + و − أو اكتبها بإيدك.', 'دوس «حفظ والانتقال للتالي» — الكمية اللي عندك بقت زي اللي على الرف.'],
+      undo: 'لو كتبت رقم غلط قبل ما تحفظ، عدله. بعد الحفظ اظبط الكمية من «الأصناف».'
+    },
+    {
+      t: 'طلبات المتجر',
+      what: 'الطلبات اللي جاية من المتجر، والطلب فين دلوقتي.',
+      steps: ['افتح «طلبات المتجر».', 'دوس على أي طلب تشوف فيه إيه وبكام.', 'دوس الزرار اللي جنبه ينقله للخطوة اللي بعدها: جديد ← بيتجهّز ← اتشحن ← اتسلّم.'],
+      undo: 'لو نقلته بالغلط، دوس «رجّع لـ» اللي جنبه ويرجع خطوة لورا، والكمية بترجع مكانها.'
+    },
+    {
+      t: 'العمال',
+      what: 'مين شغال النهارده ويومياته.',
+      steps: ['افتح «العمال».', 'دوس على زرار العامل عشان تعلمه حاضر أو غايب.', 'تحت بتشوف يوميات النهارده بتتجمع لوحدها.'],
+      undo: 'دوس تاني على نفس الزرار تلغي العلامة.'
+    },
+    {
+      t: 'الإعدادات',
+      what: 'اسم المشتل والفرع، وزرار يرجّع البيانات التجريبية زي أول مرة.',
+      steps: ['افتح «الإعدادات».', 'غيّر الاسم أو الفرع لو محتاج، والتغيير بيتحفظ لوحده.', 'زرار «إرجاع البيانات التجريبية» بيرجّع كل حاجة زي أول مرة.'],
+      undo: 'الرجوع لبيانات أول مرة مفيش منه رجوع — خد بالك قبل ما تدوسه.'
+    },
+    {
+      t: 'إزاي تضيف صنف جديد بصورة',
+      steps: ['افتح «الأصناف» ودوس «إضافة صنف».', 'اكتب اسم النبتة والكمية وسعر البيع.', 'دوس «ضيف صورة أو صوّر» واختار صورة من الموبايل أو صوّرها على طول.', 'دوس «حفظ» — الصورة هتظهر في المتجر لوحدها.'],
+      undo: 'لو مش عاجبك الصورة، افتح الصنف تاني ودوس × على الصورة وارفع غيرها.'
+    },
+    {
+      t: 'إزاي تعدّل سعر',
+      steps: ['افتح «الأصناف».', 'دوس القلم جنب الصنف.', 'غيّر «سعر البيع».', 'دوس «حفظ» — السعر الجديد بيظهر في المتجر فورًا.'],
+      undo: 'افتحه تاني واكتب السعر القديم.'
+    },
+    {
+      t: 'إزاي تحذف صنف',
+      steps: ['افتح «الأصناف».', 'دوس × جنب الصنف اللي عايز تشيله.', 'اقرا التحذير، ولو متأكد دوس «احذف الصنف».'],
+      undo: 'الحذف مفيش منه رجوع، بس الطلبات القديمة مبتتأثرش — اسم الصنف وسعره بيفضلوا فيها زي ما هما.'
+    },
+    {
+      t: 'إزاي تعمل جرد',
+      steps: ['افتح «الجرد».', 'اختار النبتة اللي هتعدها.', 'اكتب الكمية اللي عديتها فعلاً على الرف.', 'دوس «حفظ والانتقال للتالي» وتنقل على النبتة اللي بعدها.'],
+      undo: 'لو الرقم غلط قبل الحفظ، عدله. بعد الحفظ اظبطه من «الأصناف».'
+    },
+    {
+      t: 'إزاي تنقل طلب لحد التسليم',
+      steps: ['افتح «طلبات المتجر».', 'دوس على الطلب تشوف طالب إيه وبكام.', 'كل مرة دوس «نقل لـ» وتنقله خطوة: جديد ← بيتجهّز ← اتشحن ← اتسلّم.', 'أول ما يوصل «اتسلّم» الكمية بتتخصم من اللي عندك لوحدها.'],
+      undo: 'دوس «رجّع لـ» ويرجع خطوة لورا، والكمية بترجع مكانها لو كان اتسلّم.'
+    },
+    {
+      t: 'لو غلطت وعايز ترجع خطوة',
+      what: 'كل حاجة تقريبًا ليها رجوع، ما عدا حذف صنف وإرجاع البيانات من الأول.',
+      steps: ['في الطلبات: دوس «رجّع لـ» جنب الطلب.', 'في العمال: دوس على زرار الحضور تاني.', 'في الأصناف: افتح الصنف وعدل الرقم أو السعر.', 'ولو الدنيا اتلغبطت خالص: «الإعدادات» ← «إرجاع البيانات التجريبية».']
+    }
+  ];
+
+  function openGuide() {
+    var intro = '<div class="gd-intro"><h4>ابدأ من هنا</h4><ul>' +
+      '<li>النظام بيمسك لك كل اللي في المشتل: كل نبتة وكميتها وسعرها وصورتها.</li>' +
+      '<li>والمتجر بياخد من النظام، فأي تعديل بتعمله هنا بيظهر هناك على طول.</li>' +
+      '<li>وكل طلب بييجي من المتجر بتلاقيه هنا، وبتنقله خطوة خطوة لحد ما يتسلم.</li>' +
+      '</ul></div>';
+    var accs = GUIDE.map(function (g) {
+      return '<details class="acc"><summary>' + g.t + '</summary><div class="acc-body">' +
+        (g.what ? '<p class="what">' + g.what + '</p>' : '') +
+        '<ol>' + g.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
+        (g.undo ? '<div class="undo">لو غلطت: ' + g.undo + '</div>' : '') +
+        '</div></details>';
+    }).join('');
+    $('#modalRoot').innerHTML =
+      '<div class="overlay" id="ov"><div class="modal gd">' +
+        '<div class="modal-head"><h3>دليل الاستخدام</h3>' +
+          '<button class="close" data-act="closeModal" title="اقفل"><svg class="i"><use href="#i-x"/></svg></button></div>' +
+        '<div class="modal-body">' + intro + accs + '</div>' +
+        '<div class="modal-foot"><button class="btn btn-primary" data-act="closeModal"><svg class="i"><use href="#i-check"/></svg>تمام، اقفل الدليل</button></div>' +
+      '</div></div>';
+  }
+
   function guideHTML() {
     return '<div class="guide">' +
       '<div class="guide-head">' +
@@ -966,6 +1076,7 @@ window.SEED_IMGS = {
         return '<li><span class="n">' + (i + 1) + '</span><span>' + s + '</span></li>';
       }).join('') + '</ol>' +
       '<div class="guide-foot">' +
+        '<button class="btn btn-ghost btn-sm" data-act="help"><svg class="i" style="width:15px;height:15px"><use href="#i-help"/></svg>افتح الدليل</button>' +
         '<button class="btn btn-primary btn-sm" data-act="dismissGuide"><svg class="i" style="width:15px;height:15px"><use href="#i-check"/></svg>تمام، فهمت</button>' +
         '<span class="note">كله بيانات تجريبية — تقدر ترجّعها زي ما كانت من «الإعدادات».</span>' +
       '</div>' +
@@ -1532,10 +1643,7 @@ window.SEED_IMGS = {
     else if (act === 'export') exportCsv();
     else if (act === 'reset') resetAll();
     else if (act === 'help') {
-      state.guide.force = true;
-      if (state.view !== 'dashboard') setView('dashboard');
-      else render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      openGuide();
     }
     else if (act === 'dismissGuide') {
       state.guide.seen = true; state.guide.force = false;
