@@ -194,6 +194,11 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .crumb a:hover{color:var(--clay)}
 .pdp{display:grid;grid-template-columns:1.02fr .98fr;gap:38px;align-items:start}
 .pdp-media{border-radius:22px;overflow:hidden;background:var(--sand);box-shadow:var(--shadow);aspect-ratio:4/5}
+.pdp-gallery{display:flex;flex-direction:column;gap:10px}
+.pdp-thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.pdp-thumb{width:62px;height:62px;border-radius:12px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--sand);cursor:pointer}
+.pdp-thumb.on{border-color:var(--clay)}
+.pdp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .pdp-media img{width:100%;height:100%;object-fit:cover}
 .pdp-info h1{font-size:clamp(28px,3.4vw,42px);margin:8px 0 4px}
 .pdp-latin{font-style:italic;color:#9C9083;font-size:13px}
@@ -566,6 +571,7 @@ var CATS = [
 
 var PX = 'https://images.pexels.com/photos/';
 function px(id, w) { return PX + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=' + (w || 700); }
+var DEFAULT_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#F1E6D6"/><path d="M200 46c-26 22-46 52-46 80 0 24 20 42 46 42s46-18 46-42c0-28-20-58-46-80z" fill="#7C9461"/><path d="M200 128v72" stroke="#5C7245" stroke-width="7" stroke-linecap="round"/><path d="M200 150c-16 4-34 18-40 36" stroke="#7C9461" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M200 168c14 4 30 16 36 32" stroke="#7C9461" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="152" y="196" width="96" height="14" rx="6" fill="#A8502C"/><path d="M160 210h80l-11 58h-58z" fill="#C17A50"/></svg>');
 
 var PRODUCTS = [
   { id: 'monstera', cat: 'indoor', name: 'مونستيرا', sys: 'مونستيرا دليسيسوسا', latin: 'Monstera deliciosa', img: px('32293880'),
@@ -672,6 +678,13 @@ function syncSystem() {
       if (row) { s.price = row.price; s.qty = row.qty; s.linked = true; }
     });
   });
+  PRODUCTS.forEach(function (p) {
+    var nm = p.sys || p.name;
+    var rows = sys.filter(function (x) { return x.name === nm || x.name === p.name; });
+    var irow = rows.filter(function (r) { return (r.imgs && r.imgs.length) || r.img; })[0];
+    p.imgs = irow ? ((irow.imgs && irow.imgs.length) ? irow.imgs.slice(0, 4) : [irow.img]) : [];
+    p.img = p.imgs[0] || DEFAULT_IMG;
+  });
   var ds = d.deletedSizes || [];
   if (ds.length) {
     PRODUCTS.forEach(function (p) {
@@ -694,7 +707,9 @@ function syncSystem() {
     if (PRODUCTS.some(function (p) { return p.id === 'sys-' + x.id; })) return;
     var c = catFromType(x.type);
     PRODUCTS.push({
-      id: 'sys-' + x.id, cat: c, name: x.name, latin: x.latin || '', img: px('10903254'),
+      id: 'sys-' + x.id, cat: c, name: x.name, latin: x.latin || '',
+      img: (x.imgs && x.imgs.length) ? x.imgs[0] : (x.img || DEFAULT_IMG),
+      imgs: (x.imgs && x.imgs.length) ? x.imgs.slice(0, 4) : (x.img ? [x.img] : []),
       desc: 'صنف متسجل في نظام المخزون.',
       light: c === 'outdoor' ? 'شمس مباشرة' : (c === 'supplies' ? 'للداخل والخارج' : 'ضوء غير مباشر'),
       water: 'حسب النوع',
@@ -949,6 +964,18 @@ document.addEventListener('click', function (e) {
     addToCart(ap, cheapestOk(ap), 1);
     return;
   }
+  var thumb = e.target.closest('[data-thumb]');
+  if (thumb) {
+    var ti = parseInt(thumb.getAttribute('data-thumb'), 10) || 0;
+    var main = document.getElementById('pdpMain');
+    var pid = location.hash.split('#/p/')[1];
+    var pp = byId(pid);
+    if (main && pp && pp.imgs && pp.imgs[ti]) {
+      main.src = pp.imgs[ti];
+      [].forEach.call(document.querySelectorAll('.pdp-thumb'), function (b) { b.classList.toggle('on', b === thumb); });
+    }
+    return;
+  }
   if (e.target.closest('[data-open-cart]')) { openCart(); return; }
   var askWa = e.target.closest('[data-wa-ask]');
   if (askWa) { window.open('https://wa.me/' + BRAND.whatsapp + '?text=' + encodeURIComponent('مساء الخير، عايز أسأل عن نبتة'), '_blank', 'noopener'); return; }
@@ -1125,7 +1152,11 @@ function renderProduct(id) {
     '<div class="wrap">' +
       '<div class="crumb"><a href="#" data-back>التشكيلة</a> / <a href="#shop" data-cat="' + p.cat + '">' + esc(cat ? cat.name : '') + '</a> / <span>' + esc(p.name) + '</span></div>' +
       '<div class="pdp">' +
-        '<div class="pdp-media"><img src="' + p.img + '" alt="' + esc(p.name) + '"></div>' +
+        '<div class="pdp-gallery"><div class="pdp-media"><img id="pdpMain" src="' + (p.img || DEFAULT_IMG) + '" alt="' + esc(p.name) + '"></div>' +
+          (p.imgs && p.imgs.length > 1 ? '<div class="pdp-thumbs">' + p.imgs.map(function (src, i) {
+            return '<button class="pdp-thumb' + (i === 0 ? ' on' : '') + '" data-thumb="' + i + '" aria-label="صورة ' + (i + 1) + '"><img src="' + src + '" alt=""></button>';
+          }).join('') + '</div>' : '') +
+        '</div>' +
         '<div class="pdp-info">' +
           '<div class="card-top"><span class="card-cat">' + esc(cat ? cat.name : '') + '</span>' +
             (q === null ? '' : (q > 0 ? '<span class="card-avail">متاح ' + ar(q) + '</span>' : '<span class="card-avail none">خلص</span>')) +
