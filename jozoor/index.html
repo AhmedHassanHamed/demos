@@ -73,7 +73,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .hero-facts span{display:flex;align-items:center;gap:7px}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none}
 .hero-fig{position:relative}
-.hero-fig .frame{border-radius:200px 200px 22px 22px;overflow:hidden;border:8px solid var(--cream);box-shadow:var(--shadow);aspect-ratio:3/4}
+.hero-fig .frame{border-radius:200px 200px 22px 22px;overflow:hidden;border:8px solid var(--cream);box-shadow:var(--shadow);aspect-ratio:3/4;max-height:640px}
 .hero-fig img{width:100%;height:100%;object-fit:cover}
 .hero-tag{position:absolute;bottom:20px;inset-inline-start:-18px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:10px}
 .hero-tag b{display:block;font-family:'El Messiri',serif;font-size:15px}
@@ -120,6 +120,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .card-n{font-family:'El Messiri',serif;font-size:18px;font-weight:600;line-height:1.3}
 .card-l{font-size:11.5px;color:#9C9083;font-style:italic}
 .card-m{font-size:12px;color:var(--muted);margin-top:2px}
+.card-m2{font-size:11.5px;color:#8C8175;margin-top:1px}
 .card-f{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:12px}
 .price{font-weight:800;font-size:16px}
 .price small{font-weight:400;font-size:11px;color:var(--muted);display:block;line-height:1}
@@ -179,6 +180,11 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .qty{display:flex;align-items:center;gap:6px;margin-top:6px}
 .qty button{width:24px;height:24px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;font-weight:800;line-height:1}
 .qty span{min-width:18px;text-align:center;font-weight:700;font-size:13px}
+.qty-in{width:52px;height:26px;text-align:center;border:1px solid var(--line);border-radius:7px;font:inherit;font-weight:800;font-size:13px;background:#fff;color:var(--ink)}
+.qty-in::-webkit-outer-spin-button,.qty-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qty-in{-moz-appearance:textfield}
+.li-sub{font-size:12.5px;font-weight:800;white-space:nowrap}
+.li-warn{font-size:11px;color:#A8502C;font-weight:700;margin-top:4px;line-height:1.4}
 .panel-f{padding:16px 20px 20px;border-top:1px solid var(--line);display:grid;gap:10px}
 .total{display:flex;justify-content:space-between;font-size:15px;font-weight:800}
 .total small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
@@ -302,7 +308,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
         <div class="eyebrow">التشكيلة</div>
         <h2>ابدأ من اللي محتاجه مكانك</h2>
       </div>
-      <p>أربع مجموعات بتغطي البيت والمكتب والحديقة — دوس على أي مجموعة تشوف اللي فيها.</p>
+      <p>ثلاث مجموعات بتغطي البيت والبلكونة والمكتب — دوس على أي مجموعة تشوف اللي فيها.</p>
     </div>
     <div class="cats reveal" id="catList"></div>
   </div>
@@ -378,8 +384,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
       <div class="foot-col">
         <b>المجموعات</b>
         <a href="#shop">نباتات داخلية</a>
-        <a href="#shop">أشجار ظل</a>
-        <a href="#shop">مزهرات خارجية</a>
+        <a href="#shop">خارجي ومزهرات</a>
         <a href="#shop">أصص ومستلزمات</a>
       </div>
       <div class="foot-col">
@@ -446,17 +451,16 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 /* ====== بيانات المشتل — كل حاجة بتتظبط من هنا ====== */
 var BRAND = {
   name: 'جذور',
-  /* النموذج التجريبي: الرقم مؤقت (رقم أحمد) — يتحول لرقم المشتل */
-  whatsapp: '201147729020',
-  phone: '+201147729020',
+  /* النموذج التجريبي: رقم المشتل (عم ياسر) */
+  whatsapp: '201009809402',
+  phone: '+201009809402',
   address: '',   /* فاضي = بيظهر «بيتحدد مع المشتل» */
   hours: ''
 };
 
 var CATS = [
-  { id: 'trees', name: 'أشجار وظل', sub: 'نخل وأشجار للحديقة والمدخل', img: 'https://images.pexels.com/photos/20697255/pexels-photo-20697255.jpeg?auto=compress&cs=tinysrgb&w=300' },
   { id: 'indoor', name: 'نباتات داخلية', sub: 'للبيت والمكتب، ضوء قليل أو ساطع', img: 'https://images.pexels.com/photos/32293880/pexels-photo-32293880.jpeg?auto=compress&cs=tinysrgb&w=300' },
-  { id: 'outdoor', name: 'مزهرات خارجية', sub: 'بلكونة وسطح وحديقة', img: 'https://images.pexels.com/photos/12010795/pexels-photo-12010795.jpeg?auto=compress&cs=tinysrgb&w=300' },
+  { id: 'outdoor', name: 'خارجي ومزهرات', sub: 'بلكونة وسطح وحديقة وشمس', img: 'https://images.pexels.com/photos/12010795/pexels-photo-12010795.jpeg?auto=compress&cs=tinysrgb&w=300' },
   { id: 'supplies', name: 'أصص ومستلزمات', sub: 'فخار، تربة، سماد وأدوات', img: 'https://images.pexels.com/photos/5780833/pexels-photo-5780833.jpeg?auto=compress&cs=tinysrgb&w=300' }
 ];
 
@@ -468,12 +472,18 @@ var PRODUCTS = [
   { id: 'ficus', cat: 'indoor', name: 'فيكس ليراتا', sys: 'فيكس ليراتا', latin: 'Ficus lyrata', size: 'وعاء ٣٠ سم', light: 'ضوء ساطع', price: 1250, img: px('13697012') },
   { id: 'sansev', cat: 'indoor', name: 'سانسيفيريا', sys: 'سانسيفيريا', latin: 'Dracaena trifasciata', size: 'وعاء ٢٥ سم', light: 'يتحمل الضوء القليل', price: 650, img: px('2922353') },
   { id: 'zz', cat: 'indoor', name: 'زاميا', sys: 'زاميوكولكاس زاميا', latin: 'Zamioculcas zamiifolia', size: 'وعاء ٢٥ سم', light: 'ضوء متوسط', price: 700, img: px('35175817') },
-  { id: 'palm', cat: 'trees', name: 'نخيل زينة', sys: 'أريكا بالم', latin: 'Dypsis lutescens', size: 'وعاء ٤٠ سم', light: 'شمس أو ضوء قوي', price: 1450, img: px('20697255') },
+  { id: 'palm', cat: 'indoor', name: 'نخيل زينة', sys: 'أريكا بالم', latin: 'Dypsis lutescens', size: 'وعاء ٤٠ سم', light: 'شمس أو ضوء قوي', price: 1450, img: px('20697255') },
+  { id: 'pothos', cat: 'indoor', name: 'بوتس', sys: 'بوتس ذهبي', latin: 'Epipremnum aureum', size: 'وعاء ١٨ سم', light: 'ضوء متوسط', price: 320, img: px('1084199') },
+  { id: 'fern', cat: 'indoor', name: 'سرخس بوسطن', sys: 'سرخس بوسطن', latin: 'Nephrolepis exaltata', size: 'وعاء ٢٠ سم', light: 'ضوء غير مباشر', price: 380, img: px('10903254') },
   { id: 'jasmine', cat: 'outdoor', name: 'ياسمين بلدي', sys: 'ياسمين بلدي', latin: 'Jasminum sambac', size: 'قصري ١.٥ م', light: 'شمس مباشرة', price: 480, img: px('12133998') },
   { id: 'bougain', cat: 'outdoor', name: 'بوانفيلا', sys: 'بوانفيلا', latin: 'Bougainvillea glabra', size: 'قصري ١.٢ م', light: 'شمس مباشرة', price: 620, img: px('12010795') },
   { id: 'gardenia', cat: 'outdoor', name: 'جاردينيا', sys: 'جاردينيا', latin: 'Gardenia jasminoides', size: 'وعاء ٣٠ سم', light: 'ضوء ساطع مع ظل خفيف', price: 540, img: px('23614073') },
+  { id: 'cactus', cat: 'outdoor', name: 'صبار', sys: 'صبار إيشينو', latin: 'Echinocactus', size: 'وعاء ٢٠ سم', light: 'شمس مباشرة', price: 260, img: px('9666985') },
+  { id: 'echeveria', cat: 'outdoor', name: 'إيكيفيريا', latin: 'Echeveria elegans', size: 'وعاء ١٤ سم', light: 'شمس مباشرة', price: 180, img: px('33294229') },
   { id: 'pots', cat: 'supplies', name: 'أصص فخار مشوية', sys: 'أصص فخار مشوية', latin: '', size: 'من ٢٠ لـ ٤٠ سم', light: 'للداخل والخارج', price: 120, img: px('5780833') },
-  { id: 'soil', cat: 'supplies', name: 'تربة وسماد', sys: 'تربة زراعية جاهزة', latin: '', size: 'كيس ١٠ لتر', light: 'خلطة زراعية جاهزة', price: 95, img: px('4750388') }
+  { id: 'soil', cat: 'supplies', name: 'تربة وسماد', sys: 'تربة زراعية جاهزة', latin: '', size: 'كيس ١٠ لتر', light: 'خلطة زراعية جاهزة', price: 95, img: px('4750388') },
+  { id: 'tools', cat: 'supplies', name: 'طقم أدوات زراعة', latin: '', size: '٥ قطع', light: 'تقليم وزراعة', price: 240, img: px('6231726') },
+  { id: 'can', cat: 'supplies', name: 'مرش مياه', latin: '', size: '٢ لتر', light: 'ري ورش', price: 150, img: px('35630832') }
 ];
 
 /* ====== الربط بنظام المخزون (نفس المتصفح) ====== */
@@ -555,7 +565,8 @@ function renderGrid() {
   gridWrap.innerHTML = list.map(function (p) {
     var cat = CATS.filter(function (c) { return c.id === p.cat; })[0];
     var out = (typeof p.qty === 'number' && p.qty <= 0);
-    var meta = esc(p.size) + ' · ' + esc(p.light) + (p.linked && typeof p.qty === 'number' ? ' · متاح ' + ar(p.qty) : '');
+    var meta = esc(p.size);
+    var meta2 = esc(p.light) + (p.linked && typeof p.qty === 'number' ? ' · متاح ' + ar(p.qty) : '');
     return '<article class="card">' +
       '<div class="card-img"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy"></div>' +
       '<div class="card-b">' +
@@ -563,6 +574,7 @@ function renderGrid() {
         '<h3 class="card-n">' + esc(p.name) + '</h3>' +
         (p.latin ? '<div class="card-l">' + esc(p.latin) + '</div>' : '') +
         '<div class="card-m">' + meta + '</div>' +
+        '<div class="card-m2">' + meta2 + '</div>' +
         '<div class="card-f">' +
           '<div class="price">' + money(p.price) + '<small>سعر مبدئي</small></div>' +
           (out
@@ -606,6 +618,7 @@ var cartTotal = document.getElementById('cartTotal');
 function cartQty() { return Object.keys(cart).reduce(function (s, k) { return s + cart[k]; }, 0); }
 function cartSum() { return Object.keys(cart).reduce(function (s, k) { var p = byId(k); return s + (p ? p.price * cart[k] : 0); }, 0); }
 function byId(id) { return PRODUCTS.filter(function (p) { return p.id === id; })[0]; }
+function maxQty(p) { return (p && p.linked && typeof p.qty === 'number') ? Math.max(0, p.qty) : 9999; }
 
 function renderCart() {
   var n = cartQty();
@@ -622,8 +635,11 @@ function renderCart() {
     return '<div class="li">' +
       '<img src="' + p.img + '" alt="' + esc(p.name) + '">' +
       '<div><div class="li-n">' + esc(p.name) + '</div><div class="li-p">' + money(p.price) + ' · ' + esc(p.size) + '</div>' +
-        '<div class="qty"><button data-dec="' + k + '">−</button><span>' + ar(cart[k]) + '</span><button data-inc="' + k + '">+</button></div></div>' +
-      '<div class="li-p">' + money(p.price * cart[k]) + '</div>' +
+        '<div class="qty"><button data-dec="' + k + '" aria-label="أقل">−</button>' +
+        '<input class="qty-in" data-qty="' + k + '" type="number" inputmode="numeric" min="1" value="' + cart[k] + '" aria-label="الكمية">' +
+        '<button data-inc="' + k + '" aria-label="أكتر">+</button></div>' +
+        '<div class="li-warn" data-warn="' + k + '"></div></div>' +
+      '<div class="li-p li-sub">' + money(p.price * cart[k]) + '</div>' +
     '</div>';
   }).join('');
 }
@@ -639,15 +655,24 @@ document.addEventListener('click', function (e) {
   var add = e.target.closest('[data-add]');
   if (add) {
     var id = add.getAttribute('data-add');
-    cart[id] = (cart[id] || 0) + 1;
+    var ap = byId(id);
+    var cur = cart[id] || 0;
+    if (cur + 1 > maxQty(ap)) { toast('المتاح ' + ar(maxQty(ap)) + ' بس من ' + ap.name); return; }
+    cart[id] = cur + 1;
     renderCart();
-    toast('اتضافت: ' + byId(id).name);
+    toast('اتضافت: ' + ap.name);
     return;
   }
   if (e.target.closest('[data-open-cart]')) { openCart(); return; }
   if (e.target.closest('[data-close-cart]')) { closeCart(); return; }
   var inc = e.target.closest('[data-inc]');
-  if (inc) { cart[inc.getAttribute('data-inc')] += 1; renderCart(); return; }
+  if (inc) {
+    var ki = inc.getAttribute('data-inc');
+    var pi = byId(ki);
+    if ((cart[ki] || 0) + 1 > maxQty(pi)) { toast('المتاح ' + ar(maxQty(pi)) + ' بس'); return; }
+    cart[ki] = (cart[ki] || 0) + 1;
+    renderCart(); return;
+  }
   var dec = e.target.closest('[data-dec]');
   if (dec) {
     var k = dec.getAttribute('data-dec');
@@ -659,6 +684,32 @@ document.addEventListener('click', function (e) {
   if (wa) { e.preventDefault(); openCart(); return; }
   var call = e.target.closest('[data-call]');
   if (call) { e.preventDefault(); window.location.href = 'tel:' + BRAND.phone; return; }
+});
+
+document.addEventListener('input', function (e) {
+  var inp = e.target.closest('[data-qty]');
+  if (!inp) return;
+  var k = inp.getAttribute('data-qty');
+  var p = byId(k);
+  if (!p) return;
+  var raw = inp.value.replace(/[^\d]/g, '');
+  if (raw === '') return;                     /* سيبه يمسح ويكتب */
+  var v = parseInt(raw, 10);
+  var mx = maxQty(p);
+  if (v <= 0) { delete cart[k]; renderCart(); return; }
+  cart[k] = v;
+  var line = inp.closest('.li');
+  var sub = line ? line.querySelector('.li-sub') : null;
+  if (sub) sub.textContent = money(p.price * v);
+  var warn = line ? line.querySelector('.li-warn') : null;
+  if (warn) warn.textContent = (v > mx) ? 'المتاح ' + ar(mx) + ' بس — هنأكد الكمية مع المشتل' : '';
+  var n = cartQty();
+  cartTotal.textContent = money(cartSum());
+  cartCount.textContent = ar(n);
+  if (cartCountTop) cartCountTop.textContent = ar(n);
+});
+document.addEventListener('change', function (e) {
+  if (e.target.closest('[data-qty]')) renderCart();
 });
 
 function orderText() {
