@@ -898,6 +898,7 @@ function addToCart(p, s, q) {
 }
 function inCart(p) { return Object.keys(cart).some(function (k) { return k.split('|')[0] === p.id; }); }
 function refreshCards() {
+  if (location.hash === '#/favs') { renderFavs(); return; }
   if (!document.getElementById('shop').hidden) renderGrid();
   if (location.hash.indexOf('#/p/') === 0) renderProduct(location.hash.split('#/p/')[1]);
 }
@@ -1045,7 +1046,7 @@ function pushOrderToSystem() {
   if (!d || !d.orders) return false;
   var num = d.orders.reduce(function (m, o) { var n = parseInt(String(o.id).replace(/\D/g, ''), 10) || 0; return Math.max(m, n); }, 1040);
   var items = cartLines().map(function (l) {
-    return { name: l.p.name + ' — ' + l.s.size, qty: l.q, price: l.s.price };
+    return { name: (l.p.sys || l.p.name) + ' — ' + l.s.size, qty: l.q, price: l.s.price };
   });
   d.orders.unshift({
     id: 'ORD-' + (num + 1), customer: 'طلب من المتجر', phone: '', date: 'النهارده',
