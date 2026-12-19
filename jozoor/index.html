@@ -672,7 +672,9 @@ function syncSystem() {
       if (row) { s.price = row.price; s.qty = row.qty; s.linked = true; }
     });
   });
-  var gone = d.deleted || [];
+  var gone = (d.deleted || []).filter(function (n) {
+    return !sys.some(function (x) { return x.name === n; });
+  });
   if (gone.length) {
     for (var gi = PRODUCTS.length - 1; gi >= 0; gi--) {
       var gkey = PRODUCTS[gi].sys || PRODUCTS[gi].name;
