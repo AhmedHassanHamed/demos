@@ -675,7 +675,7 @@ textarea.note:focus{border-color:var(--g600);border-style:solid}
         var d = JSON.parse(raw);
         if (d && d.products && d.products.length) {
           state.products = d.products; state.orders = d.orders || [];
-          state.workers = d.workers || [];
+          state.workers = (d.workers && d.workers.length) ? d.workers : JSON.parse(JSON.stringify(window.SEED.workers || []));
           state.log = d.log || []; state.user = d.user || null;
           state.guide.seen = !!d.guideSeen;
           return;
