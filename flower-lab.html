@@ -265,27 +265,47 @@
 <script>
 var cart = {};
 function render(){
-  var items = document.getElementById('items'), count = document.getElementById('count');
-  var keys = Object.keys(cart), n = 0, html = '';
+  var items = document.getElementById('items');
+  items.innerHTML = '';
+  var keys = Object.keys(cart), n = 0;
   keys.forEach(function(k){
     var it = cart[k]; n += it.q;
-    html += '<div class="item"><img src="'+it.img+'" alt=""><div><div class="nm">'+it.name+'</div><div class="pr">Price on request</div></div>'+
-            '<div class="qty"><button onclick="dec(\\''+k+'\\')">−</button><span>'+it.q+'</span><button onclick="inc(\\''+k+'\\')">+</button></div></div>';
+    var row = document.createElement('div'); row.className = 'item';
+    var img = document.createElement('img'); img.src = it.img; img.alt = '';
+    var box = document.createElement('div');
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = it.name;
+    var pr = document.createElement('div'); pr.className = 'pr'; pr.textContent = 'Price on request';
+    box.appendChild(nm); box.appendChild(pr);
+    var qty = document.createElement('div'); qty.className = 'qty';
+    var minus = document.createElement('button'); minus.textContent = '\u2212';
+    minus.addEventListener('click', function(){ dec(k); });
+    var sp = document.createElement('span'); sp.textContent = it.q;
+    var plus = document.createElement('button'); plus.textContent = '+';
+    plus.addEventListener('click', function(){ inc(k); });
+    qty.appendChild(minus); qty.appendChild(sp); qty.appendChild(plus);
+    row.appendChild(img); row.appendChild(box); row.appendChild(qty);
+    items.appendChild(row);
   });
-  items.innerHTML = html || '<p class="empty">Nothing added yet.</p>';
-  count.textContent = n;
-  var msg = 'Hi Flower Lab, I would like to order:';
-  if(keys.length){ msg += '\\n' + keys.map(function(k){return '- '+cart[k].q+' x '+cart[k].name;}).join('\\n'); msg += '\\n\\nCould you send me the total?'; }
-  else { msg = 'Hi Flower Lab, I would like to order flowers.'; }
+  if(!keys.length){
+    var p0 = document.createElement('p'); p0.className = 'empty'; p0.textContent = 'Nothing added yet.';
+    items.appendChild(p0);
+  }
+  document.getElementById('count').textContent = n;
+  var msg = 'Hi Flower Lab, I would like to order flowers.';
+  if(keys.length){
+    msg = 'Hi Flower Lab, I would like to order:\n' + keys.map(function(k){ return '- ' + cart[k].q + ' x ' + cart[k].name; }).join('\n') + '\n\nCould you send me the total?';
+  }
   document.getElementById('send').href = 'https://wa.me/9715078888239?text=' + encodeURIComponent(msg);
 }
 function inc(k){ cart[k].q++; render(); }
-function dec(k){ cart[k].q--; if(cart[k].q<1) delete cart[k]; render(); }
-document.querySelectorAll('.add').forEach(function(b){
+function dec(k){ cart[k].q--; if(cart[k].q < 1) delete cart[k]; render(); }
+Array.prototype.forEach.call(document.querySelectorAll('.add'), function(b){
   b.addEventListener('click', function(){
     var name = b.getAttribute('data-name');
-    if(!cart[name]) cart[name] = {name:name, img:b.getAttribute('data-img'), q:0};
-    cart[name].q++; render(); openCart();
+    if(!cart[name]) cart[name] = { name: name, img: b.getAttribute('data-img'), q: 0 };
+    cart[name].q++;
+    render();
+    openCart();
   });
 });
 function openCart(){ document.getElementById('drawer').classList.add('on'); document.getElementById('ov').classList.add('on'); }
