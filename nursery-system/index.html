@@ -762,6 +762,7 @@ window.SEED_IMGS = {
     page: 1,
     perPage: 8,
     stock: { id: null, counted: null, reason: '', note: '', q: '' },
+    stockBatch: null,
     guide: { seen: false, force: false }
   };
 
@@ -1167,7 +1168,7 @@ window.SEED_IMGS = {
       t: 'الجرد',
       what: 'بتعد اللي على الرف وتكتبه، والنظام يقولك الفرق بينه وبين اللي مكتوب عنده.',
       steps: ['افتح «الجرد».', 'اختار النبتة اللي بتعدها.', 'اكتب الكمية اللي عديتها بـ + و − أو اكتبها بإيدك.', 'دوس «حفظ والانتقال للتالي» — الكمية اللي عندك بقت زي اللي على الرف.'],
-      undo: 'لو كتبت رقم غلط قبل ما تحفظ، عدله. بعد الحفظ اظبط الكمية من «الأصناف».'
+      undo: 'لو كتبت رقم غلط قبل ما تحفظ، عدله. بعد الحفظ احذف السطر الغلط من «آخر اللي اتجرّد» والكمية المسجلة ترجع زي ما كانت.'
     },
     {
       t: 'طلبات المتجر',
@@ -1205,7 +1206,7 @@ window.SEED_IMGS = {
     {
       t: 'إزاي تعمل جرد',
       steps: ['افتح «الجرد».', 'اختار النبتة اللي هتعدها.', 'اكتب الكمية اللي عديتها فعلاً على الرف.', 'دوس «حفظ والانتقال للتالي» وتنقل على النبتة اللي بعدها.'],
-      undo: 'لو الرقم غلط قبل الحفظ، عدله. بعد الحفظ اظبطه من «الأصناف».'
+      undo: 'لو الرقم غلط قبل الحفظ، عدله. بعد الحفظ احذفه من «آخر اللي اتجرّد» (أو من «كل السجل») والكمية المسجلة ترجع زي ما كانت.'
     },
     {
       t: 'إزاي تنقل طلب لحد التسليم',
@@ -1215,7 +1216,7 @@ window.SEED_IMGS = {
     {
       t: 'لو غلطت وعايز ترجع خطوة',
       what: 'كل حاجة تقريبًا ليها رجوع، ما عدا حذف صنف وإرجاع البيانات من الأول.',
-      steps: ['في الطلبات: دوس «رجّع لـ» جنب الطلب.', 'في العمال: دوس على زرار الحضور تاني.', 'في الأصناف: افتح الصنف وعدل الرقم أو السعر.', 'ولو الدنيا اتلغبطت خالص: «الإعدادات» ← «إرجاع البيانات التجريبية».']
+      steps: ['في الطلبات: دوس «رجّع لـ» جنب الطلب.', 'في العمال: دوس على زرار الحضور تاني.', 'في الأصناف: افتح الصنف وعدل الرقم أو السعر.', 'في الجرد: احذف السطر الغلط من «آخر اللي اتجرّد» أو من «كل السجل».', 'ولو الدنيا اتلغبطت خالص: «الإعدادات» ← «إرجاع البيانات التجريبية».']
     }
   ];
 
@@ -1286,16 +1287,38 @@ window.SEED_IMGS = {
   function stockProduct() {
     return state.products.filter(function (p) { return p.id === state.stock.id; })[0];
   }
+  function stockBatch() { return state.stockBatch || 'init'; }
+  function logDistinct(batch) {
+    var seen = {};
+    state.log.forEach(function (l) { if ((l.b || 'init') === batch) seen[l.id] = 1; });
+    return Object.keys(seen).length;
+  }
+  function logLines(batch) {
+    var n = 0;
+    state.log.forEach(function (l) { if ((l.b || 'init') === batch) n++; });
+    return n;
+  }
   function stockCounted() {
     var total = state.products.length;
-    var done = state.log.length;
-    return { done: done, total: total, pct: total ? Math.round(done / total * 100) : 0 };
+    var done = logDistinct(stockBatch());
+    var pct = total ? Math.min(100, Math.round(done / total * 100)) : 0;
+    return { done: done, total: total, pct: pct };
   }
 
   function diffHint(diff) {
     if (diff === 0) return 'اللي على الرف زي المسجل — تمام.';
     if (diff < 0) return 'في ناقص عندك — دوّر عليه أو سجّله مفقود.';
     return 'في زيادة — يمكن في زرع مش متسجل، سجّله.';
+  }
+
+  function logRow(it) {
+    var l = it.l;
+    return '<div class="st-item">' +
+      '<div class="prod-ic" style="width:34px;height:34px"><svg class="i"><use href="#i-leaf"/></svg></div>' +
+      '<div><div class="st-item-n">' + esc(l.name) + '</div><div class="st-item-m">مسجل ' + l.recorded + ' · معدود ' + l.counted + (l.reason ? ' · ' + esc(l.reason) : '') + '</div></div>' +
+      '<div class="st-diff ' + (l.diff < 0 ? 'neg' : (l.diff > 0 ? 'pos' : 'zer')) + '" dir="ltr" style="margin-inline-start:auto">' + (l.diff > 0 ? '+' : '') + l.diff + '</div>' +
+      '<button data-act="delLog" data-i="' + it.i + '" title="حذف السطر" aria-label="حذف السطر" style="background:none;border:1px solid #E3DACB;border-radius:9px;color:#B23A2E;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;margin-inline-start:6px"><svg class="i" style="width:15px;height:15px"><use href="#i-x"/></svg></button>' +
+    '</div>';
   }
 
   function renderStocktake() {
@@ -1307,7 +1330,10 @@ window.SEED_IMGS = {
     var diff = counted - p.qty;
     var dcls = diff === 0 ? 'zero' : (diff > 0 ? 'plus' : '');
     var dtxt = diff === 0 ? 'مطابق للمسجل' : (diff < 0 ? 'الكمية أقل من المسجل بـ ' + ar(Math.abs(diff)) + ' قطع' : 'الكمية أكبر من المسجل بـ ' + ar(diff) + ' قطع');
-    var recent = state.log.slice(-3).reverse();
+    var recent = [];
+    for (var ri = state.log.length - 1; ri >= 0 && recent.length < 3; ri--) recent.push({ l: state.log[ri], i: ri });
+    var allLog = [];
+    for (var ai = state.log.length - 1; ai >= 0; ai--) allLog.push({ l: state.log[ai], i: ai });
 
     var results = '';
     if (state.stock.q) {
@@ -1338,6 +1364,9 @@ window.SEED_IMGS = {
         '<div class="st-prog">' +
           '<div class="st-prog-top"><span>' + ar(prog.done) + ' من ' + ar(prog.total) + ' صنف اتجرّدوا</span><span>' + ar(prog.pct) + '٪</span></div>' +
           '<div class="bar"><i style="width:' + prog.pct + '%"></i></div>' +
+          '<div style="display:flex;justify-content:flex-start;margin-top:9px">' +
+            '<button data-act="newStock" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:6px 12px;font-size:12.5px;font-family:inherit;cursor:pointer">جرد جديد</button>' +
+          '</div>' +
         '</div>' +
       '</div>' +
       '<div class="st-body">' +
@@ -1377,13 +1406,10 @@ window.SEED_IMGS = {
           '</div>' +
         '</div>' +
         (recent.length ? '<div class="st-recent"><div class="st-recent-h">آخر اللي اتجرّد <span>' + ar(recent.length) + ' أصناف</span></div>' +
-          '<div class="st-list">' + recent.map(function (l) {
-            return '<div class="st-item">' +
-              '<div class="prod-ic" style="width:34px;height:34px"><svg class="i"><use href="#i-leaf"/></svg></div>' +
-              '<div><div class="st-item-n">' + esc(l.name) + '</div><div class="st-item-m">مسجل ' + l.recorded + ' · معدود ' + l.counted + (l.reason ? ' · ' + esc(l.reason) : '') + '</div></div>' +
-              '<div class="st-diff ' + (l.diff < 0 ? 'neg' : (l.diff > 0 ? 'pos' : 'zer')) + '" dir="ltr">' + (l.diff > 0 ? '+' : '') + l.diff + '</div>' +
-            '</div>';
-          }).join('') + '</div></div>' : '') +
+          '<div class="st-list">' + recent.map(logRow).join('') + '</div>' +
+          (allLog.length > 3 ? '<button class="btn btn-ghost" data-act="toggleLog" style="margin-top:10px;width:100%">كل السجل (' + ar(allLog.length) + ' سطر)</button>' +
+          '<div class="st-list" id="stLogAll" style="display:none;margin-top:10px">' + allLog.map(logRow).join('') + '</div>' : '') +
+          '</div>' : '') +
         '<div class="demo-pill">نموذج تصميم — بيانات تجريبية لعرض الشكل فقط</div>' +
       '</div></div>';
 
@@ -1429,6 +1455,76 @@ window.SEED_IMGS = {
     state.stock.id = next ? next.id : null;
     state.stock.counted = next ? next.qty : 0;
     state.stock.reason = ''; state.stock.note = ''; state.stock.q = '';
+  }
+
+  function logHasLater(idx, id) {
+    for (var i = idx + 1; i < state.log.length; i++) if (state.log[i].id === id) return true;
+    return false;
+  }
+
+  function confirmDelLog(idx) {
+    var l = state.log[idx];
+    if (!l) return;
+    var later = logHasLater(idx, l.id);
+    $('#modalRoot').innerHTML =
+      '<div class="overlay" id="ov"><div class="modal" style="max-width:440px">' +
+        '<div class="modal-head"><h3>حذف سطر الجرد؟</h3>' +
+          '<button class="close" data-act="closeModal"><svg class="i"><use href="#i-x"/></svg></button></div>' +
+        '<div class="modal-body">' +
+          '<p style="font-size:13.5px;color:#4A5A52;line-height:1.9">السطر: <b>' + esc(l.name) + '</b> — مسجل ' + l.recorded + ' · معدود ' + l.counted + (l.reason ? ' · ' + esc(l.reason) : '') + '</p>' +
+          '<p style="font-size:12.5px;color:#9C6B1E;background:#FDF7EA;border:1px solid #F0E2C4;border-radius:10px;padding:10px 12px;line-height:1.8">' +
+            (later
+              ? 'الصنف ده ليه سطر أحدث بعده، فحذف السطر ده مش هيغيّر الكمية المسجلة.'
+              : 'الكمية المسجلة هترجع للي كانت عليه قبل السطر ده (' + l.recorded + ').') +
+            ' الصنف نفسه مش هيتشال من «الأصناف».</p>' +
+        '</div>' +
+        '<div class="modal-foot">' +
+          '<button class="btn btn-primary" style="background:#B23A2E" data-act="delLogYes" data-i="' + idx + '">احذف السطر</button>' +
+          '<button class="btn btn-ghost" data-act="closeModal">إلغاء</button>' +
+        '</div></div></div>';
+  }
+
+  function deleteLogLine(idx) {
+    var l = state.log[idx];
+    if (!l) return;
+    var later = logHasLater(idx, l.id);
+    if (!later) {
+      var pr = state.products.filter(function (x) { return x.id === l.id; })[0];
+      if (pr) pr.qty = l.recorded;
+    }
+    state.log.splice(idx, 1);
+    save();
+    $('#modalRoot').innerHTML = '';
+    renderStocktake();
+    toast('اتشال السطر من الجرد');
+  }
+
+  function confirmNewStock() {
+    var n = logLines(stockBatch());
+    $('#modalRoot').innerHTML =
+      '<div class="overlay" id="ov"><div class="modal" style="max-width:440px">' +
+        '<div class="modal-head"><h3>تبدأ جرد جديد؟</h3>' +
+          '<button class="close" data-act="closeModal"><svg class="i"><use href="#i-x"/></svg></button></div>' +
+        '<div class="modal-body">' +
+          '<p style="font-size:13.5px;color:#4A5A52;line-height:1.9">العداد هيرجع من الأول (٠ من ' + ar(state.products.length) + ' صنف)، والشاشة هتبدأ من أول صنف في القايمة.</p>' +
+          '<p style="font-size:12.5px;color:#4A5A52;line-height:1.8">الأسطر اللي سجلتها في الجرد اللي فات (' + ar(n) + ' سطر) مش هتتشال — هتفضل محفوظة في السجل، وتقدر تشوفها من «كل السجل».</p>' +
+        '</div>' +
+        '<div class="modal-foot">' +
+          '<button class="btn btn-primary" data-act="newStockYes">ابدأ جرد جديد</button>' +
+          '<button class="btn btn-ghost" data-act="closeModal">إلغاء</button>' +
+        '</div></div></div>';
+  }
+
+  function startNewStock() {
+    state.stockBatch = 'b' + Date.now();
+    var first = state.products[0];
+    state.stock.id = first ? first.id : null;
+    state.stock.counted = first ? first.qty : 0;
+    state.stock.reason = ''; state.stock.note = ''; state.stock.q = '';
+    save();
+    $('#modalRoot').innerHTML = '';
+    renderStocktake();
+    toast('بدأ جرد جديد');
   }
 
   /* ---------- notifications ---------- */
@@ -1623,7 +1719,8 @@ window.SEED_IMGS = {
             '<div class="set-row"><span>عدد الأصناف</span><span>' + fmt(state.products.length) + ' صنف</span></div>' +
             '<div class="set-row"><span>عدد الطلبات</span><span>' + fmt(state.orders.length) + ' طلب</span></div>' +
             '<div class="set-row"><span>عدد العمال</span><span>' + fmt(state.workers.length) + ' عامل</span></div>' +
-            '<div class="set-row"><span>أصناف اتجرّدت في الجلسة</span><span>' + fmt(state.log.length) + ' صنف</span></div>' +
+            '<div class="set-row"><span>أصناف اتجرّدت في الجرد الحالي</span><span>' + fmt(logDistinct(stockBatch())) + ' صنف</span></div>' +
+            '<div class="set-row"><span>أسطر محفوظة في السجل</span><span>' + fmt(state.log.length) + ' سطر</span></div>' +
           '</div></div>' +
         '<div class="card"><div class="card-head"><div class="card-title">النموذج التجريبي</div></div>' +
           '<div style="padding:6px 17px 16px">' +
@@ -1958,12 +2055,20 @@ window.SEED_IMGS = {
       }
     }
     else if (act === 'skip') { nextStock(); renderStocktake(); toast('اتخطّى الصنف'); }
+    else if (act === 'newStock') { confirmNewStock(); }
+    else if (act === 'newStockYes') { startNewStock(); }
+    else if (act === 'delLog') { confirmDelLog(parseInt(t.getAttribute('data-i'), 10)); }
+    else if (act === 'delLogYes') { deleteLogLine(parseInt(t.getAttribute('data-i'), 10)); }
+    else if (act === 'toggleLog') {
+      var lbox = $('#stLogAll');
+      if (lbox) lbox.style.display = lbox.style.display === 'none' ? '' : 'none';
+    }
     else if (act === 'saveStock') {
       var p = stockProduct(); if (!p) return;
       var counted = state.stock.counted == null ? p.qty : state.stock.counted;
       var diff = counted - p.qty;
       state.log.push({
-        id: p.id, name: p.name, recorded: p.qty, counted: counted, diff: diff,
+        id: p.id, b: stockBatch(), name: p.name, recorded: p.qty, counted: counted, diff: diff,
         reason: diff !== 0 ? (state.stock.reason || '') : '', note: state.stock.note || '', at: Date.now()
       });
       p.qty = counted;
