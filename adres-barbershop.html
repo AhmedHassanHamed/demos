@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADRES Turkish Gents Salon — Al Barsha, Dubai</title>
+<meta name="description" content="Turkish barbering in Al Barsha, Dubai. Haircuts, skin fades and beard sculpting. Book on WhatsApp.">
+<style>
+:root{
+  --ink:#0e0d0c; --ink-2:#171513; --cream:#f4efe6; --gold:#c8a24a; --gold-soft:#e2c98d;
+  --red:#7e1f1f; --line:rgba(200,162,74,.28); --muted:#b3aa9b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,92vw);margin-inline:auto}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:.01em;margin:0}
+.small{font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+p{margin:0}
+
+header{position:sticky;top:0;z-index:20;background:rgba(14,13,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;font-size:1rem;letter-spacing:.05em}
+.brand b{font-family:Georgia,serif;font-size:1.05rem;letter-spacing:.22em;font-weight:600}
+.brand span{display:block;font-size:.62rem;letter-spacing:.28em;color:var(--muted);text-transform:uppercase}
+.navlinks{display:none;gap:26px;font-size:.86rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.navlinks a:hover{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:2px;font-size:.86rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--gold);color:var(--ink);background:var(--gold);transition:.2s}
+.btn:hover{background:var(--gold-soft);border-color:var(--gold-soft)}
+.btn.ghost{background:transparent;color:var(--cream);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+@media(min-width:860px){.navlinks{display:flex}}
+
+.hero{position:relative;min-height:88vh;display:grid;align-items:center;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.25) contrast(1.05)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,13,12,.72) 0%,rgba(14,13,12,.82) 55%,var(--ink) 100%)}
+.hero-inner{position:relative;z-index:2;padding:96px 0 72px;max-width:680px}
+.hero h1{font-size:clamp(2.1rem,7vw,3.9rem);line-height:1.08;margin:14px 0 18px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p.lead{font-size:clamp(1rem,2.4vw,1.12rem);color:#ded6c8;max-width:52ch}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.rating{display:flex;align-items:center;gap:10px;margin-top:26px;font-size:.9rem;color:var(--muted)}
+.stars{color:var(--gold);letter-spacing:2px}
+
+section{padding:76px 0}
+.sec-head{max-width:620px;margin-bottom:38px}
+.sec-head h2{font-size:clamp(1.6rem,4.2vw,2.4rem);margin:10px 0 12px}
+.sec-head p{color:var(--muted)}
+
+.grid{display:grid;gap:18px}
+@media(min-width:720px){.grid.three{grid-template-columns:repeat(3,1fr)}.grid.two{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--ink-2);border:1px solid var(--line);padding:26px 24px;border-radius:2px}
+.card h3{font-size:1.18rem;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.94rem}
+.price{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid rgba(200,162,74,.16)}
+.price:last-child{border-bottom:0}
+.price b{font-weight:600;font-size:1rem}
+.price .amt{color:var(--gold);font-family:Georgia,serif;font-size:1.05rem;white-space:nowrap}
+.price small{display:block;color:var(--muted);font-size:.82rem;font-weight:400;letter-spacing:.02em}
+.note{font-size:.8rem;color:var(--muted);margin-top:16px;font-style:italic}
+
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:720px){.gallery{grid-template-columns:repeat(4,1fr)}}
+.gallery figure{margin:0;overflow:hidden;background:#1c1a18;aspect-ratio:3/4}
+.gallery img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.gallery figure:hover img{transform:scale(1.05)}
+
+.why{display:grid;gap:22px}
+@media(min-width:720px){.why{grid-template-columns:repeat(3,1fr)}}
+.why .icon{width:34px;height:34px;color:var(--gold);margin-bottom:14px}
+.why h3{font-size:1.05rem;margin-bottom:6px}
+.why p{color:var(--muted);font-size:.92rem}
+
+.split{display:grid;gap:30px;align-items:start}
+@media(min-width:860px){.split{grid-template-columns:1fr 1fr;gap:56px}}
+.hours{list-style:none;padding:0;margin:0}
+.hours li{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid rgba(200,162,74,.14);font-size:.95rem}
+.hours li span:first-child{color:var(--muted);letter-spacing:.04em}
+.hours li.now span:last-child{color:var(--gold)}
+.addr{font-style:normal;color:var(--muted);font-size:.96rem;margin-top:18px;display:block}
+
+.band{background:linear-gradient(135deg,#171513,#241f1a 60%,#1a1512);border-block:1px solid var(--line);text-align:center;padding:64px 0}
+.band h2{font-size:clamp(1.5rem,4vw,2.2rem);margin-bottom:10px}
+.band p{color:var(--muted);margin-bottom:26px}
+
+footer{padding:44px 0 34px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+.foot a{color:var(--gold)}
+.disclaimer{margin-top:22px;padding-top:18px;border-top:1px solid rgba(200,162,74,.14);font-size:.8rem;line-height:1.7;color:#8d857a}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="ADRES Turkish Gents Salon">
+      <span class="mark">A</span>
+      <span><b>ADRES</b><span>Turkish Gents Salon</span></span>
+    </a>
+    <nav class="navlinks" aria-label="Main">
+      <a href="#services">Services</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#visit">Visit</a>
+    </nav>
+    <a class="btn" href="https://wa.me/971504261841">Book on WhatsApp</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1400&q=70" alt="Barber shaping a client's fade">
+    <div class="wrap hero-inner">
+      <p class="small">Al Barsha First &middot; Dubai</p>
+      <h1>Turkish barbering,<br><em>done properly.</em></h1>
+      <p class="lead">Precision fades, classic scissor work and a proper hot towel finish. A gents salon built on detail, in the heart of Al Barsha.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://wa.me/971504261841">Book on WhatsApp</a>
+        <a class="btn ghost" href="#services">Services &amp; prices</a>
+      </div>
+      <p class="rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.8 from 1,000+ Google reviews</p>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="small">The menu</p>
+        <h2>Services &amp; prices</h2>
+        <p>Walk-ins are welcome, but a quick message on WhatsApp holds your chair.</p>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <div class="price"><span><b>Signature Haircut</b><small>Consultation, cut, wash and style</small></span><span class="amt">from AED 80</span></div>
+          <div class="price"><span><b>Skin Fade</b><small>Clipper work blended by hand</small></span><span class="amt">from AED 90</span></div>
+          <div class="price"><span><b>Beard Sculpt &amp; Trim</b><small>Shape, line-up and oil finish</small></span><span class="amt">from AED 40</span></div>
+        </div>
+        <div class="card">
+          <div class="price"><span><b>Haircut &amp; Beard</b><small>The full reset, one sitting</small></span><span class="amt">from AED 110</span></div>
+          <div class="price"><span><b>Hot Towel Shave</b><small>Traditional razor finish</small></span><span class="amt">from AED 60</span></div>
+          <div class="price"><span><b>Kids Cut</b><small>Under 12, patience included</small></span><span class="amt">from AED 50</span></div>
+        </div>
+      </div>
+      <p class="note">Indicative prices for this design preview. Final prices are set by the salon.</p>
+    </div>
+  </section>
+
+  <section id="gallery" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="small">The chair</p>
+        <h2>Inside the salon</h2>
+      </div>
+      <div class="gallery">
+        <figure><img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=600&q=70" alt="Barber trimming a beard"></figure>
+        <figure><img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=600&q=70" alt="Salon interior with barber chairs"></figure>
+        <figure><img src="https://images.unsplash.com/photo-1536520002442-39764a41e987?auto=format&fit=crop&w=600&q=70" alt="Close-up of a razor line-up"></figure>
+        <figure><img src="https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=600&q=70" alt="Barber tools on a counter"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap why">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/></svg>
+        <h3>A Turkish house</h3>
+        <p>Classic Turkish technique, hot towels and a straight razor finish, not a rushed clipper pass.</p>
+      </div>
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        <h3>Open late, every day</h3>
+        <p>From 9 in the morning until 10 at night, six days a week. Friday from 10:30.</p>
+      </div>
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 6h16v12H4zM4 6l8 6 8-6"/></svg>
+        <h3>One message away</h3>
+        <p>Send a WhatsApp message and we will confirm your slot, no app and no account needed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="visit" style="padding-top:0">
+    <div class="wrap split">
+      <div>
+        <p class="small">Find us</p>
+        <h2 style="font-size:clamp(1.6rem,4.2vw,2.2rem);margin:10px 0 14px">Al Raha Building, Shop 4</h2>
+        <address class="addr">Al Barsha First, Al Barsha<br>Dubai, United Arab Emirates</address>
+        <div class="cta-row" style="margin-top:24px">
+          <a class="btn" href="https://wa.me/971504261841">Message the salon</a>
+          <a class="btn ghost" href="https://www.google.com/maps/search/ADRES+Turkish+Gents+Saloon+Al+Barsha+Dubai">Open in Maps</a>
+        </div>
+      </div>
+      <div class="card">
+        <p class="small" style="margin-bottom:12px">Opening hours</p>
+        <ul class="hours">
+          <li><span>Saturday &ndash; Thursday</span><span>9:00 &ndash; 22:00</span></li>
+          <li><span>Friday</span><span>10:30 &ndash; 22:00</span></li>
+        </ul>
+        <p class="note" style="margin-top:14px">Hours as listed on the salon's Google profile. Please confirm before travelling on public holidays.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="band">
+    <div class="wrap">
+      <h2>Ready when you are.</h2>
+      <p>Send one message and we will find you a chair.</p>
+      <a class="btn" href="https://wa.me/971504261841">Book on WhatsApp</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <span>&copy; 2026 ADRES Turkish Gents Salon &middot; Al Barsha, Dubai</span>
+      <span>Preview by <a href="https://wa.me/201147729020">Ahmed Hassan</a></span>
+    </div>
+    <p class="disclaimer">This page is a preliminary design sample prepared as an unofficial concept. It is not the salon's official website and it is not affiliated with or endorsed by ADRES Turkish Gents Salon. Photography is illustrative. The final site would use the salon's own photos, logo and confirmed prices.</p>
+  </div>
+</footer>
+
+</body>
+</html>
