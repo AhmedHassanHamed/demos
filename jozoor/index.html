@@ -574,82 +574,82 @@ function px(id, w) { return PX + id + '/pexels-photo-' + id + '.jpeg?auto=compre
 var DEFAULT_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#F1E6D6"/><path d="M200 46c-26 22-46 52-46 80 0 24 20 42 46 42s46-18 46-42c0-28-20-58-46-80z" fill="#7C9461"/><path d="M200 128v72" stroke="#5C7245" stroke-width="7" stroke-linecap="round"/><path d="M200 150c-16 4-34 18-40 36" stroke="#7C9461" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M200 168c14 4 30 16 36 32" stroke="#7C9461" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="152" y="196" width="96" height="14" rx="6" fill="#A8502C"/><path d="M160 210h80l-11 58h-58z" fill="#C17A50"/></svg>');
 
 var PRODUCTS = [
-  { id: 'monstera', cat: 'indoor', name: 'مونستيرا', sys: 'مونستيرا دليسيسوسا', latin: 'Monstera deliciosa', img: px('32293880'),
+  { id: 'monstera', cat: 'indoor', name: 'مونستيرا', sys: 'مونستيرا دليسيسوسا', latin: 'Monstera deliciosa', img: 'monstera.jpg',
     desc: 'أوراق كبيرة مشقوقة، نجمة نباتات البيت. بتكبر مع الوقت وبتدي إحساس الشجرة جوه أوضة.',
     light: 'ضوء ساطع غير مباشر', water: 'ري كل أسبوع',
     sizes: [ { size: 'وعاء ٢٥ سم', price: 850 }, { size: 'وعاء ٣٠ سم', price: 1200 }, { size: 'وعاء ٤٠ سم', price: 1900 } ] },
 
-  { id: 'ficus', cat: 'indoor', name: 'فيكس ليراتا', sys: 'فيكس ليراتا', latin: 'Ficus lyrata', img: px('13697012'),
+  { id: 'ficus', cat: 'indoor', name: 'فيكس ليراتا', sys: 'فيكس ليراتا', latin: 'Ficus lyrata', img: 'ficus.jpg',
     desc: 'أوراق عريضة بتدي إحساس الشجرة جوه البيت. محتاجة مكان ثابت وضوء كويس.',
     light: 'ضوء ساطع', water: 'ري كل ٧–١٠ أيام',
     sizes: [ { size: 'وعاء ٣٠ سم', price: 1250 }, { size: 'وعاء ٤٠ سم', price: 1450 }, { size: 'وعاء ٥٠ سم', price: 2200 } ] },
 
-  { id: 'sansev', cat: 'indoor', name: 'سانسيفيريا', sys: 'سانسيفيريا', latin: 'Dracaena trifasciata', img: px('2922353'),
+  { id: 'sansev', cat: 'indoor', name: 'سانسيفيريا', sys: 'سانسيفيريا', latin: 'Dracaena trifasciata', img: 'sansev.jpg',
     desc: 'قوية، بتتحمل الإهمال وقلة الضوء. أحسن اختيار لو أول نبتة عندك.',
     light: 'يتحمل الضوء القليل', water: 'ري كل ٢–٣ أسابيع',
     sizes: [ { size: 'وعاء ١٤ سم', price: 280 }, { size: 'وعاء ١٦ سم', price: 305 }, { size: 'وعاء ١٨ سم', price: 270 } ] },
 
-  { id: 'zz', cat: 'indoor', name: 'زاميا', sys: 'زاميوكولكاس زاميا', latin: 'Zamioculcas zamiifolia', img: px('35175817'),
+  { id: 'zz', cat: 'indoor', name: 'زاميا', sys: 'زاميوكولكاس زاميا', latin: 'Zamioculcas zamiifolia', img: 'zz.jpg',
     desc: 'لمعة خضرا وترتيب من غير مجهود. بتعيش في النور الخفيف وبتستحمل النسيان.',
     light: 'ضوء متوسط', water: 'ري كل ٢–٣ أسابيع',
     sizes: [ { size: 'وعاء ١٤ سم', price: 445 }, { size: 'وعاء ١٦ سم', price: 410 }, { size: 'وعاء ١٨ سم', price: 415 } ] },
 
-  { id: 'palm', cat: 'indoor', name: 'نخيل زينة', sys: 'أريكا بالم', latin: 'Dypsis lutescens', img: px('20697255'),
+  { id: 'palm', cat: 'indoor', name: 'نخيل زينة', sys: 'أريكا بالم', latin: 'Dypsis lutescens', img: 'palm.jpg',
     desc: 'نخيل رفيع بيملا الركنة، ومناسب للبيت والمكتب والممرات.',
     light: 'شمس أو ضوء قوي', water: 'ري كل ٥–٧ أيام',
     sizes: [ { size: 'وعاء ١٤ سم', price: 380 }, { size: 'وعاء ١٦ سم', price: 430 }, { size: 'وعاء ١٨ سم', price: 315 } ] },
 
-  { id: 'pothos', cat: 'indoor', name: 'بوتس', sys: 'بوتس ذهبي', latin: 'Epipremnum aureum', img: px('1084199'),
+  { id: 'pothos', cat: 'indoor', name: 'بوتس', sys: 'بوتس ذهبي', latin: 'Epipremnum aureum', img: 'pothos.jpg',
     desc: 'متسلقة سهلة، بتطول مع الوقت وحلوة معلّقة أو على رف.',
     light: 'ضوء متوسط', water: 'ري كل أسبوع',
     sizes: [ { size: 'وعاء ١٨ سم', price: 320 }, { size: 'وعاء ٢٥ سم', price: 420 } ] },
 
-  { id: 'fern', cat: 'indoor', name: 'سرخس بوسطن', sys: 'سرخس بوسطن', latin: 'Nephrolepis exaltata', img: px('10903254'),
+  { id: 'fern', cat: 'indoor', name: 'سرخس بوسطن', sys: 'سرخس بوسطن', latin: 'Nephrolepis exaltata', img: 'fern.jpg',
     desc: 'أوراق خضرا ناعمة بتملا المكان، بتحب الرطوبة والضوء الهادي.',
     light: 'ضوء غير مباشر', water: 'ري كل ٣–٤ أيام',
     sizes: [ { size: 'وعاء ١٤ سم', price: 240 }, { size: 'وعاء ١٦ سم', price: 395 }, { size: 'وعاء ١٨ سم', price: 465 } ] },
 
-  { id: 'jasmine', cat: 'outdoor', name: 'ياسمين بلدي', sys: 'ياسمين بلدي', latin: 'Jasminum sambac', img: px('12133998'),
+  { id: 'jasmine', cat: 'outdoor', name: 'ياسمين بلدي', sys: 'ياسمين بلدي', latin: 'Jasminum sambac', img: 'jasmine.jpg',
     desc: 'رِيحة الياسمين بتملا البلكونة بالليل. بيزهر مع الشمس والري المنتظم.',
     light: 'شمس مباشرة', water: 'ري كل ٢–٣ أيام',
     sizes: [ { size: 'وعاء ٣٥ سم', price: 240 } ] },
 
-  { id: 'bougain', cat: 'outdoor', name: 'بوانفيلا', sys: 'بوانفيلا', latin: 'Bougainvillea glabra', img: px('12010795'),
+  { id: 'bougain', cat: 'outdoor', name: 'بوانفيلا', sys: 'بوانفيلا', latin: 'Bougainvillea glabra', img: 'bougain.jpg',
     desc: 'ألوان قوية على السطح أو المدخل. بتحب الشمس وتستحمل الحرارة.',
     light: 'شمس مباشرة', water: 'ري كل ٣ أيام',
     sizes: [ { size: 'وعاء ١٤ سم', price: 245 }, { size: 'وعاء ١٦ سم', price: 295 }, { size: 'وعاء ١٨ سم', price: 210 } ] },
 
-  { id: 'gardenia', cat: 'outdoor', name: 'جاردينيا', sys: 'جاردينيا', latin: 'Gardenia jasminoides', img: px('23614073'),
+  { id: 'gardenia', cat: 'outdoor', name: 'جاردينيا', sys: 'جاردينيا', latin: 'Gardenia jasminoides', img: 'gardenia.jpg',
     desc: 'زهرة بيضا بريحة قوية، حلوة جنب الباب أو الشباك.',
     light: 'ضوء ساطع مع ظل خفيف', water: 'ري كل ٣ أيام',
     sizes: [ { size: 'وعاء ١٤ سم', price: 305 }, { size: 'وعاء ١٦ سم', price: 245 }, { size: 'وعاء ١٨ سم', price: 300 } ] },
 
-  { id: 'cactus', cat: 'outdoor', name: 'صبار', sys: 'صبار إيشينو', latin: 'Echinocactus', img: px('9666985'),
+  { id: 'cactus', cat: 'outdoor', name: 'صبار', sys: 'صبار إيشينو', latin: 'Echinocactus', img: 'cactus.jpg',
     desc: 'شكل مميز ومحتاج سواقي قليلة. مناسب للشمس المباشرة.',
     light: 'شمس مباشرة', water: 'ري كل ٢–٣ أسابيع',
     sizes: [ { size: 'وعاء ١٤ سم', price: 95 }, { size: 'وعاء ١٦ سم', price: 105 }, { size: 'وعاء ١٨ سم', price: 130 } ] },
 
-  { id: 'echeveria', cat: 'outdoor', name: 'إيكيفيريا', sys: 'إيكيفيريا', latin: 'Echeveria elegans', img: px('33294229'),
+  { id: 'echeveria', cat: 'outdoor', name: 'إيكيفيريا', sys: 'إيكيفيريا', latin: 'Echeveria elegans', img: 'echeveria.jpg',
     desc: 'عصارية صغيرة بشكل وردة، حلوة في الأصص الصغيرة وعلى المكتب.',
     light: 'شمس مباشرة', water: 'ري كل ١٠ أيام',
     sizes: [ { size: 'وعاء ١٠ سم', price: 120 }, { size: 'وعاء ١٤ سم', price: 180 }, { size: 'وعاء ١٨ سم', price: 260 } ] },
 
-  { id: 'pots', cat: 'supplies', name: 'أصص فخار مشوية', sys: 'أصص فخار مشوية', latin: '', img: px('5780833'),
+  { id: 'pots', cat: 'supplies', name: 'أصص فخار مشوية', sys: 'أصص فخار مشوية', latin: '', img: 'pots.jpg',
     desc: 'فخار مشوي بلون طبيعي، مناسب للداخل والخارج ومقاسات متعددة.',
     light: 'للداخل والخارج', water: 'تصريف من تحت',
     sizes: [ { size: 'وعاء ٢٠ سم', price: 85 }, { size: 'وعاء ٣٠ سم', price: 130 }, { size: 'وعاء ٤٠ سم', price: 220 } ] },
 
-  { id: 'soil', cat: 'supplies', name: 'تربة وسماد', sys: 'تربة زراعية جاهزة', latin: '', img: px('4750388'),
+  { id: 'soil', cat: 'supplies', name: 'تربة وسماد', sys: 'تربة زراعية جاهزة', latin: '', img: 'soil.jpg',
     desc: 'خلطة زراعية جاهزة للاستخدام، مناسبة لمعظم نباتات البيت والبلكونة.',
     light: 'للداخل والخارج', water: 'خلطة جاهزة',
     sizes: [ { size: 'كيس ٥ لتر', price: 65 }, { size: 'كيس ١٠ لتر', price: 95 }, { size: 'كيس ٢٥ لتر', price: 180 } ] },
 
-  { id: 'tools', cat: 'supplies', name: 'طقم أدوات زراعة', latin: '', img: px('6231726'),
+  { id: 'tools', cat: 'supplies', name: 'طقم أدوات زراعة', latin: '', img: 'tools.jpg',
     desc: 'مقص ومجرفة وأدوات صغيرة للتقليم والزراعة — شنطة واحدة.',
     light: 'للداخل والخارج', water: 'ستainless',
     sizes: [ { size: '٣ قطع', price: 160 }, { size: '٥ قطع', price: 240 } ] },
 
-  { id: 'can', cat: 'supplies', name: 'مرش مياه', latin: '', img: px('35630832'),
+  { id: 'can', cat: 'supplies', name: 'مرش مياه', latin: '', img: 'can.jpg',
     desc: 'مرش بمقاسات مختلفة لري النباتات الداخلية والأصص الصغيرة.',
     light: 'للداخل والخارج', water: 'ري ورش',
     sizes: [ { size: '١ لتر', price: 110 }, { size: '٢ لتر', price: 150 }, { size: '٥ لتر', price: 240 } ] }
@@ -692,7 +692,7 @@ function syncSystem() {
       if (irow) arr = (irow.imgs && irow.imgs.length) ? irow.imgs.slice(0, 4) : [irow.img];
     }
     p.imgs = arr;
-    p.img = arr[0] || DEFAULT_IMG;
+    p.img = arr[0] || p.img || DEFAULT_IMG;
   });
   var ds = d.deletedSizes || [];
   if (ds.length) {
@@ -1283,3 +1283,4 @@ document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
 </script>
 </body>
 </html>
+
