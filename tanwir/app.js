@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '1a9ab58e1a';
+  var BUILD = '3919d3cad2';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2041,12 +2041,22 @@
         '<button type="button" data-act="authTab" data-t="login" aria-pressed="' + (authTab === 'login') + '">دخول</button>' +
         '<button type="button" data-act="authTab" data-t="signup" aria-pressed="' + (authTab === 'signup') + '">حساب جديد</button>' +
         '</div>';
-      if (authTab === 'login') {
+      if (authTab === 'reset') {
+        html += '<form id="resetForm" class="auth-form">' +
+          '<p class="tiny">اكتب اسم المستخدم وكود الاسترجاع اللي ظهرلك وقت التسجيل، وكلمة سر جديدة.</p>' +
+          '<div class="field"><label for="rUser">اسم المستخدم</label><input type="text" id="rUser" autocomplete="username" placeholder="مثال: mohamed_99" required></div>' +
+          '<div class="field"><label for="rCode">كود الاسترجاع</label><input type="text" id="rCode" dir="ltr" maxlength="20" placeholder="مثال: K7M2-Q9PD" required></div>' +
+          '<div class="field"><label for="rPass">كلمة السر الجديدة</label><input type="password" id="rPass" minlength="6" autocomplete="new-password" placeholder="٦ حروف أو أرقام على الأقل" required></div>' +
+          '<button class="btn primary" type="submit">غيّر كلمة السر</button>' +
+          '<p class="tiny" id="authMsg"></p>' +
+          '<p class="tiny" style="text-align:center;margin-top:8px"><a href="#" data-act="authTab" data-t="login">رجوع للدخول</a></p></form>';
+      } else if (authTab === 'login') {
         html += '<form id="loginForm" class="auth-form">' +
           '<div class="field"><label for="lUser">اسم المستخدم</label><input type="text" id="lUser" autocomplete="username" placeholder="مثال: mohamed_99" required></div>' +
           '<div class="field"><label for="lPass">كلمة السر</label><input type="password" id="lPass" autocomplete="current-password" placeholder="اكتب كلمة السر" required></div>' +
           '<button class="btn primary" type="submit">دخول</button>' +
-          '<p class="tiny" id="authMsg"></p></form>';
+          '<p class="tiny" id="authMsg"></p>' +
+          '<p class="tiny" style="text-align:center;margin-top:8px"><a href="#" data-act="authTab" data-t="reset">نسيت كلمة السر؟</a></p></form>';
       } else {
         html += '<form id="signupForm" class="auth-form">' +
           '<div class="field"><label for="sName">اسمك (زي ما يظهر في الترتيب)</label><input type="text" id="sName" maxlength="32" placeholder="مثال: محمد أحمد" required></div>' +
@@ -2117,6 +2127,26 @@
         me = r; refreshMe(); toast('أهلاً ' + (r.display || '')); go('plan');
       });
     });
+    var rf = $('#resetForm');
+    if (rf) rf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (authBusy) return;
+      var u = ($('#rUser').value || '').trim(), code = ($('#rCode').value || '').trim(), np = $('#rPass').value;
+      var msg = $('#authMsg');
+      if (!u || !code) { if (msg) msg.textContent = 'اكتب اسم المستخدم وكود الاسترجاع.'; return; }
+      if (np.length < 6) { if (msg) msg.textContent = 'كلمة السر 6 حروف على الأقل.'; return; }
+      authBusy = true;
+      if (msg) msg.textContent = 'بنتأكد من الكود…';
+      db().resetPassword(u, normRecCode(code), np).then(function (r) {
+        authBusy = false;
+        if (!r || r.offline) { if (msg) msg.textContent = 'مش قادر أوصل للسيرفر — جرّب تاني.'; return; }
+        if (r.error === 'no_user') { if (msg) msg.textContent = 'مفيش حساب بالاسم ده.'; return; }
+        if (r.error === 'bad_code') { if (msg) msg.textContent = 'كود الاسترجاع غلط.'; return; }
+        if (r.error === 'no_recovery') { if (msg) msg.textContent = 'الحساب ده ملوش كود استرجاع — كلّم إدارة المنصة.'; return; }
+        if (r.error) { if (msg) msg.textContent = 'حصل خطأ: ' + r.error; return; }
+        me = r; refreshMe(); toast('اتغيرت كلمة السر — أهلاً بيك'); go('plan');
+      });
+    });
     var sf = $('#signupForm');
     if (sf) sf.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -2128,13 +2158,34 @@
       authBusy = true;
       if (msg) msg.textContent = 'بنعمل الحساب…';
       var refc = (($('#sRef') && $('#sRef').value) || '').trim();
-      db().signup2(u, p, name, state.branch === 'arts' ? 'arts' : 'science', refc, deviceHash()).then(function (r) {
+      var code = makeRecoveryCode();
+      db().signup3(u, p, name, state.branch === 'arts' ? 'arts' : 'science', refc, deviceHash(), normRecCode(code)).then(function (r) {
         authBusy = false;
         if (!r || r.offline) { if (msg) msg.textContent = 'مش قادر أوصل للسيرفر دلوقتي — جرّب تاني.'; return; }
         if (r.error === 'taken') { if (msg) msg.textContent = 'اسم المستخدم ده متاخد، جرّب غيره.'; return; }
         if (r.error) { if (msg) msg.textContent = 'حصل خطأ: ' + r.error; return; }
-        me = r; refreshMe(); toast('تم إنشاء حسابك'); go('plan');
+        me = r; refreshMe();
+        recoveryCode = code;
+        toast('تم إنشاء حسابك');
+        go('recovery');
       });
+    });
+  }
+
+  function adminRecovery(username) {
+    if (!username || !window.TanwirDB) return;
+    var code = makeRecoveryCode();
+    var salt = window.TanwirDB.rand(12);
+    window.TanwirDB.hash(code, salt).then(function (h) {
+      return window.TanwirDB.adminNewRecovery(username, h, salt);
+    }).then(function (r) {
+      if (!r || r.offline) { toast('مش قادر أوصل للسيرفر'); return; }
+      if (r.error === 'not_allowed') { toast('مش من صلاحياتك'); return; }
+      if (r.error === 'no_user') { toast('مفيش حساب بالاسم ده'); return; }
+      if (r.error) { toast('حصل خطأ: ' + r.error); return; }
+      recoveryCode = code;
+      toast('كود جديد لـ ' + username + ' — انسخه وابعتهوله');
+      go('recovery');
     });
   }
 
@@ -3092,6 +3143,119 @@
     }
   }
 
+  /* ============ كود استرجاع كلمة السر ============ */
+  var recoveryCode = '';
+
+  function normRecCode(c) { return String(c || '').replace(/[\s-]/g, '').toUpperCase(); }
+
+  function makeRecoveryCode() {
+    var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var a = new Uint8Array(8);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    var out = '';
+    for (var i = 0; i < 8; i++) { out += abc[a[i] % abc.length]; if (i === 3) out += '-'; }
+    return out;
+  }
+
+  function recoveryHTML() {
+    var code = recoveryCode || '';
+    return '<section class="block" style="margin-top:6px"><div class="block-head"><h2>كود الاسترجاع</h2><span class="muted">مرة واحدة</span></div>' +
+      '<div class="card rec-card">' +
+      '<p class="qtext" style="margin-top:0">ده كود استرجاع حسابك. <b>احفظه في مكان آمن</b> — هو الطريقة الوحيدة ترجّع بيها حسابك لو نسيت كلمة السر، ومش هيظهر تاني.</p>' +
+      '<div class="rec-code" id="recCode" dir="ltr">' + esc(code) + '</div>' +
+      '<div class="row" style="margin-top:12px;justify-content:center;flex-wrap:wrap">' +
+      '<button class="btn sm primary" type="button" data-act="copyRecovery">انسخ الكود</button>' +
+      '<button class="btn sm" type="button" data-act="downloadRecovery">نزّله في ملف</button>' +
+      '</div>' +
+      '<p class="tiny">لو ضيّعته، الإدارة تقدر تصدرلك كود جديد من لوحة التحكم.</p>' +
+      '<div class="row" style="margin-top:10px;justify-content:center"><button class="btn ghost" type="button" data-act="recDone">خلاص، حفظته</button></div>' +
+      '</div>' + footerHTML() + '</section>';
+  }
+
+  function copyText(val, okMsg) {
+    if (!val) return;
+    var done = function () { toast(okMsg || 'اتنسخ'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(done, function () { fallbackCopy(val); done(); });
+    } else { fallbackCopy(val); done(); }
+  }
+  function fallbackCopy(val) {
+    var ta = document.createElement('textarea');
+    ta.value = val; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  function recAct(act, b) {
+    if (act === 'copyRecovery') { copyText(recoveryCode, 'اتنسخ الكود'); return; }
+    if (act === 'downloadRecovery') {
+      var txt = 'تنوير — كود استرجاع حسابك\n\nاسم المستخدم: ' + ((me && me.username) || '') +
+        '\nكود الاسترجاع: ' + recoveryCode + '\n\nاحفظ الملف ده في مكان آمن.';
+      try {
+        var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tanwir-recovery-' + ((me && me.username) || 'account') + '.txt';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        toast('اتنزّل الملف');
+      } catch (e) { toast('مش قادر أنزّل الملف — انسخ الكود بإيدك'); }
+      return;
+    }
+    if (act === 'recDone') { recoveryCode = ''; go('plan'); return; }
+  }
+
+  /* ============ حركة عمق 3D خفيفة (ماوس فقط) ============ */
+  var depth = { on: false, el: null, raf: 0, bg: 0 };
+
+  function initDepth() {
+    if (!window.matchMedia) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    depth.on = true;
+    document.addEventListener('pointermove', depthMove, { passive: true });
+    document.addEventListener('pointerleave', depthReset, { passive: true });
+    window.addEventListener('blur', depthReset);
+  }
+
+  function depthMove(ev) {
+    if (!depth.on) return;
+    var t = ev.target && ev.target.closest ? ev.target.closest('.card,.stage-card,.btn.primary,.me-card,.brow') : null;
+    if (t !== depth.el) {
+      if (depth.el) depth.el.style.transform = '';
+      depth.el = t;
+      if (t) t.classList.add('tilting');
+    }
+    var cx = ev.clientX, cy = ev.clientY;
+    if (t) {
+      var r = t.getBoundingClientRect();
+      var px = (cx - r.left) / Math.max(1, r.width) - 0.5;
+      var py = (cy - r.top) / Math.max(1, r.height) - 0.5;
+      if (depth.raf) cancelAnimationFrame(depth.raf);
+      depth.raf = requestAnimationFrame(function () {
+        t.style.transform = 'perspective(900px) rotateX(' + (-py * 4.5).toFixed(2) + 'deg) rotateY(' +
+          (px * 4.5).toFixed(2) + 'deg) translateZ(0)';
+      });
+    }
+    if (depth.bg) return;
+    depth.bg = requestAnimationFrame(function () {
+      depth.bg = 0;
+      var nx = (cx / window.innerWidth - 0.5), ny = (cy / window.innerHeight - 0.5);
+      var o1 = document.querySelector('.orb-1'), o2 = document.querySelector('.orb-2'), brand = document.querySelector('.brand');
+      if (o1) o1.style.transform = 'translate3d(' + (nx * 26).toFixed(1) + 'px,' + (ny * 20).toFixed(1) + 'px,0)';
+      if (o2) o2.style.transform = 'translate3d(' + (nx * -34).toFixed(1) + 'px,' + (ny * -22).toFixed(1) + 'px,0)';
+      if (brand) brand.style.transform = 'translate3d(' + (nx * -5).toFixed(1) + 'px,' + (ny * -4).toFixed(1) + 'px,0)';
+    });
+  }
+
+  function depthReset() {
+    if (depth.el) { depth.el.style.transform = ''; depth.el.classList.remove('tilting'); depth.el = null; }
+    var o1 = document.querySelector('.orb-1'), o2 = document.querySelector('.orb-2'), brand = document.querySelector('.brand');
+    if (o1) o1.style.transform = '';
+    if (o2) o2.style.transform = '';
+    if (brand) brand.style.transform = '';
+  }
+
   var view = 'plan';
 
   function render() {
@@ -3104,7 +3268,7 @@
     }
     var open = $$('#view details[open]').map(function (d) { return d.id; }).filter(Boolean);
     var el = $('#view');
-    el.innerHTML = view === 'plan' ? planHTML() : view === 'stages' ? stagesHTML() : view === 'quiz' ? quizHTML() : view === 'rank' ? rankHTML() : view === 'assistant' ? assistantHTML() : view === 'rules' ? rulesHTML() : view === 'about' ? aboutHTML() : view === 'profile' ? profileHTML() : view === 'admin' ? adminHTML() : view === 'chat' ? chatHTML() : matHTML();
+    el.innerHTML = view === 'plan' ? planHTML() : view === 'recovery' ? recoveryHTML() : view === 'stages' ? stagesHTML() : view === 'quiz' ? quizHTML() : view === 'rank' ? rankHTML() : view === 'assistant' ? assistantHTML() : view === 'rules' ? rulesHTML() : view === 'about' ? aboutHTML() : view === 'profile' ? profileHTML() : view === 'admin' ? adminHTML() : view === 'chat' ? chatHTML() : matHTML();
     open.forEach(function (id) { var d = document.getElementById(id); if (d) d.open = true; });
     $$('.tab').forEach(function (t) {
       if (t.getAttribute('data-view') === view) t.setAttribute('aria-current', 'page');
@@ -3150,6 +3314,8 @@
     var act = b.getAttribute('data-act');
     if (act && act.indexOf('stage') === 0) { stageAct(act, b); return; }
     if (act === 'redeem') { gamAct(act, b); return; }
+    if (act === 'copyRecovery' || act === 'downloadRecovery' || act === 'recDone') { recAct(act, b); return; }
+    if (act === 'adminRecovery') { adminRecovery(b.getAttribute('data-u')); return; }
     if (act === 'copyInvite') { stageAct(act, b); return; }
 
     if (act === 'tick') {
@@ -3473,6 +3639,7 @@
   applyTheme();
   render();
   refreshMe();
+  initDepth();
   refreshContent();
   (function loadRules() {
     if (!db()) return;
