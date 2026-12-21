@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'ade3f3544c';
+  var BUILD = 'd96b282745';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2226,7 +2226,10 @@
 
   /* ============ auth / profile ============ */
   var me = null;
-  var authTab = 'login';
+  var authTab = (function () {
+    /* جهاز عمره ما سجّل دخول → نبدأ بـ«حساب جديد». جهاز عليه جلسة قديمة → نبدأ بـ«دخول». */
+    try { return localStorage.getItem('tanwir.hadSession') ? 'login' : 'signup'; } catch (e) { return 'signup'; }
+  })();
   var authBusy = false;
   var board2 = { period: 'week', rows: null, loading: false, offline: false, error: '' };
 
@@ -3157,7 +3160,7 @@
       (chat.dmLoaded ? (chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة، وقوله مين إنت وبتذاكر إيه.</p>') : '<p class="tiny">بنحمّل الرسايل…</p>') +
       '</div>' +
       '<form class="chat-form" id="dmForm" autocomplete="off">' +
-      '<input id="dmInput" type="text" maxlength="400" placeholder="اكتب رسالة لـ' + esc(peerName) + '…" enterkeyhint="send">' +
+      '<textarea id="dmInput" rows="1" maxlength="400" placeholder="اكتب رسالة لـ' + esc(peerName) + '…" enterkeyhint="send"></textarea>' +
       '<button class="btn primary" type="submit">إرسال</button></form>' +
       '<p class="tiny" style="margin-top:6px">محادثة خاصة بينك وبين ' + esc(peerName) + '. ممنوع السب أو نشر أرقام تليفون.</p></div>';
     return html;
@@ -3188,7 +3191,7 @@
       html += '';
     } else {
       html += '<form class="chat-form" id="chatForm" autocomplete="off">' +
-        '<input id="chatInput" type="text" maxlength="400" placeholder="اكتب رسالة…" enterkeyhint="send">' +
+        '<textarea id="chatInput" rows="1" maxlength="400" placeholder="اكتب رسالة…" enterkeyhint="send"></textarea>' +
         '<button class="btn primary" type="submit">إرسال</button></form>' +
         '<p class="tiny" style="margin-top:6px">ممنوع السب، أو نشر أرقام تليفون، أو بيانات شخصية. الإدارة بتحذف اللي يخرج عن القواعد.</p>';
     }
@@ -3295,6 +3298,26 @@
   }
 
   function bindChat() {
+    /* مربع الرسالة: Enter يبعت، Shift+Enter سطر جديد، والارتفاع بيكبر مع الكتابة */
+    ['chatInput', 'dmInput'].forEach(function (id) {
+      var ta = document.getElementById(id);
+      if (!ta || ta.__bound) return;
+      ta.__bound = true;
+      var grow = function () {
+        ta.style.height = 'auto';
+        ta.style.height = Math.min(ta.scrollHeight, 132) + 'px';
+      };
+      ta.addEventListener('input', grow);
+      ta.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          var f = ta.closest('form');
+          if (f && f.requestSubmit) f.requestSubmit();
+          else if (f) f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        }
+      });
+      grow();
+    });
     var list = document.getElementById('chatList');
     if (list) list.scrollTop = list.scrollHeight;
     var dlist = document.getElementById('dmList');
