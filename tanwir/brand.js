@@ -12,9 +12,8 @@
 (function () {
   'use strict';
 
-  /* «أ» — النجمة الثمانية: تيلي كحلي متدرّج ونجمة ذهبية بحدّ داخلي ونقطة نور */
-  var MARK =
-    '<defs><linearGradient id="twGold" x1=".15" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FBEBC4"/><stop offset=".38" stop-color="#E5BC6C"/><stop offset=".68" stop-color="#C99A43"/><stop offset="1" stop-color="#9E7222"/></linearGradient><linearGradient id="twTile" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#26326B"/><stop offset=".5" stop-color="#1B2550"/><stop offset="1" stop-color="#111834"/></linearGradient><linearGradient id="twSheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".10"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient><radialGradient id="twGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FBEBC4" stop-opacity=".5"/><stop offset=".5" stop-color="#E5BC6C" stop-opacity=".14"/><stop offset="1" stop-color="#E5BC6C" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="15.5" fill="url(#twTile)"/><circle cx="32" cy="32" r="21" fill="url(#twGlow)"/><polygon points="32.00 8.40 37.42 18.92 48.69 15.31 45.08 26.58 55.60 32.00 45.08 37.42 48.69 48.69 37.42 45.08 32.00 55.60 26.58 45.08 15.31 48.69 18.92 37.42 8.40 32.00 18.92 26.58 15.31 15.31 26.58 18.92" fill="url(#twGold)"/><polygon points="32.00 17.40 35.35 23.91 42.32 21.68 40.09 28.65 46.60 32.00 40.09 35.35 42.32 42.32 35.35 40.09 32.00 46.60 28.65 40.09 21.68 42.32 23.91 35.35 17.40 32.00 23.91 28.65 21.68 21.68 28.65 23.91" fill="none" stroke="#FFF8E8" stroke-opacity=".22" stroke-width=".65"/><circle cx="32" cy="32" r="2.6" fill="#16204A"/><rect width="64" height="30" rx="15.5" fill="url(#twSheen)"/>';
+  /* اللوجو الرسمي — كتاب أزرق/ذهبي بنجوم (PNG شفاف) */
+  var LOGO_IMG = '<img src="logo-emblem.png" width="42" height="42" alt="" decoding="async">';
 
   var BRAND = {
     name: 'تنوير',
@@ -22,7 +21,7 @@
     description: 'خطة مذاكرة تتعدل لوحدها، ملخصات على أبواب المنهج، وبنك أسئلة بنمط الامتحان.',
 
     /* اللوجو: شمعة/نور — بيشتغل صغير جنب الاسم وفي الأيقونة */
-    logo: '<svg viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">' + MARK + '</svg>',
+    logo: LOGO_IMG,
 
     /* مفاتيح تشغيل/إيقاف — مكان واحد */
     flags: {
