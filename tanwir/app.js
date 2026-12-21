@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '1f7ef1075a';
+  var BUILD = '197e7d152b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3298,6 +3298,8 @@
   }
 
   function bindChat() {
+    /* أول ما نفتح الشات بنجيب الرسايل على طول بدل ما نستنى أول دورة تحديث */
+    if (!chat.loaded && !chat.loading) fetchChat(true);
     /* مربع الرسالة: Enter يبعت، Shift+Enter سطر جديد، والارتفاع بيكبر مع الكتابة */
     ['chatInput', 'dmInput'].forEach(function (id) {
       var ta = document.getElementById(id);
