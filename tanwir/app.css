@@ -1212,3 +1212,9 @@ input.date-one:invalid{color:var(--muted)}
 .intro-skip{position:absolute;top:10px;inset-inline-start:12px;background:none;border:0;color:var(--muted);font-size:.8rem;cursor:pointer;padding:6px}
 /* زرار الإرسال بشكل سهم */
 .sendbtn{width:44px;min-width:44px;padding:0;display:inline-grid;place-items:center;border-radius:12px}
+.att-img-btn{padding:0;border:0;background:none;display:block;max-width:220px;border-radius:12px;overflow:hidden;cursor:pointer}
+.att-img{display:block;width:100%;height:auto;border-radius:12px}
+.att-file{display:flex;align-items:center;gap:8px;background:var(--surface-2,#f3ece1);border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:start;max-width:240px}
+.att-ic{font-size:1.2rem}
+.att-meta{display:flex;flex-direction:column;font-size:.78rem;overflow:hidden}
+.att-meta b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
