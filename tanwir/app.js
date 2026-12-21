@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '77878c66af';
+  var BUILD = '19e352f6af';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -265,7 +265,7 @@
 
   /* ============ chrome ============ */
   function paintStats(pulse) {
-    var owner = !!(me && isStaff(me));
+    var owner = !!(me && isTeamAcct(me));
     var oc = $('#ownerChip'), sc = $('#streakChip'), lc = $('#levelChip');
     if (oc) {
       oc.hidden = !owner;
@@ -1632,12 +1632,12 @@
       '<button type="button" data-period="total" aria-pressed="' + (board2.period === 'total') + '">كل الوقت</button>' +
       '</div>';
 
-    if (!(me && isStaff(me))) {
+    if (!(me && isTeamAcct(me))) {
       html += '<div class="pts-how"><b>إزاي تجيب نقاط</b>' +
         '<span>النقاط بتيجي من المراحل: ٣٠ نقطة أول مرة تعدّي مرحلة، و٤٠ لو متوسط، و٥٠ لو صعب. إعادة نفس المرحلة مبتديش نقاط.</span>' +
         '<span>الأسئلة المقالية بتتحسب كإنك جاوبت، والشات عليه حد يومي للنقاط.</span></div>';
     }
-    var owner = !!(me && isStaff(me));
+    var owner = !!(me && isTeamAcct(me));
     if (owner) {
       html += '<div class="note"><div><b>' + (roleOf(me) === ROLES.OWNER ? 'أنت المالك' : 'أنت من فريق المنصة') + '</b><span>الترتيب للطلبة بس — حسابات الفريق والإشراف مش داخلة فيه، ومفيش نقاط أو مستويات بتتحسب لها.</span></div></div>';
     } else if (guest) {
@@ -2334,6 +2334,8 @@
     return u.admin ? ROLES.ADMIN : ROLES.STUDENT;
   }
   function isStaff(u) { var r = roleOf(u); return r === ROLES.OWNER || r === ROLES.ADMIN; }
+  /* حسابات مش بتتنافس: المالك وحساب فريق المنصة بس — أي مشرف تاني بيتنافس عادي */
+  function isTeamAcct(u) { return !!(u && (roleOf(u) === ROLES.OWNER || String(u.username || '') === 'tanwir_team')); }
   function isOwner(u) { return roleOf(u) === ROLES.OWNER; }
   function roleBadge(role) {
     if (role === ROLES.OWNER) return '<span class="badge owner">المالك</span>';
@@ -2443,7 +2445,7 @@
         ['hanafi', 'shafii', 'maliki', 'hanbali'].map(function (m) {
           return '<button type="button" class="chip-btn' + (madhabKey() === m ? ' on' : '') + '" data-act="madhabSet" data-m="' + m + '">' + MADHAB_NAME[m] + '</button>';
         }).join('') + '</div><p class="tiny">مذهبك بيظهر الأول في المواد والمراحل، والباقي متاح برضه.</p></div>' +
-        (isStaff(me)
+        (isTeamAcct(me)
           ? '<div class="note" style="margin-top:12px"><div><b>' + (isOwner(me) ? 'حساب المالك' : 'حساب من فريق المنصة') + '</b><span>مفيش نقاط ولا مستويات ولا شارات على حسابات الفريق والإشراف، ومش بتظهر في الترتيب ولا في إحصائيات الطلبة. كل الصلاحيات مفتوحة من لوحة التحكم.</span></div></div>'
           : '<div class="me-grid">' +
             '<div><b>' + (me.total || 0) + '</b><span>إجمالي النقاط</span></div>' +
