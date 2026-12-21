@@ -998,3 +998,12 @@ html[data-theme="dark"], body.dark, .dark{
 [data-theme="dark"] .stage-pill.bad{background:rgba(163,59,46,.2);color:#EBA79B}
 [data-theme="dark"] .stage-card.locked{background:var(--surface-2)}
 [data-theme="dark"] .stage-ok{color:#7FD6A6}
+
+/* ================= مواد قريبًا ================= */
+.soon-wrap{margin:14px 0 4px;display:flex;flex-direction:column;gap:10px}
+.soon-head{display:flex;align-items:center;justify-content:space-between;font-size:.86rem;color:var(--ink-2)}
+.soon-head span{color:var(--muted);font-size:.76rem}
+.soon-card{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border:1px dashed var(--line-2);border-radius:var(--r-sm);background:var(--surface-2)}
+.soon-card b{font-size:.9rem}
+.soon-card small{flex:1 1 100%;color:var(--muted);font-size:.76rem;line-height:1.7}
+.soon-pill{font-size:.66rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
