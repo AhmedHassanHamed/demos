@@ -1133,3 +1133,10 @@ input.date-one:invalid{color:var(--muted)}
 /* مواد لسه ملهاش محتوى */
 .qbtn.soon{opacity:.62;border-style:dashed}
 .qbtn.soon i{font-style:normal;font-size:.72em;background:var(--accent-soft);color:var(--accent-ink);border-radius:6px;padding:1px 5px;margin-inline-start:4px}
+/* منتقي تاريخ واحد: النص العربي هو الظاهر، والتقويم بيتفتح بالضغط */
+.dpick{position:relative;display:block;width:100%}
+.dpick input.date-one{width:100%;color:transparent;-webkit-text-fill-color:transparent;background:transparent;border:0;padding:0;font:inherit;cursor:pointer}
+.dpick input.date-one::-webkit-datetime-edit,.dpick input.date-one::-webkit-datetime-edit-fields-wrapper,.dpick input.date-one::-webkit-datetime-edit-text,.dpick input.date-one::-webkit-datetime-edit-month-field,.dpick input.date-one::-webkit-datetime-edit-day-field,.dpick input.date-one::-webkit-datetime-edit-year-field{color:transparent;-webkit-text-fill-color:transparent}
+.dpick input.date-one::-webkit-calendar-picker-indicator{opacity:.75;cursor:pointer;margin:0}
+.dpick-txt{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);pointer-events:none;font-size:.9em;color:var(--ink-2);white-space:nowrap}
+.ardate .decho{display:none}
