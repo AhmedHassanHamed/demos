@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '1536e04b9a';
+  var BUILD = '14d2d4f088';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1556,11 +1556,36 @@
     return false;
   }
 
-  function remoteMaterials() { return (window.__content && window.__content.materials) || []; }
+  /* ===== المواد المخفية: تتشال من كل الشاشات بضغطة، من غير ما تتمس بياناتها ===== */
+  function hiddenSubjects() { return (window.__hidden && window.__hidden.length) ? window.__hidden : []; }
+  function isHiddenSubject(name) {
+    var list = hiddenSubjects();
+    if (!list.length) return false;
+    var n = normAr(name);
+    if (!n) return false;
+    for (var i = 0; i < list.length; i++) if (normAr(list[i]) === n) return true;
+    return false;
+  }
+  function loadHidden() {
+    if (!window.TanwirDB) return;
+    try {
+      window.TanwirDB.hiddenSubjects().then(function (r) {
+        var arr = Array.isArray(r) ? r : ((r && r.hidden) || []);
+        if (!Array.isArray(arr)) return;
+        window.__hidden = arr;
+        topicsCache.items = null;
+        if (view === 'quiz' || view === 'materials' || view === 'stages' || view === 'admin' || view === 'assistant' || view === 'plan') render();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function remoteMaterials() {
+    return ((window.__content && window.__content.materials) || []).filter(function (m) { return !isHiddenSubject(m.subject); });
+  }
   function remoteQuestions() {
     return ((window.__content && window.__content.questions) || []).map(function (q) {
       return { id: q.id, s: q.subject, c: q.chapter, q: q.q, o: q.options, a: q.a, w: q.why, d: q.difficulty || 'متوسط', remote: true };
-    }).filter(function (q) { return branchAllowed(q.s); });
+    }).filter(function (q) { return branchAllowed(q.s) && !isHiddenSubject(q.s); });
   }
   function subNameOf(sid) {
     var list = quizSubjects();
@@ -2204,6 +2229,39 @@
     });
   }
 
+  function allSubjectRows() {
+    var map = {}, order = [];
+    ((window.__content && window.__content.questions) || []).forEach(function (q) {
+      var s = String(q.subject || '').trim();
+      if (!s) return;
+      if (map[s] == null) { map[s] = 0; order.push(s); }
+      map[s]++;
+    });
+    ((window.__content && window.__content.materials) || []).forEach(function (m) {
+      var s = String(m.subject || '').trim();
+      if (s && map[s] == null) { map[s] = 0; order.push(s); }
+    });
+    hiddenSubjects().forEach(function (s) {
+      if (map[s] == null) { map[s] = 0; order.push(s); }
+    });
+    return order.map(function (s) { return { name: s, n: map[s] }; }).sort(function (a, b) { return b.n - a.n; });
+  }
+
+  function adminSubjectsHTML() {
+    var rows = allSubjectRows();
+    var hidden = hiddenSubjects().length;
+    var html = '<div class="note idx-note"><div><b>إخفاء مادة بضغطة</b><span>المادة المخفية تختفي من بنك الأسئلة والملخصات والمراحل وعدّادات المنصة، وبياناتها بتفضل محفوظة. ترجعها في أي وقت من نفس المكان.</span></div></div>';
+    if (!rows.length) return html + '<p class="tiny">مفيش مواد محمّلة دلوقتي.</p>';
+    html += '<div class="card admin-list"><div class="arow"><b>المواد (' + rows.length + ')</b><small>' + (hidden ? hidden + ' مخفية' : 'كلها ظاهرة') + '</small></div>';
+    html += rows.map(function (r) {
+      var off = isHiddenSubject(r.name);
+      return '<div class="arow"><b>' + esc(r.name) + (off ? ' <span class="dchip hard">مخفية</span>' : '') + '</b>' +
+        '<small>' + r.n + ' سؤال</small>' +
+        '<button class="btn sm ' + (off ? 'primary' : 'danger') + '" type="button" data-act="toggleSubj" data-s="' + esc(r.name) + '">' + (off ? 'إظهار' : 'إخفاء') + '</button></div>';
+    }).join('');
+    return html + '</div>';
+  }
+
   function adminHTML() {
     if (!me) return '<section class="block"><div class="empty"><b>محتاج تسجيل دخول</b><p>لوحة المشرف للحساب بتاع أحمد بس.</p><button class="btn primary" type="button" data-act="goProfile" style="margin-top:12px">تسجيل الدخول</button></div></section>';
     if (!admin.loaded) loadAdmin();
@@ -2217,9 +2275,12 @@
       '<button type="button" data-act="adminTab" data-t="u" aria-pressed="' + (admin.tab === 'u') + '">الحسابات</button>' +
       '<button type="button" data-act="adminTab" data-t="c" aria-pressed="' + (admin.tab === 'c') + '">الشات</button>' +
       '<button type="button" data-act="adminTab" data-t="g" aria-pressed="' + (admin.tab === 'g') + '">قواعد المنصة</button>' +
-      '<button type="button" data-act="adminTab" data-t="p" aria-pressed="' + (admin.tab === 'p') + '">الاشتراكات</button></div>';
+      '<button type="button" data-act="adminTab" data-t="p" aria-pressed="' + (admin.tab === 'p') + '">الاشتراكات</button>' +
+      '<button type="button" data-act="adminTab" data-t="v" aria-pressed="' + (admin.tab === 'v') + '">المواد' + (hiddenSubjects().length ? ' (' + hiddenSubjects().length + ' مخفية)' : '') + '</button></div>';
 
-    if (admin.tab === 's') {
+    if (admin.tab === 'v') {
+      html += adminSubjectsHTML();
+    } else if (admin.tab === 's') {
       if (!admin.stats) {
         db().stats().then(function (r) {
           if (r && !r.offline && !r.error) { admin.stats = r; if (view === 'admin') render(); }
@@ -2482,7 +2543,7 @@
       topicsCache.loading = false;
       if (!rows || rows.offline) { topicsCache.err = 'مش قادر أجيب الملخصات دلوقتي'; topicsCache.items = []; }
       else if (rows.error) { topicsCache.err = 'حصل خطأ في تحميل الملخصات'; topicsCache.items = []; }
-      else { topicsCache.err = ''; topicsCache.items = rows || []; }
+      else { topicsCache.err = ''; topicsCache.items = (rows || []).filter(function (t) { return !isHiddenSubject(t.subject); }); }
       if (view === 'materials') render();
     });
   }
@@ -2765,7 +2826,12 @@
     window.TanwirDB.stages().then(function (r) {
       stagesLoading = false;
       if (!r || r.offline || r.error) { stagesData = { subjects: [], done: 0, total: 0, err: true }; }
-      else stagesData = r;
+      else {
+        stagesData = r;
+        if (stagesData && Array.isArray(stagesData.subjects)) {
+          stagesData.subjects = stagesData.subjects.filter(function (s) { return !isHiddenSubject(s.subject); });
+        }
+      }
       if (!stageSubj) {
         var first = '';
         (stagesData.subjects || []).forEach(function (s) {
@@ -3429,6 +3495,21 @@
       return;
     }
     if (act === 'adminTab') { admin.tab = b.getAttribute('data-t'); render(); return; }
+    if (act === 'toggleSubj') {
+      var sname = b.getAttribute('data-s') || '';
+      if (!sname) return;
+      var willHide = !isHiddenSubject(sname);
+      b.disabled = true;
+      db().setSubjectHidden(sname, willHide).then(function (r) {
+        if (!r || r.offline || (r && r.error)) { toast('مش قادر أغيّر دلوقتي'); render(); return; }
+        window.__hidden = Array.isArray(r.hidden) ? r.hidden : hiddenSubjects();
+        topicsCache.items = null;
+        stagesData = null;
+        toast(willHide ? 'اتخفت: ' + sname : 'اتظهرت: ' + sname);
+        render();
+      });
+      return;
+    }
     if (act === 'delRating') {
       db().deleteRating(b.getAttribute('data-id')).then(function (r) {
         if (!r || r.offline || r.error) { toast('مش قادر أحذف دلوقتي'); return; }
@@ -3642,6 +3723,7 @@
   refreshMe();
   initDepth();
   refreshContent();
+  loadHidden();
   (function loadRules() {
     if (!db()) return;
     db().configGet('rules').then(function (r) { if (r && !r.offline && !r.error) window.__rules = r; });
