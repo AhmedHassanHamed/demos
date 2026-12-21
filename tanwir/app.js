@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '015f0a6fa6';
+  var BUILD = '5627253a3b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -398,8 +398,11 @@
     years.sort();
     var hidden = '<input type="hidden"' + (opts.id ? ' id="' + opts.id + '"' : '') + (opts.attr ? ' ' + opts.attr + '="' + esc(opts.attrValue) + '"' : '') + ' value="' + esc(value) + '">';
     return '<div class="dfield ardate">' + hidden +
+      '<span class="dpick">' +
       '<input type="date" class="date-one" value="' + esc(value) + '" min="2026-01-01" max="2032-12-31" aria-label="تاريخ الامتحان">' +
-      '<span class="decho">' + (value ? arDate(value) : '') + '</span></div>';
+      '<span class="dpick-txt">' + (value ? arDate(value) : 'اختار التاريخ') + '</span>' +
+      '</span>' +
+      '<span class="decho" aria-hidden="true"></span></div>';
   }
 
   function bindDateFields() {
@@ -412,8 +415,10 @@
         var h = w && w.querySelector('input[type="hidden"]');
         if (!h) return;
         h.value = /^\d{4}-\d{2}-\d{2}$/.test(one.value) ? one.value : '';
+        var pt = w.querySelector('.dpick-txt');
+        if (pt) pt.textContent = h.value ? arDate(h.value) : 'اختار التاريخ';
         var ec = w.querySelector('.decho');
-        if (ec) ec.textContent = h.value ? arDate(h.value) : '';
+        if (ec) ec.textContent = '';
         h.dispatchEvent(new Event('change', { bubbles: true }));
         return;
       }
