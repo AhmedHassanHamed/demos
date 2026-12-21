@@ -1113,3 +1113,10 @@ input[type="password"]::placeholder{text-align:right;direction:rtl}
 .ardate .dpart{appearance:none;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 8px;font:inherit;font-size:.82rem;min-width:64px}
 .ardate .dpart[data-part="m"]{min-width:86px}
 .ardate .decho{flex-basis:100%;font-size:.7rem;color:var(--ink-2)}
+
+/* سهم النزول لآخر الرسايل */
+.jump-down{position:fixed;left:18px;bottom:92px;width:44px;height:44px;border-radius:50%;border:0;
+  background:#6E1F2E;color:#fff;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:60;cursor:pointer}
+.jump-down:active{transform:scale(.94)}
+@media (min-width:900px){.jump-down{bottom:26px;left:26px}}
