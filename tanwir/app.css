@@ -790,3 +790,6 @@ html{scroll-padding-top:96px}
 .dchip.easy{color:#2F6B4F}
 .dchip.mid{color:#8A6620}
 .dchip.hard{color:#8C3A46}
+.plan-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.plan-row:first-of-type{border-top:0}
+.plan-row small{flex-basis:100%;color:var(--muted);font-size:.78rem}
