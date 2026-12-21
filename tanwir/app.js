@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'd4a4dd9616';
+  var BUILD = '53043660de';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -324,9 +324,9 @@
       '<p>اكتب موادك وتاريخ امتحان كل مادة، وحدد ساعات المذاكرة في اليوم. بعد كده الخطة تتظبط لوحدها كل يوم، ولو تأخرت بتتوزع من جديد.</p>' +
       '<div class="branch-pick">' +
       '<button type="button" class="branch' + (state.branch === 'science' ? ' on' : '') + '" data-act="branch" data-b="science">' +
-      '<b>علمي</b><span>رياضيات · فيزياء · كيمياء · أحياء</span></button>' +
+      '<b>علمي</b><span>رياضيات · فيزياء · كيمياء · فقه حنفي</span></button>' +
       '<button type="button" class="branch' + (state.branch === 'arts' ? ' on' : '') + '" data-act="branch" data-b="arts">' +
-      '<b>أدبي</b><span>تاريخ · جغرافيا · فلسفة · منطق</span></button>' +
+      '<b>أدبي</b><span>فقه مالكي · وباقي المواد مشتركة</span></button>' +
       '</div>' +
       '<div class="quick">' +
       quickSubjects().map(function (n) {
@@ -356,10 +356,11 @@
       seen[k] = 1;
       out.push(name);
     }
-    /* مواد المنصة الحقيقية أولًا (من نفس مصدر بنك الأسئلة) */
-    allQuestions().forEach(function (q) { if (branchAllowed(q.s)) add(q.s); });
-    if (window.CURRICULUM) {
-      window.CURRICULUM.subjects(state.branch || 'science').forEach(function (x) { add(x.name); });
+    /* مواد المنصة الحقيقية بس (نفس مصدر بنك الأسئلة) — من غير مواد مكررة أو مواد العيّنة */
+    allQuestions().forEach(function (q) { if (!q.seed && branchAllowed(q.s) && !isHiddenSubject(q.s)) add(q.s); });
+    if (!out.length) {
+      var map = window.__branchMap || {};
+      Object.keys(map).forEach(function (n) { if (branchAllowed(n) && !isHiddenSubject(n)) add(n); });
     }
     return out.slice(0, 24);
   }
@@ -751,9 +752,12 @@
     }).catch(function () {});
   }
   function quizSubjects() {
-    var out = SUBJECT_KEYS.map(function (k) { return { id: k.id, name: k.name, color: k.color }; });
+    var all = allQuestions();
+    var real = all.filter(function (q) { return !q.seed; });
+    /* العيّنة التوضيحية تظهر بس لو مفيش محتوى حقيقي — عشان مفيش مواد مكررة */
+    var out = real.length ? [] : SUBJECT_KEYS.map(function (k) { return { id: k.id, name: k.name, color: k.color }; });
     /* كل مادة ليها أسئلة (محلية أو من السيرفر) بتظهر ككارت، حتى لو مش في العيّنة */
-    allQuestions().forEach(function (q) {
+    (real.length ? real : all).forEach(function (q) {
       if (!out.some(function (o) { return o.id === q.s; })) {
         out.push({ id: q.s, name: q.sn || q.s, color: COLORS[out.length % COLORS.length] });
       }
@@ -2830,6 +2834,7 @@
     if (t.length < 12) return '';
     return '<p>' + esc(t) + '</p>';
   }
+
   function subjNameOf(id) {
     var c = (window.CURRICULUM && window.CURRICULUM.find) ? window.CURRICULUM.find(id) : null;
     if (c && c.name) return c.name;
