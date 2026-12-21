@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '8da2b05a81';
+  var BUILD = 'c529ef5a31';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2382,7 +2382,7 @@
   }
 
   /* ============ شات المنصة ============ */
-  var chat = { items: [], lastId: 0, open: true, loading: false, loaded: false, timer: null, err: '', banned: false };
+  var chat = { items: [], lastId: 0, open: null, stateKnown: false, stateLoading: false, loading: false, loaded: false, timer: null, err: '', banned: false };
 
   function chatRow(m) {
     var staff = me && isStaff(me);
@@ -2399,18 +2399,18 @@
     if (!chat.loaded && !chat.loading) fetchChat(true);
     var staff = me && isStaff(me);
     var html = '<section class="block chat-block" style="margin-top:6px"><div class="block-head"><h2>شات المنصة</h2>' +
-      '<span class="muted">' + (chat.open ? 'مفتوح' : 'مقفول') + '</span></div>';
+      '<span class="muted">' + (chat.open === null ? '…' : (chat.open ? 'مفتوح' : 'مقفول')) + '</span></div>';
     if (chat.err) html += '<div class="note warn"><div><b>الشات مش متاح</b><span>' + esc(chat.err) + '</span></div></div>';
-    if (!chat.open && !staff) html += '<div class="note"><div><b>الشات مقفول دلوقتي</b><span>الإدارة قفلته مؤقتًا. تقدر تقرا الرسايل القديمة بس.</span></div></div>';
+    if (chat.open === false && !staff) html += '<div class="note"><div><b>الشات مقفول دلوقتي</b><span>الإدارة قفلته مؤقتًا. تقدر تقرا الرسايل القديمة بس.</span></div></div>';
     html += '<div class="chat-list" id="chatList">' +
-      (chat.items.length ? chat.items.map(chatRow).join('') : '<p class="tiny" id="chatEmpty">مفيش رسايل لسه — ابدأ إنت.</p>') +
+      ((chat.items || []).length ? (chat.items || []).map(chatRow).join('') : '<p class="tiny" id="chatEmpty">مفيش رسايل لسه — ابدأ إنت.</p>') +
       '</div>';
     if (!me) {
       html += '<div class="note"><div><b>الشات للأعضاء</b><span>سجّل دخول عشان تشارك في الشات. القراية متاحة للكل.</span>' +
         '<button class="btn sm primary" type="button" data-act="goProfile" style="margin-top:8px">تسجيل الدخول</button></div></div>';
     } else if (chat.banned) {
       html += '<div class="note warn"><div><b>إنت موقوف من الشات</b><span>كلّم الإدارة لو ده حصل بالغلط.</span></div></div>';
-    } else if (!chat.open && !staff) {
+    } else if (chat.open !== true && !staff) {
       html += '';
     } else {
       html += '<form class="chat-form" id="chatForm" autocomplete="off">' +
@@ -2422,12 +2422,22 @@
     return html;
   }
 
+  function syncChatState(force) {
+    if (!db() || chat.stateLoading) return;
+    if (chat.stateKnown && !force) return;
+    chat.stateLoading = true;
+    db().chatState().then(function (s) {
+      chat.stateLoading = false;
+      if (s && !s.error && s.open != null) { chat.open = !!s.open; chat.stateKnown = true; }
+      else if (!chat.stateKnown) { chat.open = true; chat.stateKnown = true; }
+      if (view === 'chat') render();
+    });
+  }
+
   function fetchChat(first) {
     if (!db()) return;
     chat.loading = true;
-    if (first) {
-      db().chatState().then(function (s) { if (s && s.open != null) { chat.open = !!s.open; if (view === 'chat') render(); } });
-    }
+    syncChatState(false);
     var since = first ? 0 : chat.lastId;
     db().chatList(since).then(function (rows) {
       chat.loading = false;
@@ -2485,7 +2495,7 @@
       db().chatSend(txt).then(function (r) {
         if (!r || r.offline) { toast('مش قادر أبعت دلوقتي'); inp.value = txt; return; }
         if (r.error === 'banned') { chat.banned = true; toast('إنت موقوف من الشات'); render(); return; }
-        if (r.error === 'closed') { chat.open = false; toast('الشات مقفول دلوقتي'); render(); return; }
+        if (r.error === 'closed') { chat.open = false; chat.stateKnown = true; toast('الشات مقفول دلوقتي'); syncChatState(true); render(); return; }
         if (r.error === 'slow') { toast('استنى شوية قبل ما تبعت تاني'); inp.value = txt; return; }
         if (r.error === 'empty') { return; }
         if (r.error) { toast('الرسالة مبعتتش'); inp.value = txt; return; }
@@ -2658,7 +2668,7 @@
       db().chatToggle(wantOpen).then(function (r) {
         if (!r || r.error) { toast('مش قادر أغيّر الحالة'); return; }
         admin.chat_open = wantOpen;
-        chat.open = wantOpen;
+        chat.open = wantOpen; chat.stateKnown = true;
         toast(wantOpen ? 'الشات اتفتح' : 'الشات اتقفل');
         render();
       });
