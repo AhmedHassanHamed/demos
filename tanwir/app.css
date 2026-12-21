@@ -1007,3 +1007,44 @@ html[data-theme="dark"], body.dark, .dark{
 .soon-card b{font-size:.9rem}
 .soon-card small{flex:1 1 100%;color:var(--muted);font-size:.76rem;line-height:1.7}
 .soon-pill{font-size:.66rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
+
+/* ================= النقاط والشارات والمتجر ================= */
+.lvl-card{margin-top:12px;padding:16px}
+.lvl-top{display:flex;align-items:center;gap:16px}
+.lvl-ring{position:relative;flex:0 0 80px;width:80px;height:80px;display:block}
+.lvl-ring svg{transform:rotate(-90deg);display:block}
+.lvl-ring .bgc{stroke:var(--surface-3)}
+.lvl-ring .fgc{stroke:var(--gold);stroke-linecap:round}
+.lvl-ring .val{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:1.2rem;color:var(--accent-ink)}
+.lvl-txt{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.lvl-txt b{font-size:.92rem}
+.lvl-txt span{font-size:1.15rem;font-weight:800;color:var(--accent-ink)}
+.lvl-txt small{color:var(--muted);font-size:.76rem;line-height:1.6}
+.lvl-card .bar{margin-top:12px}
+.lvl-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;text-align:center}
+.lvl-stats b{display:block;font-size:1rem;color:var(--ink)}
+.lvl-stats span{font-size:.68rem;color:var(--muted)}
+.badges-card,.store-card{margin-top:12px;padding:16px}
+.badges-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.badge-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);text-align:center;opacity:.5}
+.badge-item.on{opacity:1;border-color:var(--gold);background:var(--gold-soft)}
+.badge-item .bi-icon{font-size:1.3rem;line-height:1}
+.badge-item b{font-size:.74rem}
+.badge-item small{font-size:.62rem;color:var(--muted);line-height:1.5}
+.store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.store-item{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.store-item.locked{opacity:.7}
+.store-item .si-icon{font-size:1.4rem}
+.store-item b{font-size:.84rem}
+.store-item small{font-size:.7rem;color:var(--muted);line-height:1.6;flex:1}
+.si-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.si-cost{font-size:.72rem;font-weight:700;color:var(--gold)}
+.redemptions{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.redemptions b{font-size:.8rem}
+.redemptions .rd{display:flex;justify-content:space-between;font-size:.76rem;color:var(--ink-2)}
+.redemptions .rd i{color:var(--muted);font-style:normal}
+[data-theme="dark"] .badge-item.on{background:rgba(210,161,92,.16)}
+.badge-item .bi-icon{display:grid;place-items:center;color:var(--muted);height:22px}
+.badge-item.on .bi-icon{color:var(--gold)}
+.store-item .si-icon{color:var(--gold);display:grid;place-items:center;height:24px}
