@@ -707,3 +707,9 @@ input[type=range]{flex:1;accent-color:var(--accent);height:34px}
 .star-btn:hover{transform:scale(1.12)}
 .star-btn.on{color:var(--gold)}
 .rate-form input{flex:1;min-width:160px}
+
+/* ---------- قواعد المنصة ---------- */
+.rules-card{padding:18px 18px 14px}
+.rules-list{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:10px}
+.rules-list li{font-size:.9rem;line-height:1.75}
+.rules-list li::marker{color:var(--accent);font-weight:700}

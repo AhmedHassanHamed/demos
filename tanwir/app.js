@@ -468,9 +468,32 @@
       '</div></details>';
   }
 
+  /* ============ قواعد المنصة ============ */
+  var RULES_DEFAULT = [
+    'احترام الآخرين: كل واحد هنا طالب زيك، والكلام الحلو بيخلي المكان يستاهل.',
+    'ممنوع السب أو السخرية أو التنمر على أي حد، حتى لو على سبيل الهزار.',
+    'ممنوع نشر أرقام تليفون أو إيميلات أو أي بيانات شخصية لنفسك أو لغيرك.',
+    'ممنوع الغش أو نشر إجابات امتحانات حقيقية أو تسريبات.',
+    'حساب واحد لكل طالب، وما ينفعش تفتح حساب باسم حد تاني.',
+    'المشرف له حق يشيل أي محتوى أو يوقف أي عضو بيخالف القواعد دي.'
+  ];
+  function rulesList() {
+    var custom = (window.__rules && window.__rules.value) || '';
+    if (!custom.trim()) return RULES_DEFAULT;
+    return custom.split('\n').map(function (x) { return x.replace(/^[-•*\d.\s]+/, '').trim(); }).filter(Boolean);
+  }
+  function rulesHTML() {
+    var items = rulesList();
+    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>قواعد المنصة</h2><span class="muted">قصيرة وواضحة</span></div>';
+    html += '<div class="card rules-card"><ol class="rules-list">' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
+      '<p class="tiny">أي مخالفة بتتعامل معاها الإدارة، والمشرف يقدر يشيل المحتوى أو يوقف العضو. الأسئلة والملخصات اللي على الموقع للتدريب والمراجعة.</p></div>';
+    html += footerHTML() + '</section>';
+    return html;
+  }
+
   function footerHTML() {
     return '<div class="foot"><span>بياناتك على جهازك، ولو سجّلت بتتزامن مع حسابك.</span>' +
-      '<span><a href="#" data-act="about">عن الموقع</a> · تم تطوير بواسطة <a href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">أحمد حسن</a></span></div>';
+      '<span><a href="#" data-act="rules">قواعد المنصة</a> · <a href="#" data-act="about">عن الموقع</a> · تم تطوير بواسطة <a href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">أحمد حسن</a></span></div>';
   }
 
   function bindPlan() {
@@ -1526,9 +1549,17 @@
     };
   }
 
+  var RUDE = ['غبي', 'غبيه', 'احمق', 'حمار', 'كلب', 'خرا', 'زفت', 'تفو', 'قذر', 'حقير', 'عبيط', 'اهبل', 'بضان', 'شرموط', 'كسمك', 'يلعن'];
   function assistAnswer(raw) {
     var q = normAr(raw);
     if (!q) return { text: 'اكتب سؤالك الأول.' };
+    var rude = RUDE.some(function (w) { return q.indexOf(normAr(w)) >= 0; });
+    if (rude) {
+      return {
+        text: 'أنا هنا أساعدك في مذاكرتك، ومش هرد على الكلام ده.\nلو فيه حاجة في المنهج أو الخطة أو الأسئلة، اسألني وأنا معاك.',
+        chips: ['خطتي النهاردة', 'الملخصات', 'فهرس المنهج']
+      };
+    }
     var sid = subjectFromText(q);
 
     if (hasAny(q, ['مساعده', 'بتعمل ايه', 'تقدر تعمل', 'ازاي استخدم', 'ازاى استخدم', 'الموقع ده', 'انت مين'])) return helpAnswer();
@@ -1813,7 +1844,8 @@
       '<button type="button" data-act="adminTab" data-t="q" aria-pressed="' + (admin.tab === 'q') + '">الأسئلة (' + admin.questions + ')</button>' +
       '<button type="button" data-act="adminTab" data-t="m" aria-pressed="' + (admin.tab === 'm') + '">الملخصات (' + admin.materials + ')</button>' +
       '<button type="button" data-act="adminTab" data-t="r" aria-pressed="' + (admin.tab === 'r') + '">التقييمات</button>' +
-      '<button type="button" data-act="adminTab" data-t="u" aria-pressed="' + (admin.tab === 'u') + '">الحسابات</button></div>';
+      '<button type="button" data-act="adminTab" data-t="u" aria-pressed="' + (admin.tab === 'u') + '">الحسابات</button>' +
+      '<button type="button" data-act="adminTab" data-t="g" aria-pressed="' + (admin.tab === 'g') + '">قواعد المنصة</button></div>';
 
     if (admin.tab === 's') {
       if (!admin.stats) {
@@ -1852,6 +1884,12 @@
             '<button class="btn sm danger" type="button" data-act="delRating" data-id="' + r.id + '">حذف</button></div>';
         }).join('') : '<p class="tiny" style="padding:10px 0">مفيش تقييمات لسه.</p>') + '</div>';
       }
+    } else if (admin.tab === 'g') {
+      html += '<form class="card add-form" id="rulesForm">' +
+        '<p class="tiny">كل سطر = قاعدة واحدة. اللي بتكتبه هنا بيظهر لكل الزوار والأعضاء في صفحة «قواعد المنصة».</p>' +
+        '<textarea id="rulesText" rows="9">' + esc(rulesList().join('\n')) + '</textarea>' +
+        '<div class="row"><button class="btn primary" type="submit">احفظ القواعد</button>' +
+        '<button class="btn ghost" type="button" data-act="rulesReset">رجّع النص الأصلي</button></div></form>';
     } else if (admin.tab === 'u') {
       html += '<div class="card admin-list">' + (admin.users || []).map(function (u) {
         var r = u.role || (u.admin ? ROLES.ADMIN : ROLES.STUDENT);
@@ -1890,6 +1928,16 @@
 
   function bindAdmin() {
     bindBulk();
+    var rf = $('#rulesForm');
+    if (rf) rf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var txt = $('#rulesText').value || '';
+      db().setConfig('rules', txt).then(function (r) {
+        if (!r || r.offline || r.error) { toast('مش قادر أحفظ دلوقتي'); return; }
+        window.__rules = { value: txt };
+        toast('اتحفظت القواعد');
+      });
+    });
     var qf = $('#admQ');
     if (qf) qf.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1938,7 +1986,7 @@
     }
     var open = $$('#view details[open]').map(function (d) { return d.id; }).filter(Boolean);
     var el = $('#view');
-    el.innerHTML = view === 'plan' ? planHTML() : view === 'quiz' ? quizHTML() : view === 'rank' ? rankHTML() : view === 'assistant' ? assistantHTML() : view === 'about' ? aboutHTML() : view === 'profile' ? profileHTML() : view === 'admin' ? adminHTML() : matHTML();
+    el.innerHTML = view === 'plan' ? planHTML() : view === 'quiz' ? quizHTML() : view === 'rank' ? rankHTML() : view === 'assistant' ? assistantHTML() : view === 'rules' ? rulesHTML() : view === 'about' ? aboutHTML() : view === 'profile' ? profileHTML() : view === 'admin' ? adminHTML() : matHTML();
     open.forEach(function (id) { var d = document.getElementById(id); if (d) d.open = true; });
     $$('.tab').forEach(function (t) {
       if (t.getAttribute('data-view') === view) t.setAttribute('aria-current', 'page');
@@ -1998,6 +2046,7 @@
       save(); render();
       return;
     }
+    if (act === 'rules') { go('rules'); return; }
     if (act === 'about') { e.preventDefault(); go('about'); return; }
     if (act === 'ask') { ask(b.getAttribute('data-q')); return; }
     if (act === 'askGo') { go(b.getAttribute('data-v')); return; }
@@ -2023,6 +2072,13 @@
         if (!r || r.offline || r.error) { toast('مش قادر أغيّر الدور دلوقتي'); return; }
         toast(rrole === 'admin' ? 'بقى مشرف' : 'بقى عضو');
         admin.loaded = false; loadAdmin();
+      });
+      return;
+    }
+    if (act === 'rulesReset') {
+      db().setConfig('rules', '').then(function () {
+        window.__rules = { value: '' };
+        admin.loaded = false; loadAdmin(); toast('رجعت القواعد الأصلية');
       });
       return;
     }
@@ -2216,6 +2272,10 @@
   render();
   refreshMe();
   refreshContent();
+  (function loadRules() {
+    if (!db()) return;
+    db().configGet('rules').then(function (r) { if (r && !r.offline && !r.error) window.__rules = r; });
+  })();
   (function loadExams() {
     if (!db()) return;
     db().exams().then(function (r) { if (r && !r.offline && !r.error) { window.__exams = r; if (view === 'quiz') render(); } });

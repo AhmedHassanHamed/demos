@@ -120,6 +120,15 @@
       });
     },
 
+    configGet: function (key) {
+      return rpc('tanwir_config_get', { p_key: key || 'rules' });
+    },
+
+    setConfig: function (key, value) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_set_config', { p_token: api.session.token, p_key: key, p_value: value });
+    },
+
     role: function () {
       if (!api.session) return Promise.resolve({ role: 'student' });
       return rpc('tanwir_role', { p_token: api.session.token });
