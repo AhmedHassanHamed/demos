@@ -2044,9 +2044,16 @@
     return '<p>' + esc(t) + '</p>';
   }
 
+  function subjNameOf(id) {
+    var c = (window.CURRICULUM && window.CURRICULUM.find) ? window.CURRICULUM.find(id) : null;
+    if (c && c.name) return c.name;
+    var s2 = subjectById(id);
+    return (s2 && s2.name) || null;
+  }
+
   function loadTopics(filter) {
     if (!db()) return;
-    var name = filter === 'all' ? null : ((subjectById(filter) || {}).name || null);
+    var name = filter === 'all' ? null : subjNameOf(filter);
     var key = filter + '|' + (name || '');
     if (topicsCache.loading && topicsCache.key === key) return;
     topicsCache.key = key;
@@ -2063,7 +2070,7 @@
   function topicsHTML(filter) {
     if (topicsCache.items === null && !topicsCache.loading) loadTopics(filter);
     var items = topicsCache.items || [];
-    var name = filter === 'all' ? null : ((subjectById(filter) || {}).name || null);
+    var name = filter === 'all' ? null : subjNameOf(filter);
     if (name) items = items.filter(function (t) { return t.subject === name; });
 
     var html = '<div class="tblock"><div class="tblock-head"><b>ملخصات من الكتاب</b>' +
@@ -2093,6 +2100,10 @@
           (defs.length ? '<ul class="tdefs">' + defs.map(function (d) {
             return '<li><b>' + esc(d.term || '') + '</b><span>' + esc(d.text || '') + '</span>' +
               (d.page ? '<i>ص ' + esc(d.page) + '</i>' : '') + '</li>';
+          }).join('') + '</ul>' : '') +
+          ((t.formulas || []).length ? '<ul class="tdefs tform">' + t.formulas.map(function (f) {
+            return '<li><b>' + esc(f.name || 'قانون') + '</b><span class="fx">' + esc(f.formula || '') + '</span>' +
+              (f.page ? '<i>ص ' + esc(f.page) + '</i>' : '') + '</li>';
           }).join('') + '</ul>' : '') +
           (qs.length ? '<p class="tiny">' + qs.length + ' سؤال من الكتاب' + (t.pages ? ' · صفحة ' + esc(t.pages) : '') + '</p>' : '') +
           '<p class="tiny tsrc">من كتاب المقرر — ' + esc(t.book || '') + (t.pages ? ' — صفحة ' + esc(t.pages) : '') + '</p>' +
@@ -2709,7 +2720,9 @@
       '.tsum{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}',
       '.tsum li{position:relative;padding-inline-start:14px;font-size:.84rem;line-height:1.7;color:var(--ink-2)}',
       '.tsum li::before{content:"";position:absolute;inset-inline-start:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--accent-soft)}',
-      '.tsrc{color:var(--muted);font-size:.68rem;margin:0}'
+      '.tsrc{color:var(--muted);font-size:.68rem;margin:0}',
+      '.tform li{background:color-mix(in srgb, var(--accent) 7%, var(--surface-3))}',
+      '.tform .fx{display:block;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.2px}'
     ];
     var st = document.createElement('style');
     st.id = 'topicStyles';
