@@ -494,9 +494,37 @@
       return rpc('tanwir_chat_list', { p_since: since || 0, p_token: (api.session && api.session.token) || null });
     },
 
-    chatSend: function (body) {
+    chatUpload: function (blob, path) {
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 45000) : null;
+      return fetch(URL_BASE + '/storage/v1/object/tanwir-chat/' + path, {
+        method: 'POST',
+        headers: {
+          'apikey': ANON,
+          'Authorization': 'Bearer ' + ANON,
+          'Content-Type': blob.type || 'application/octet-stream',
+          'cache-control': 'public, max-age=31536000'
+        },
+        body: blob,
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (timer) clearTimeout(timer);
+        if (!r.ok) return r.text().then(function (t) { throw new Error('upload ' + r.status + ' ' + t.slice(0, 120)); });
+        return { url: URL_BASE + '/storage/v1/object/public/tanwir-chat/' + path, path: path };
+      }).catch(function (err) {
+        if (timer) clearTimeout(timer);
+        return { error: String(err && err.message || err) };
+      });
+    },
+
+    chatSend: function (body, file) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
-      return rpc('tanwir_chat_send', { p_token: api.session.token, p_body: body });
+      var f = file || {};
+      return rpc('tanwir_chat_send', {
+        p_token: api.session.token, p_body: body || '',
+        p_file_path: f.path || null, p_file_name: f.name || null,
+        p_file_type: f.type || null, p_file_size: f.size || null
+      });
     },
 
     chatDelete: function (id) {
@@ -515,5 +543,6 @@
     }
   };
 
+  api.baseUrl = URL_BASE;
   window.TanwirDB = api;
 })();
