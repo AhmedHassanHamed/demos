@@ -478,9 +478,11 @@
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_dm_mark', { p_token: api.session.token, p_peer: peer });
     },
-    dmSend: function (peer, body) {
+    dmSend: function (peer, body, file) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
-      return rpc('tanwir_dm_send', { p_token: api.session.token, p_to: peer, p_body: body });
+      var b = { p_token: api.session.token, p_to: peer, p_body: body || '' };
+      if (file && file.path) { b.p_file_path = file.path; b.p_file_name = file.name || ''; b.p_file_type = file.type || ''; b.p_file_size = file.size || null; }
+      return rpc('tanwir_dm_send', b);
     },
 
     chatReact: function (id, emoji) {
