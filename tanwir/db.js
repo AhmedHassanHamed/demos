@@ -480,7 +480,19 @@
       return rpc('tanwir_dm_send', { p_token: api.session.token, p_to: peer, p_body: body });
     },
 
-    chatList: function (since) { return rpc('tanwir_chat_list', { p_since: since || 0 }); },
+    chatReact: function (id, emoji) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_chat_react', { p_token: api.session.token, p_id: id, p_emoji: emoji });
+    },
+
+    dmReact: function (id, emoji) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_dm_react', { p_token: api.session.token, p_id: id, p_emoji: emoji });
+    },
+
+    chatList: function (since) {
+      return rpc('tanwir_chat_list', { p_since: since || 0, p_token: (api.session && api.session.token) || null });
+    },
 
     chatSend: function (body) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
