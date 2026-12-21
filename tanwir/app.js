@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'f1c4617068';
+  var BUILD = 'e47e9c4597';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3568,27 +3568,6 @@
         loadDm(chat.dmLast);
       });
     });
-    var cfInp = document.getElementById('chatFile');
-    if (cfInp) cfInp.addEventListener('change', function () {
-      var file = cfInp.files && cfInp.files[0];
-      cfInp.value = '';
-      if (!file) return;
-      if (file.size > 8 * 1024 * 1024) { toast('أقصى حجم ٨ ميجا'); return; }
-      if (!/^(image\/|application\/pdf$|text\/plain$|application\/msword$|application\/vnd\.openxmlformats)/.test(file.type || '')) { toast('النوع ده مش مدعوم — صور أو PDF أو Word'); return; }
-      var inp = $('#chatInput');
-      var txt = inp ? (inp.value || '').trim() : '';
-      toast('بنرفع الملف…');
-      var ext = (file.name.split('.').pop() || 'bin').toLowerCase().slice(0, 5);
-      var path = 'c/' + ((me && me.username) || 'u') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
-      db().chatUpload(file, path).then(function (up) {
-        if (!up || up.error) { toast('الملف مرفعش — جرّب تاني'); return; }
-        db().chatSend(txt, { path: up.path, name: file.name, type: file.type, size: file.size }).then(function (r) {
-          if (!r || r.error) { toast('الملف اترفع بس الرسالة مبعتتش'); return; }
-          if (inp) { inp.value = ''; inp.style.height = ''; }
-          fetchChat(false);
-        });
-      });
-    });
     var f = $('#chatForm');
     if (f) f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -4264,6 +4243,32 @@
   }
 
   /* ============ actions ============ */
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.id !== 'chatFile') return;
+    var file = t.files && t.files[0];
+    t.value = '';
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) { toast('أقصى حجم ٨ ميجا'); return; }
+    if (!/^(image\/|application\/pdf$|text\/plain$|application\/msword$|application\/vnd\.openxmlformats)/.test(file.type || '')) { toast('النوع ده مش مدعوم — صور أو PDF أو Word'); return; }
+    var inp = document.getElementById('chatInput');
+    var txt = inp ? (inp.value || '').trim() : '';
+    toast('بنرفع الملف…');
+    var ext = (file.name.split('.').pop() || 'bin').toLowerCase().slice(0, 5);
+    var user = (me && me.username) || 'u';
+    var path = 'c/' + user + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+    if (!window.TanwirDB || !window.TanwirDB.chatUpload) { toast('الرفع مش متاح دلوقتي'); return; }
+    window.TanwirDB.chatUpload(file, path).then(function (up) {
+      if (!up || up.error) { toast('الملف مرفعش — جرّب تاني'); return; }
+      window.TanwirDB.chatSend(txt, { path: up.path, name: file.name, type: file.type, size: file.size }).then(function (r) {
+        if (!r || r.error) { toast('الملف اترفع بس الرسالة مبعتتش'); return; }
+        if (inp) { inp.value = ''; inp.style.height = ''; }
+        toast('اتبعت');
+        fetchChat(false);
+      });
+    });
+  });
+
   document.addEventListener('click', function (e) {
     var tab = e.target.closest('.tab');
     if (tab) { go(tab.getAttribute('data-view')); return; }
