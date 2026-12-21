@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '1c66064a1b';
+  var BUILD = '336b2dee73';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2775,8 +2775,9 @@
     var pct = total ? Math.round(done / total * 100) : 0;
     var subDone = list.filter(function (s) { return s.state === 'passed'; }).length;
 
+    var isOwnerStages = !!(stagesData && stagesData.owner);
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>المراحل</h2>' +
-      '<span class="muted">' + done + ' من ' + total + ' مرحلة</span></div>';
+      '<span class="muted">' + (isOwnerStages ? total + ' مرحلة' : done + ' من ' + total + ' مرحلة') + '</span></div>';
 
     if (stagesData && stagesData.owner) {
       html += '<div class="note"><div><b>أنت المالك</b><span>كل المراحل مفتوحة لك من غير أي شرط أو قفل — الشرط بيتطبق على الطلبة والمشرفين بس.</span></div></div>';
