@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '6e7156fbbb';
+  var BUILD = '77878c66af';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -267,7 +267,14 @@
   function paintStats(pulse) {
     var owner = !!(me && isStaff(me));
     var oc = $('#ownerChip'), sc = $('#streakChip'), lc = $('#levelChip');
-    if (oc) oc.hidden = !owner;
+    if (oc) {
+      oc.hidden = !owner;
+      if (owner) {
+        var isOwn = !!(me && roleOf(me) === ROLES.OWNER);
+        oc.textContent = isOwn ? 'المالك' : 'فريق المنصة';
+        oc.title = isOwn ? 'أنت مالك الموقع' : 'أنت من فريق المنصة';
+      }
+    }
     if (sc) sc.hidden = owner;
     if (lc) lc.hidden = owner;
     if (owner) return;
@@ -1625,7 +1632,7 @@
       '<button type="button" data-period="total" aria-pressed="' + (board2.period === 'total') + '">كل الوقت</button>' +
       '</div>';
 
-    if (!owner2(me)) {
+    if (!(me && isStaff(me))) {
       html += '<div class="pts-how"><b>إزاي تجيب نقاط</b>' +
         '<span>النقاط بتيجي من المراحل: ٣٠ نقطة أول مرة تعدّي مرحلة، و٤٠ لو متوسط، و٥٠ لو صعب. إعادة نفس المرحلة مبتديش نقاط.</span>' +
         '<span>الأسئلة المقالية بتتحسب كإنك جاوبت، والشات عليه حد يومي للنقاط.</span></div>';
