@@ -1210,3 +1210,5 @@ input.date-one:invalid{color:var(--muted)}
 .intro-dots i.on{background:var(--accent);width:18px;border-radius:4px}
 .intro-next{width:100%}
 .intro-skip{position:absolute;top:10px;inset-inline-start:12px;background:none;border:0;color:var(--muted);font-size:.8rem;cursor:pointer;padding:6px}
+/* زرار الإرسال بشكل سهم */
+.sendbtn{width:44px;min-width:44px;padding:0;display:inline-grid;place-items:center;border-radius:12px}
