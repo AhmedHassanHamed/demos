@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '49c14eac86';
+  var BUILD = '7375f893a0';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -931,12 +931,12 @@
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<div class="qtop" style="margin-top:8px"><span class="qmeta">سؤال ' + (examRun.i + 1) + ' من ' + e.questions.length + '</span>' +
       '<span class="qmeta">' + (e.marks ? 'الدرجة ' + e.marks : '') + '</span></div>' +
-      '<p class="qtext">' + esc(q.q || q.text) + '</p>' +
+      '<p class="qtext" dir="auto">' + esc(q.q || q.text) + '</p>' +
       (pageLabel(q.page) ? '<p class="tiny qpage">' + esc(pageLabel(q.page)) + '</p>' : '') +
       (isChoice(q)
         ? '<div class="opts">' + q.o.map(function (o, i) {
             return '<button class="opt" type="button" data-act="examPick" data-i="' + i + '" aria-pressed="' + (ans === i) + '">' +
-              '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span>' + esc(o) + '</span></button>';
+              '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span dir="auto">' + esc(o) + '</span></button>';
           }).join('') + '</div>'
         : '<div class="field"><label for="examEssay">إجابتك</label>' +
           '<textarea id="examEssay" rows="6" placeholder="اكتب إجابتك هنا…">' + esc(typeof ans === 'string' ? ans : '') + '</textarea>' +
@@ -1105,9 +1105,9 @@
       '<div class="qtop"><span class="qmeta">' + esc(sub.name) + ' · ' + esc(q.c) + '</span>' +
       '<span class="qmeta">' + diffChip(q) + (isImp(q) ? ' <b class="imp-badge">★ مهم</b>' : '') + ' · سؤال ' + (quiz.i + 1) + ' من ' + quiz.list.length + '</span></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-      '<p class="qtext">' + esc(q.q) + '</p>' +
+      '<p class="qtext" dir="auto">' + esc(q.q) + '</p>' +
       '<div class="opts">' + q.o.map(function (o, i) {
-        return '<button class="opt" type="button" data-act="pickOpt" data-i="' + i + '" aria-pressed="' + (ans === i) + '">' +
+        return '<button class="opt" type="button" data-act="pickOpt" data-i="' + i + '" aria-pressed="' + (ans === i) + '" dir="auto">' +
           '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span>' + esc(o) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="qnav"><button class="btn ghost sm" type="button" data-act="prevQ"' + (quiz.i === 0 ? ' disabled' : '') + '>السابق</button>' +
@@ -2817,7 +2817,7 @@
   }
 
   /* ===== كاش المحتوى: يفتح بسرعة من الجهاز، وبيتحدّث في الخلفية ===== */
-  var CONTENT_KEY = 'tanwir.content.v1';
+  var CONTENT_KEY = 'tanwir.content.v2';
   /* الكاش مربوط بالشعبة: لو الطالب غيّر الشعبة ميشوفش محتوى الشعبة التانية من الكاش */
   function contentKey() { return CONTENT_KEY + ':' + (state.branch || 'all'); }
   var CONTENT_TTL = 15 * 60 * 1000;
@@ -3534,10 +3534,10 @@
       '<div class="qtop"><span class="qmeta">' + esc(r.subject) + ' · ' + esc(r.title) + '</span>' +
       '<span class="qmeta">' + diffPill(r.difficulty) + ' · سؤال ' + (r.i + 1) + ' من ' + r.questions.length + '</span></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-      '<p class="qtext">' + esc(q.q) + '</p>' +
+      '<p class="qtext" dir="auto">' + esc(q.q) + '</p>' +
       (pageLabel(q.page) ? '<p class="tiny qpage">' + esc(pageLabel(q.page)) + '</p>' : '') +
       '<div class="opts">' + (q.options || []).map(function (o, i) {
-        return '<button class="opt" type="button" data-act="stagePick" data-i="' + i + '" aria-pressed="' + (ans === i) + '">' +
+        return '<button class="opt" type="button" data-act="stagePick" data-i="' + i + '" aria-pressed="' + (ans === i) + '" dir="auto">' +
           '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span>' + esc(o) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="qnav"><button class="btn ghost sm" type="button" data-act="stagePrev"' + (r.i === 0 ? ' disabled' : '') + '>السابق</button>' +
