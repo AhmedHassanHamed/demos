@@ -1284,7 +1284,7 @@
           var days = r.joined ? Math.max(0, Math.floor((Date.now() - new Date(r.joined).getTime()) / 86400000)) : 0;
           return '<div class="brow' + (isMe ? ' is-me' : '') + top + '">' +
             '<span class="brank">' + rank + '</span>' +
-            '<span class="bavatar" aria-hidden="true">' + esc((r.display_name || '؟').trim().charAt(0)) + '</span>' +
+            avatarHTML({ display_name: r.display_name, avatar_url: r.avatar_url }, 'bavatar') +
             '<span class="bname">' + esc(r.display_name) + ' <span class="badge ' + b.k + '">' + b.t + '</span>' + (isMe ? ' <em>أنت</em>' : '') + '</span>' +
             '<span class="bpts">' + r.points + '<i>نقطة</i></span>' +
             '<span class="bstreak">' + days + '</span>' +
@@ -1690,6 +1690,21 @@
     return '';
   }
 
+  function avatarHTML(u, cls) {
+    var url = u && u.avatar_url;
+    var name = ((u && (u.display_name || u.display)) || '؟').trim();
+    var letter = esc(name.charAt(0) || '؟');
+    if (url) return '<span class="' + (cls || 'av') + '"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async"></span>';
+    return '<span class="' + (cls || 'av') + '">' + letter + '</span>';
+  }
+
+  function timeOf(iso) {
+    try {
+      var d = new Date(iso);
+      return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
   function badgeOf(joined, points) {
     var days = joined ? Math.floor((Date.now() - new Date(joined).getTime()) / 86400000) : 0;
     if (points >= 800) return { k: 'veteran', t: 'عضو متميز' };
@@ -1710,7 +1725,9 @@
     if (me) {
       var b = badgeOf(me.joined, me.total);
       html += '<div class="card me-profile">' +
-        '<div class="me-top"><span class="big-avatar">' + esc((me.display || '؟').trim().charAt(0)) + '</span>' +
+        '<div class="me-top">' +
+        '<button class="av-edit" type="button" data-act="avatarPick" aria-label="تغيير صورتك" title="تغيير صورتك">' +
+        avatarHTML(me, 'big-avatar') + '<span class="av-badge">صورة</span></button>' +
         '<div class="me-id"><b>' + esc(me.display) + '</b><small>@' + esc(me.username) + ' · ' +
         (me.branch === 'arts' ? 'أدبي' : 'علمي') + '</small></div>' + badgeHTML(me.joined, me.total, me.admin, me.role) + '</div>' +
         '<div class="me-grid">' +
@@ -1821,7 +1838,7 @@
   }
 
   /* ============ admin ============ */
-  var admin = { users: null, questions: 0, materials: 0, error: '', loaded: false, tab: 's', stats: null, ratings: null };
+  var admin = { users: null, questions: 0, materials: 0, error: '', loaded: false, tab: 's', stats: null, ratings: null, chat: null, chat_open: true };
 
   function loadAdmin() {
     if (!db() || !db().session) return;
@@ -1829,7 +1846,7 @@
       admin.loaded = true;
       if (!r || r.offline) { admin.error = 'مش قادر أوصل للسيرفر دلوقتي.'; }
       else if (r.error === 'not_admin') { admin.error = 'الحساب ده مش مشرف.'; }
-      else { admin.users = r.users; admin.questions = r.questions; admin.materials = r.materials; admin.error = ''; }
+      else { admin.users = r.users; admin.questions = r.questions; admin.materials = r.materials; admin.chat_open = !!r.chat_open; admin.error = ''; }
       if (view === 'admin') render();
     });
   }
@@ -1845,6 +1862,7 @@
       '<button type="button" data-act="adminTab" data-t="m" aria-pressed="' + (admin.tab === 'm') + '">الملخصات (' + admin.materials + ')</button>' +
       '<button type="button" data-act="adminTab" data-t="r" aria-pressed="' + (admin.tab === 'r') + '">التقييمات</button>' +
       '<button type="button" data-act="adminTab" data-t="u" aria-pressed="' + (admin.tab === 'u') + '">الحسابات</button>' +
+      '<button type="button" data-act="adminTab" data-t="c" aria-pressed="' + (admin.tab === 'c') + '">الشات</button>' +
       '<button type="button" data-act="adminTab" data-t="g" aria-pressed="' + (admin.tab === 'g') + '">قواعد المنصة</button></div>';
 
     if (admin.tab === 's') {
@@ -1893,16 +1911,39 @@
     } else if (admin.tab === 'u') {
       html += '<div class="card admin-list">' + (admin.users || []).map(function (u) {
         var r = u.role || (u.admin ? ROLES.ADMIN : ROLES.STUDENT);
-        return '<div class="arow"><b>' + esc(u.display) + '</b><small>@' + esc(u.username) + ' · ' + (u.branch === 'arts' ? 'أدبي' : 'علمي') + ' · ' + u.points + ' نقطة</small>' +
+        var acts = '';
+        if (isOwner(me) && r !== ROLES.OWNER) {
+          acts += (r === ROLES.ADMIN
+            ? '<button class="btn sm ghost" type="button" data-act="setRole" data-u="' + esc(u.username) + '" data-r="student">شيل الإشراف</button>'
+            : '<button class="btn sm" type="button" data-act="setRole" data-u="' + esc(u.username) + '" data-r="admin">خليه مشرف</button>');
+        }
+        if (isStaff(me) && r !== ROLES.OWNER) {
+          acts += '<button class="btn sm ' + (u.banned ? 'ghost' : 'danger') + '" type="button" data-act="banUser" data-u="' + esc(u.username) + '" data-b="' + (u.banned ? '0' : '1') + '">' + (u.banned ? 'شيل الإيقاف' : 'إيقاف') + '</button>';
+        }
+        if (isStaff(me) && u.avatar_url) {
+          acts += '<button class="btn sm ghost" type="button" data-act="clearAvatar" data-u="' + esc(u.username) + '">امسح الصورة</button>';
+        }
+        return '<div class="arow"><span class="arow-av">' + avatarHTML({ display_name: u.display, avatar_url: u.avatar_url }, 'av') + '</span>' +
+          '<b>' + esc(u.display) + (u.banned ? ' <span class="badge ban">موقوف</span>' : '') + '</b>' +
+          '<small>@' + esc(u.username) + ' · ' + (u.branch === 'arts' ? 'أدبي' : 'علمي') + ' · ' + u.points + ' نقطة</small>' +
           badgeHTML(u.joined, u.points, u.admin, r) +
-          (isOwner(me) && r !== ROLES.OWNER
-            ? '<span class="row" style="gap:6px">' +
-              (r === ROLES.ADMIN
-                ? '<button class="btn sm ghost" type="button" data-act="setRole" data-u="' + esc(u.username) + '" data-r="student">شيل الإشراف</button>'
-                : '<button class="btn sm" type="button" data-act="setRole" data-u="' + esc(u.username) + '" data-r="admin">خليه مشرف</button>') +
-              '</span>'
-            : '') + '</div>';
+          (acts ? '<span class="row" style="gap:6px;flex-wrap:wrap">' + acts + '</span>' : '') + '</div>';
       }).join('') + '</div>';
+    } else if (admin.tab === 'c') {
+      if (!admin.chat) {
+        db().chatList(0).then(function (r) {
+          if (r && !r.offline && !r.error) { admin.chat = r; if (view === 'admin') render(); }
+        });
+        html += '<div class="board-skel"><span></span><span></span></div>';
+      } else {
+        html += '<div class="card admin-list"><div class="arow"><b>حالة الشات: ' + (admin.chat_open ? 'مفتوح' : 'مقفول') + '</b>' +
+          '<button class="btn sm ' + (admin.chat_open ? 'danger' : 'primary') + '" type="button" data-act="chatToggle" data-open="' + (admin.chat_open ? '0' : '1') + '">' +
+          (admin.chat_open ? 'اقفل الشات' : 'افتح الشات') + '</button></div>' +
+          (admin.chat.length ? admin.chat.slice().reverse().map(function (m) {
+            return '<div class="arow"><b>' + esc(m.display_name) + '</b><small>' + esc(m.body) + '</small>' +
+              '<button class="btn sm danger" type="button" data-act="chatDel" data-id="' + m.id + '">حذف</button></div>';
+          }).join('') : '<p class="tiny" style="padding:10px 0">مفيش رسايل لسه.</p>') + '</div>';
+      }
     } else if (admin.tab === 'm') {
       html += '<form class="card add-form" id="admMat"><div class="grid2">' +
         '<div class="field"><label for="amSubj">المادة</label><input type="text" id="amSubj" required></div>' +
@@ -1973,6 +2014,179 @@
     });
   }
 
+
+  /* ============ شات المنصة ============ */
+  var chat = { items: [], lastId: 0, open: true, loading: false, loaded: false, timer: null, err: '', banned: false };
+
+  function chatRow(m) {
+    var staff = me && isStaff(me);
+    var mine = me && m.username === me.username;
+    return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '">' +
+      avatarHTML({ display_name: m.display_name }, 'av sm') +
+      '<div class="cm-body"><div class="cm-top"><b>' + esc(m.display_name) + '</b>' + roleBadge(m.role) +
+      '<span class="cm-time">' + timeOf(m.created_at) + '</span>' +
+      (staff ? '<button class="cm-del" type="button" data-act="chatDel" data-id="' + m.id + '" aria-label="حذف الرسالة">×</button>' : '') +
+      '</div><p>' + esc(m.body) + '</p></div></div>';
+  }
+
+  function chatHTML() {
+    if (!chat.loaded && !chat.loading) fetchChat(true);
+    var staff = me && isStaff(me);
+    var html = '<section class="block chat-block" style="margin-top:6px"><div class="block-head"><h2>شات المنصة</h2>' +
+      '<span class="muted">' + (chat.open ? 'مفتوح' : 'مقفول') + '</span></div>';
+    if (chat.err) html += '<div class="note warn"><div><b>الشات مش متاح</b><span>' + esc(chat.err) + '</span></div></div>';
+    if (!chat.open && !staff) html += '<div class="note"><div><b>الشات مقفول دلوقتي</b><span>الإدارة قفلته مؤقتًا. تقدر تقرا الرسايل القديمة بس.</span></div></div>';
+    html += '<div class="chat-list" id="chatList">' +
+      (chat.items.length ? chat.items.map(chatRow).join('') : '<p class="tiny" id="chatEmpty">مفيش رسايل لسه — ابدأ إنت.</p>') +
+      '</div>';
+    if (!me) {
+      html += '<div class="note"><div><b>الشات للأعضاء</b><span>سجّل دخول عشان تشارك في الشات. القراية متاحة للكل.</span>' +
+        '<button class="btn sm primary" type="button" data-act="goProfile" style="margin-top:8px">تسجيل الدخول</button></div></div>';
+    } else if (chat.banned) {
+      html += '<div class="note warn"><div><b>إنت موقوف من الشات</b><span>كلّم الإدارة لو ده حصل بالغلط.</span></div></div>';
+    } else if (!chat.open && !staff) {
+      html += '';
+    } else {
+      html += '<form class="chat-form" id="chatForm" autocomplete="off">' +
+        '<input id="chatInput" type="text" maxlength="400" placeholder="اكتب رسالة…" enterkeyhint="send">' +
+        '<button class="btn primary" type="submit">إرسال</button></form>' +
+        '<p class="tiny" style="margin-top:6px">ممنوع السب، أو نشر أرقام تليفون، أو بيانات شخصية. الإدارة بتحذف اللي يخرج عن القواعد.</p>';
+    }
+    html += footerHTML() + '</section>';
+    return html;
+  }
+
+  function fetchChat(first) {
+    if (!db()) return;
+    chat.loading = true;
+    if (first) {
+      db().chatState().then(function (s) { if (s && s.open != null) { chat.open = !!s.open; if (view === 'chat') render(); } });
+    }
+    var since = first ? 0 : chat.lastId;
+    db().chatList(since).then(function (rows) {
+      chat.loading = false;
+      if (!rows || rows.offline) { chat.err = 'مش قادر أوصل للسيرفر دلوقتي'; if (view === 'chat') render(); return; }
+      if (rows.error) { chat.err = 'حصل خطأ في تحميل الرسايل'; if (view === 'chat') render(); return; }
+      chat.err = '';
+      chat.loaded = true;
+      var arr = rows || [];
+      if (first) chat.items = arr;
+      else if (arr.length) {
+        var have = {};
+        chat.items.forEach(function (m) { have[m.id] = 1; });
+        chat.items = chat.items.concat(arr.filter(function (m) { return !have[m.id]; }));
+      }
+      if (arr.length && arr[arr.length - 1].id > chat.lastId) chat.lastId = arr[arr.length - 1].id;
+      if (view === 'chat') {
+        if (first) render();
+        else paintChat();
+      }
+    });
+  }
+
+  function paintChat() {
+    var list = document.getElementById('chatList');
+    if (!list) return;
+    list.innerHTML = chat.items.length ? chat.items.map(chatRow).join('') : '<p class="tiny" id="chatEmpty">مفيش رسايل لسه — ابدأ إنت.</p>';
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function startChatPoll() {
+    if (chat.timer) return;
+    chat.timer = setInterval(function () {
+      if (view !== 'chat') { stopChatPoll(); return; }
+      if (document.hidden) return;
+      fetchChat(false);
+    }, 4000);
+  }
+
+  function stopChatPoll() {
+    if (chat.timer) { clearInterval(chat.timer); chat.timer = null; }
+  }
+
+  function bindChat() {
+    var list = document.getElementById('chatList');
+    if (list) list.scrollTop = list.scrollHeight;
+    var f = $('#chatForm');
+    if (f) f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inp = $('#chatInput');
+      if (!inp) return;
+      var txt = (inp.value || '').trim();
+      if (!txt) return;
+      if (/\d{9,}/.test(txt.replace(/[\s-]/g, ''))) { toast('ممنوع تنشر أرقام تليفون في الشات'); return; }
+      inp.value = '';
+      db().chatSend(txt).then(function (r) {
+        if (!r || r.offline) { toast('مش قادر أبعت دلوقتي'); inp.value = txt; return; }
+        if (r.error === 'banned') { chat.banned = true; toast('إنت موقوف من الشات'); render(); return; }
+        if (r.error === 'closed') { chat.open = false; toast('الشات مقفول دلوقتي'); render(); return; }
+        if (r.error === 'slow') { toast('استنى شوية قبل ما تبعت تاني'); inp.value = txt; return; }
+        if (r.error === 'empty') { return; }
+        if (r.error) { toast('الرسالة مبعتتش'); inp.value = txt; return; }
+        fetchChat(false);
+      });
+    });
+  }
+
+  /* ============ صور الحسابات: الرفع ============ */
+  function pickAvatar() {
+    var inp = document.getElementById('avFile');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.id = 'avFile';
+      inp.style.position = 'fixed';
+      inp.style.left = '-9999px';
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0];
+        inp.value = '';
+        if (f) onAvatarFile(f);
+      });
+      document.body.appendChild(inp);
+    }
+    inp.click();
+  }
+
+  function onAvatarFile(file) {
+    if (!file || !/^image\//.test(file.type)) { toast('اختار صورة من جهازك'); return; }
+    toast('بنجهّز الصورة…');
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var S = 512, c = document.createElement('canvas');
+      c.width = S; c.height = S;
+      var ctx = c.getContext('2d');
+      var side = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      var q = 0.86, tries = 0;
+      (function loop() {
+        c.toBlob(function (b) {
+          if (!b) { toast('مش قادر أجهّز الصورة'); return; }
+          if (b.size > 200 * 1024 && tries < 4 && q > 0.45) { tries++; q -= 0.14; loop(); return; }
+          sendAvatar(b);
+        }, 'image/webp', q);
+      })();
+    };
+    img.onerror = function () { toast('الصورة مش مقروءة'); };
+    img.src = url;
+  }
+
+  function sendAvatar(blob) {
+    var ext = blob.type.indexOf('png') > -1 ? 'png' : blob.type.indexOf('jpeg') > -1 ? 'jpg' : 'webp';
+    var name = String((me && me.username) || 'u').replace(/[^A-Za-z0-9_-]/g, '') + '-' + Date.now().toString(36) + '.' + ext;
+    db().uploadAvatar(blob, name).then(function (r) {
+      if (!r || r.error) { toast('الرفع فشل — جرّب صورة تانية'); return; }
+      return db().setAvatar(r.url).then(function (rr) {
+        if (!rr || rr.error) { toast('مش قادر أحفظ الصورة'); return; }
+        if (me) me.avatar_url = r.url;
+        toast('صورتك اتغيرت');
+        if (view === 'profile' || view === 'rank' || view === 'chat') render();
+      });
+    });
+  }
+
   /* ============ router ============ */
   var view = 'plan';
 
@@ -1986,7 +2200,7 @@
     }
     var open = $$('#view details[open]').map(function (d) { return d.id; }).filter(Boolean);
     var el = $('#view');
-    el.innerHTML = view === 'plan' ? planHTML() : view === 'quiz' ? quizHTML() : view === 'rank' ? rankHTML() : view === 'assistant' ? assistantHTML() : view === 'rules' ? rulesHTML() : view === 'about' ? aboutHTML() : view === 'profile' ? profileHTML() : view === 'admin' ? adminHTML() : matHTML();
+    el.innerHTML = view === 'plan' ? planHTML() : view === 'quiz' ? quizHTML() : view === 'rank' ? rankHTML() : view === 'assistant' ? assistantHTML() : view === 'rules' ? rulesHTML() : view === 'about' ? aboutHTML() : view === 'profile' ? profileHTML() : view === 'admin' ? adminHTML() : view === 'chat' ? chatHTML() : matHTML();
     open.forEach(function (id) { var d = document.getElementById(id); if (d) d.open = true; });
     $$('.tab').forEach(function (t) {
       if (t.getAttribute('data-view') === view) t.setAttribute('aria-current', 'page');
@@ -2000,6 +2214,8 @@
     if (view === 'assistant') bindAssistant();
     if (view === 'profile') bindProfile();
     if (view === 'admin') bindAdmin();
+    if (view === 'chat') { bindChat(); }
+    if (view === 'chat') startChatPoll(); else stopChatPoll();
     if (view === 'about' && window.BRAND && window.BRAND.flags && window.BRAND.flags.showStudentCount && window.TanwirDB) {
       window.TanwirDB.publicCount().then(function (r) {
         var el = document.getElementById('studentCount');
@@ -2052,6 +2268,56 @@
     if (act === 'askGo') { go(b.getAttribute('data-v')); return; }
     if (act === 'askQuiz') { var qsid = b.getAttribute('data-sid'); go('quiz'); setTimeout(function () { startQuiz(qsid); }, 50); return; }
     if (act === 'goProfile') { go('profile'); return; }
+    if (act === 'goChat') { go('chat'); return; }
+    if (act === 'avatarPick') { if (!me) { toast('سجّل دخول الأول'); return; } pickAvatar(); return; }
+    if (act === 'chatDel') {
+      var cid = parseInt(b.getAttribute('data-id'), 10);
+      db().chatDelete(cid).then(function (r) {
+        if (!r || r.error) { toast('مش قادر أحذف'); return; }
+        chat.items = chat.items.filter(function (m) { return m.id !== cid; });
+        if (admin.chat) admin.chat = admin.chat.filter(function (m) { return m.id !== cid; });
+        toast('الرسالة اتحذفت');
+        render();
+      });
+      return;
+    }
+    if (act === 'chatToggle') {
+      var wantOpen = b.getAttribute('data-open') === '1';
+      db().chatToggle(wantOpen).then(function (r) {
+        if (!r || r.error) { toast('مش قادر أغيّر الحالة'); return; }
+        admin.chat_open = wantOpen;
+        chat.open = wantOpen;
+        toast(wantOpen ? 'الشات اتفتح' : 'الشات اتقفل');
+        render();
+      });
+      return;
+    }
+    if (act === 'banUser') {
+      var bu = b.getAttribute('data-u'), bOn = b.getAttribute('data-b') === '1';
+      db().banUser(bu, bOn).then(function (r) {
+        if (!r || r.error) {
+          toast(r && r.error === 'is_owner' ? 'مينفعش توقف المالك' : r && r.error === 'is_admin' ? 'المشرف يوقفه المالك بس' : 'مش قادر أوقفه');
+          return;
+        }
+        toast(bOn ? 'اتوقف عن الشات' : 'اتشال الإيقاف');
+        admin.loaded = false;
+        admin.users = null;
+        admin.chat = null;
+        loadAdmin();
+      });
+      return;
+    }
+    if (act === 'clearAvatar') {
+      var cu = b.getAttribute('data-u');
+      db().clearAvatar(cu).then(function (r) {
+        if (!r || r.error) { toast('مش قادر أمسح الصورة'); return; }
+        toast('الصورة اتشالت');
+        admin.loaded = false;
+        admin.users = null;
+        loadAdmin();
+      });
+      return;
+    }
     if (act === 'goAdmin') { go('admin'); return; }
     if (act === 'guest') { e.preventDefault(); state.guest = true; save(); go('plan'); toast('كمّل كزائر — الترتيب محتاج حساب'); return; }
     if (act === 'authTab') { authTab = b.getAttribute('data-t'); render(); return; }
@@ -2281,4 +2547,6 @@
     db().exams().then(function (r) { if (r && !r.offline && !r.error) { window.__exams = r; if (view === 'quiz') render(); } });
   })();
   document.getElementById('profileBtn').addEventListener('click', function () { go('profile'); });
+  var chatBtn = document.getElementById('chatBtn');
+  if (chatBtn) chatBtn.addEventListener('click', function () { go('chat'); });
 })();
