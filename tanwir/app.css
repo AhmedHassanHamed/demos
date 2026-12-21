@@ -1221,3 +1221,15 @@ input.date-one:invalid{color:var(--muted)}
 .att-meta b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
 .install-card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(110,31,46,.06),transparent)}
 .install-card .btn{margin-top:8px}
+
+/* ===== الأسئلة المقالية + شرح النقاط ===== */
+.pts-how{margin-top:10px;padding:12px 14px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line);display:grid;gap:4px}
+.pts-how b{font-size:.85rem;color:var(--ink)}
+.pts-how span{font-size:.78rem;color:var(--muted);line-height:1.65}
+.essay-wrap{margin-top:12px}
+.essay-head{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.essay-head b{font-size:.85rem;color:var(--ink)}
+.essay-head span{font-size:.74rem;color:var(--muted)}
+.essay-box{width:100%;min-height:150px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-family:inherit;font-size:.92rem;line-height:1.9;resize:vertical;box-sizing:border-box}
+.essay-box:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.rev .ra.good b{color:var(--gold)}
