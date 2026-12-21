@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '53043660de';
+  var BUILD = '3a6178c9b4';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2728,11 +2728,13 @@
 
   /* ===== كاش المحتوى: يفتح بسرعة من الجهاز، وبيتحدّث في الخلفية ===== */
   var CONTENT_KEY = 'tanwir.content.v1';
+  /* الكاش مربوط بالشعبة: لو الطالب غيّر الشعبة ميشوفش محتوى الشعبة التانية من الكاش */
+  function contentKey() { return CONTENT_KEY + ':' + (state.branch || 'all'); }
   var CONTENT_TTL = 15 * 60 * 1000;
 
   function readContentCache() {
     try {
-      var raw = localStorage.getItem(CONTENT_KEY);
+      var raw = localStorage.getItem(contentKey());
       if (!raw) return null;
       var o = JSON.parse(raw);
       if (!o || !o.at || !o.data) return null;
@@ -2741,7 +2743,7 @@
     } catch (e) { return null; }
   }
   function writeContentCache(data) {
-    try { localStorage.setItem(CONTENT_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
+    try { localStorage.setItem(contentKey(), JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
   }
 
   function refreshContent() {
@@ -2755,7 +2757,7 @@
       if (r && !r.offline && !r.error) {
         window.__content = r;
         writeContentCache(r);
-        if (view === 'materials' || view === 'assistant' || view === 'admin' || view === 'quiz') render();
+        if (view === 'materials' || view === 'assistant' || view === 'admin' || view === 'quiz' || view === 'plan') render();
       }
     });
   }
