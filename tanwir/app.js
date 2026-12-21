@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'd6e84742da';
+  var BUILD = '3f8a8d4401';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -618,13 +618,19 @@
     return out.filter(function (s) { return branchAllowed(s.name); });
   }
   function qsBySubject(sid) { return allQuestions().filter(function (q) { return q.s === sid; }); }
+  function qsFiltered(sid) {
+    var list = qsBySubject(sid);
+    if (impOnly) list = list.filter(function (q) { return isImp(q); });
+    return list;
+  }
   function chaptersOf(sid) {
-    var map = {}, order = [];
-    qsBySubject(sid).forEach(function (q) {
+    var map = {}, order = [], impm = {};
+    qsFiltered(sid).forEach(function (q) {
       if (!map[q.c]) { map[q.c] = 0; order.push(q.c); }
       map[q.c]++;
+      if (isImp(q)) impm[q.c] = (impm[q.c] || 0) + 1;
     });
-    return order.map(function (c) { return { name: c, count: map[c] }; });
+    return order.map(function (c) { return { name: c, count: map[c], imp: impm[c] || 0 }; });
   }
   function lastResult(sid) {
     var rs = (state.results || []).filter(function (r) { return r.sid === sid; });
@@ -633,6 +639,7 @@
 
   /* ============ امتحانات سنوات سابقة ============ */
   var quizTab = 'bank';
+  var impOnly = false;
   var examRun = null;   /* {exam, i, answers, endsAt, timer} */
   var examRes = null;
 
@@ -657,13 +664,27 @@
     return '<div class="seg" style="margin-bottom:12px">' +
       '<button type="button" data-act="quizTab" data-t="bank" aria-pressed="' + (quizTab === 'bank') + '">بنك الأسئلة</button>' +
       '<button type="button" data-act="quizTab" data-t="exams" aria-pressed="' + (quizTab === 'exams') + '">امتحانات سنوات سابقة</button>' +
+      '</div>' +
+      '<div class="seg imp-seg" style="margin-bottom:12px">' +
+      '<button type="button" data-act="toggleImp" aria-pressed="' + (impOnly ? 'true' : 'false') + '">★ المهم بس</button>' +
       '</div>';
+  }
+
+  function impCardHTML() {
+    if (quiz || examRun || examRes) return '';
+    if (importantCache.items === null && !importantCache.loading) loadImportant();
+    var impN = importantCache.items ? importantCache.items.length : 0;
+    if (!impN) return '';
+    return '<div class="card imp-card"><div class="imp-top"><b>الأسئلة المهمة</b><span class="muted">' + impN + ' سؤال</span></div>' +
+      '<p class="tiny">الأسئلة اللي الكتاب أوضح إنها أساسية في الباب — مراجعة سريعة قبل الامتحان.</p>' +
+      '<button class="btn sm primary" type="button" data-act="importantQuiz">ابدأ مراجعة المهم</button></div>';
   }
 
   function examsHTML() {
     var list = examsList();
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>امتحانات سنوات سابقة</h2><span class="muted">' + list.length + ' امتحان</span></div>';
     html += quizTabsHTML();
+    html += impCardHTML();
     html += '<div class="note" style="margin-top:0;margin-bottom:12px"><div><b>حلّ ورقة كاملة في وقتها</b><span>الامتحان بيشتغل بمؤقّت زي اللجنة، ومفيش تصحيح قبل التسليم. في الآخر بتشوف درجتك وتصحيح كل سؤال، والنقاط بتتضاف على حسابك.</span></div></div>';
     html += '<div class="stagger" style="display:flex;flex-direction:column;gap:10px">';
     list.forEach(function (e) {
@@ -811,20 +832,22 @@
     if (quizTab === 'exams') return examsHTML();
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>بنك الأسئلة</h2><span class="muted">' + allQuestions().length + ' ' + ar(allQuestions().length, 'سؤال', 'سؤالين', 'أسئلة', 'سؤالًا') + '</span></div>';
     html += quizTabsHTML();
+    html += impCardHTML();
     html += '<div class="note" style="margin-top:0;margin-bottom:12px">' +
       '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8.2v.2m0 3.2v4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
       '<div><b>بنك الأسئلة بيتحدّث من المنهج</b><span>الأسئلة اللي هنا من فهرس المنهج الرسمي + عيّنة توضيحية (' + BANK.length + ' سؤال) عشان تشوف الشكل والنتيجة. تقدر تضيف أسئلتك من تحت، وبتتحفظ على جهازك.</span></div></div>';
 
     html += '<div class="stagger" style="display:flex;flex-direction:column;gap:10px">';
     subs.forEach(function (s) {
-      var list = qsBySubject(s.id);
+      var list = qsFiltered(s.id);
+      if (!list.length) return;
       var chs = chaptersOf(s.id);
       var lr = lastResult(s.id);
       html += '<div class="card subj-card"><h3><i style="--c:' + s.color + '"></i>' + esc(s.name) +
         '<span class="muted" style="font-weight:500;font-size:.76rem">' + list.length + ' ' + ar(list.length, 'سؤال', 'سؤالين', 'أسئلة', 'سؤالًا') + '</span></h3>';
       if (lr) html += '<p class="tiny">آخر نتيجة: ' + lr.correct + ' من ' + lr.total + ' (' + Math.round(lr.correct / lr.total * 100) + '%)</p>';
       html += '<div class="chapters">' + chs.map(function (c) {
-        return '<button class="chbtn" type="button" data-act="startQuiz" data-sid="' + s.id + '" data-ch="' + esc(c.name) + '">' + esc(c.name) + ' <span>' + c.count + '</span></button>';
+        return '<button class="chbtn" type="button" data-act="startQuiz" data-sid="' + s.id + '" data-ch="' + esc(c.name) + '">' + esc(c.name) + ' <span>' + c.count + '</span>' + (c.imp ? ' <span class="chimp">★' + c.imp + '</span>' : '') + '</button>';
       }).join('') + '</div>';
       html += '<div class="row"><button class="btn sm primary" type="button" data-act="startQuiz" data-sid="' + s.id + '">ابدأ اختبار كامل</button>' +
         (lr && lr.wrong && lr.wrong.length ? '<button class="btn sm" type="button" data-act="retryWrong" data-sid="' + s.id + '">أعد اللي غلطت فيه</button>' : '') +
@@ -865,7 +888,7 @@
     var pct = Math.round((quiz.i + 1) / quiz.list.length * 100);
     return '<section class="card qcard">' +
       '<div class="qtop"><span class="qmeta">' + esc(sub.name) + ' · ' + esc(q.c) + '</span>' +
-      '<span class="qmeta">سؤال ' + (quiz.i + 1) + ' من ' + quiz.list.length + '</span></div>' +
+      '<span class="qmeta">' + (isImp(q) ? '<b class="imp-badge">★ مهم</b> · ' : '') + 'سؤال ' + (quiz.i + 1) + ' من ' + quiz.list.length + '</span></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="qtext">' + esc(q.q) + '</p>' +
       '<div class="opts">' + q.o.map(function (o, i) {
@@ -920,6 +943,7 @@
 
   function startQuiz(sid, chapter, onlyIds) {
     var list = qsBySubject(sid).filter(function (q) {
+      if (impOnly && !onlyIds && !isImp(q)) return false;
       if (chapter && q.c !== chapter) return false;
       if (onlyIds && onlyIds.indexOf(q.id) < 0) return false;
       return true;
@@ -2079,6 +2103,45 @@
 
 
 
+
+  /* ============ الأسئلة المهمة ============ */
+  var importantCache = { items: null, loading: false, keys: {} };
+
+  function impKey(c, q) { return String(c || '') + '|' + String(q || '').replace(/\s+/g, ' ').trim(); }
+  function isImp(q) {
+    if (!q) return false;
+    if (q.important === true) return true;
+    return !!(importantCache.keys && importantCache.keys[impKey(q.c, q.q)]);
+  }
+
+  function loadImportant() {
+    if (!db()) return;
+    importantCache.loading = true;
+    db().importantQ(null).then(function (rows) {
+      importantCache.loading = false;
+      importantCache.items = (!rows || rows.offline || rows.error) ? [] : rows;
+      importantCache.keys = {};
+      importantCache.items.forEach(function (r) { importantCache.keys[impKey(r.chapter, r.q)] = 1; });
+      if (view === 'quiz') render();
+    });
+  }
+
+  function startImportant() {
+    var rows = importantCache.items || [];
+    if (!rows.length) { toast('مفيش أسئلة مهمة لسه'); return; }
+    var first = rows[0].subject || '';
+    var sid = '';
+    var CUR = window.CURRICULUM;
+    if (CUR && CUR.list) CUR.list.forEach(function (x) { if (x.name === first) sid = x.id; });
+    var list = rows.map(function (r, i) {
+      return { id: 'imp-' + i, s: sid, c: r.chapter || '', q: r.q, o: r.options || [], a: r.correct,
+               w: r.why || '', page: r.page || '', important: true, src: r.answer_source || '' };
+    });
+    quiz = { sid: sid, chapter: '', list: list, i: 0,
+             answers: list.map(function () { return null; }), done: false, result: null };
+    render();
+  }
+
   /* ============ ملخصات الكتاب ============ */
   var topicsCache = { key: null, items: null, loading: false, err: '' };
 
@@ -2097,9 +2160,16 @@
 
   function bodyHTML(s) {
     var raw = String(s || '');
-    var chunks = raw.split(/"\s*,\s*"/).map(cleanBody).filter(function (x) { return x.length > 6; });
-    if (chunks.length >= 2) {
-      return '<ul class="tsum">' + chunks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    var parts = raw.indexOf('\n') > -1 ? raw.split('\n') : raw.split(/"\s*,\s*"/);
+    parts = parts.map(cleanBody).filter(function (x) { return x.length > 4; });
+    if (parts.length >= 2) {
+      var LIMIT = 6;
+      var out = '<ul class="tsum">' + parts.slice(0, LIMIT).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if (parts.length > LIMIT) {
+        out += '<details class="tmore"><summary>المزيد (' + (parts.length - LIMIT) + ' نقطة)</summary>' +
+          '<ul class="tsum">' + parts.slice(LIMIT).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
+      }
+      return out;
     }
     var t = cleanBody(raw);
     if (t.length < 12) return '';
@@ -2428,6 +2498,7 @@
     if (act === 'ask') { ask(b.getAttribute('data-q')); return; }
     if (act === 'askGo') { go(b.getAttribute('data-v')); return; }
     if (act === 'askQuiz') { var qsid = b.getAttribute('data-sid'); go('quiz'); setTimeout(function () { startQuiz(qsid); }, 50); return; }
+    if (act === 'importantQuiz') { startImportant(); return; }
     if (act === 'hours') {
       var dl = parseFloat(b.getAttribute('data-d')) || 0;
       setHours((Number(state.dailyHours) || 3) + dl);
@@ -2621,6 +2692,7 @@
     if (act === 'examSubmit') { submitExam(false); return; }
     if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { stopExamTimer(); examRun = null; render(); } return; }
     if (act === 'startQuiz') { startQuiz(b.getAttribute('data-sid'), b.getAttribute('data-ch') || '', null); return; }
+    if (act === 'toggleImp') { impOnly = !impOnly; render(); return; }
     if (act === 'retryWrong') {
       var s = b.getAttribute('data-sid');
       var lr = lastResult(s);
