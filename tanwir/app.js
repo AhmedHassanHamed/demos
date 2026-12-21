@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'e47e9c4597';
+  var BUILD = 'a2727b07a9';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2156,7 +2156,7 @@
         })() +
         '</div>';
     }).join('') + '</div>';
-    html += '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد"><button class="btn primary" type="submit" aria-label="اسأل"class="sendbtn" aria-label="اسأل"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>';
+    html += '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد"><button class="btn primary sendbtn" type="submit" aria-label="اسأل"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>';
     html += '<p class="tiny" style="margin-top:10px">نورو بيشرح من المنهج وبنك الأسئلة، وبيجاوب على أسئلتك العامة. لو مش متأكد بيقولك، وبيحيلك للكتاب في المسائل الشرعية.</p>';
     html += footerHTML() + '</section>';
     return html;
@@ -3293,7 +3293,7 @@
       '<form class="chat-form" id="dmForm" autocomplete="off">' +
       '<textarea id="dmInput" rows="1" maxlength="400" placeholder="اكتب رسالة لـ' + esc(peerName) + '…" enterkeyhint="send"></textarea>' +
       '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="dmInput" aria-label="إيموجي">😊</button>' +
-      '<button class="btn primary" type="submit"class="sendbtn" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>' +
+      '<button class="btn primary sendbtn" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>' +
       '<p class="tiny" style="margin-top:6px">محادثة خاصة بينك وبين ' + esc(peerName) + '. ممنوع السب أو نشر أرقام تليفون.</p></div>';
     return html;
   }
@@ -3331,7 +3331,7 @@
         '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="chatInput" aria-label="إيموجي">😊</button>' +
         '<button class="emoji-btn" type="button" data-act="chatAttach" aria-label="إرفاق صورة أو ملف">📎</button>' +
         '<input type="file" id="chatFile" accept="image/*,application/pdf,.doc,.docx,.txt" style="display:none">' +
-        '<button class="btn primary" type="submit">إرسال</button></form>' +
+        '<button class="btn primary sendbtn" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>' +
         '<p class="tiny" style="margin-top:6px">ممنوع السب، أو نشر أرقام تليفون، أو بيانات شخصية. الإدارة بتحذف اللي يخرج عن القواعد.</p>';
     }
     return html + '</div>';
