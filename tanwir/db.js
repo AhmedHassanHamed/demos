@@ -120,6 +120,23 @@
       });
     },
 
+    exams: function () {
+      return rpc('tanwir_exams', {});
+    },
+
+    saveExam: function (e) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_save_exam', {
+        p_token: api.session.token, p_id: e.id || null, p_subject: e.subject, p_year: e.year,
+        p_title: e.title || '', p_duration: e.duration || 60, p_marks: e.marks || 0, p_questions: e.questions || []
+      });
+    },
+
+    deleteExam: function (id) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_delete_exam', { p_token: api.session.token, p_id: id });
+    },
+
     content: function (subject) {
       return rpc('tanwir_content', { p_subject: subject || null });
     },

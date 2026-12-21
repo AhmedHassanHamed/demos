@@ -543,8 +543,11 @@
   }
   function quizSubjects() {
     var out = SUBJECT_KEYS.map(function (k) { return { id: k.id, name: k.name, color: k.color }; });
-    state.custom.forEach(function (q) {
-      if (!out.some(function (o) { return o.id === q.s; })) out.push({ id: q.s, name: q.sn || q.s, color: COLORS[out.length % COLORS.length] });
+    /* كل مادة ليها أسئلة (محلية أو من السيرفر) بتظهر ككارت، حتى لو مش في العيّنة */
+    allQuestions().forEach(function (q) {
+      if (!out.some(function (o) { return o.id === q.s; })) {
+        out.push({ id: q.s, name: q.sn || q.s, color: COLORS[out.length % COLORS.length] });
+      }
     });
     return out.filter(function (s) { return branchAllowed(s.name); });
   }
@@ -562,11 +565,151 @@
     return rs.length ? rs[rs.length - 1] : null;
   }
 
+  /* ============ امتحانات سنوات سابقة ============ */
+  var quizTab = 'bank';
+  var examRun = null;   /* {exam, i, answers, endsAt, timer} */
+  var examRes = null;
+
+  function examsList() {
+    var srv = (window.__exams && window.__exams.exams) || [];
+    if (srv.length) return srv;
+    /* نموذج تجريبي بيظهر بس لما مفيش امتحانات حقيقية على السيرفر */
+    return [{
+      id: 'demo', demo: true, subject: 'الفقه الحنفي — علمي', year: 'نموذج تجريبي',
+      title: 'امتحان تجريبي — ٥ أسئلة', duration: 5, marks: 5,
+      questions: [
+        { q: 'من أول كتاب البيوع إلى نهاية باب البيع الفاسد مقرر في:', o: ['الفصل الدراسي الأول', 'الفصل الدراسي الثاني', 'مش في المقرر', 'مراجعة بس'], a: 0, why: 'الخطة الرسمية بتحطه في الفصل الدراسي الأول.' },
+        { q: 'كتاب الشركة وما يتعلق بها من أحكام مقرر في:', o: ['الفصل الدراسي الأول', 'الفصل الدراسي الثاني', 'مش في المقرر', 'اختياري'], a: 1, why: 'الخطة الرسمية بتحطه في الفصل الدراسي الثاني.' },
+        { q: '«كتاب الإجارة إلى نهاية الكتاب» من مقرر:', o: ['الفصل الدراسي الأول', 'الفصل الدراسي الثاني', 'مش في المقرر', 'مراجعة بس'], a: 0, why: 'من مقرر الفصل الدراسي الأول.' },
+        { q: '«كتاب الجنايات حتى نهايته» من مقرر:', o: ['الفصل الدراسي الأول', 'الفصل الدراسي الثاني', 'مش في المقرر', 'اختياري'], a: 1, why: 'من مقرر الفصل الدراسي الثاني.' },
+        { q: '«من أول كتاب المضاربة إلى نهاية كتاب الغصب» من مقرر:', o: ['الفصل الدراسي الأول', 'الفصل الدراسي الثاني', 'مش في المقرر', 'مراجعة بس'], a: 1, why: 'من مقرر الفصل الدراسي الثاني.' }
+      ]
+    }];
+  }
+
+  function quizTabsHTML() {
+    return '<div class="seg" style="margin-bottom:12px">' +
+      '<button type="button" data-act="quizTab" data-t="bank" aria-pressed="' + (quizTab === 'bank') + '">بنك الأسئلة</button>' +
+      '<button type="button" data-act="quizTab" data-t="exams" aria-pressed="' + (quizTab === 'exams') + '">امتحانات سنوات سابقة</button>' +
+      '</div>';
+  }
+
+  function examsHTML() {
+    var list = examsList();
+    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>امتحانات سنوات سابقة</h2><span class="muted">' + list.length + ' امتحان</span></div>';
+    html += quizTabsHTML();
+    html += '<div class="note" style="margin-top:0;margin-bottom:12px"><div><b>حلّ ورقة كاملة في وقتها</b><span>الامتحان بيشتغل بمؤقّت زي اللجنة، ومفيش تصحيح قبل التسليم. في الآخر بتشوف درجتك وتصحيح كل سؤال، والنقاط بتتضاف على حسابك.</span></div></div>';
+    html += '<div class="stagger" style="display:flex;flex-direction:column;gap:10px">';
+    list.forEach(function (e) {
+      var n = (e.questions || []).length;
+      html += '<div class="card subj-card"><h3><i style="--c:' + COLORS[0] + '"></i>' + esc(e.subject) +
+        '<span class="muted" style="font-weight:500;font-size:.76rem">' + esc(e.year) + '</span></h3>' +
+        '<p class="tiny">' + n + ' سؤال · ' + (e.duration || 60) + ' دقيقة' + (e.marks ? ' · الدرجة من ' + e.marks : '') + '</p>' +
+        '<div class="row"><button class="btn sm primary" type="button" data-act="startExam" data-id="' + esc(e.id) + '">ابدأ الامتحان</button></div></div>';
+    });
+    html += '</div>';
+    html += footerHTML() + '</section>';
+    return html;
+  }
+
+  function fmtClock(ms) {
+    if (ms < 0) ms = 0;
+    var s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+    s = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function examRunHTML() {
+    var e = examRun.exam, q = e.questions[examRun.i], ans = examRun.answers[examRun.i];
+    var pct = Math.round((examRun.i + 1) / e.questions.length * 100);
+    return '<section class="card qcard">' +
+      '<div class="qtop"><span class="qmeta">' + esc(e.subject) + ' · ' + esc(e.year) + '</span>' +
+      '<span class="qmeta" id="examTimer">' + fmtClock(examRun.endsAt - Date.now()) + '</span></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="qtop" style="margin-top:8px"><span class="qmeta">سؤال ' + (examRun.i + 1) + ' من ' + e.questions.length + '</span>' +
+      '<span class="qmeta">' + (e.marks ? 'الدرجة ' + e.marks : '') + '</span></div>' +
+      '<p class="qtext">' + esc(q.q) + '</p>' +
+      '<div class="opts">' + q.o.map(function (o, i) {
+        return '<button class="opt" type="button" data-act="examPick" data-i="' + i + '" aria-pressed="' + (ans === i) + '">' +
+          '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span>' + esc(o) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="row" style="margin-top:14px">' +
+      (examRun.i > 0 ? '<button class="btn ghost sm" type="button" data-act="examPrev">السابق</button>' : '') +
+      (examRun.i < e.questions.length - 1
+        ? '<button class="btn primary sm" type="button" data-act="examNext">التالي</button>'
+        : '<button class="btn primary sm" type="button" data-act="examSubmit">سلّم الامتحان</button>') +
+      '<button class="btn ghost sm" type="button" data-act="examQuit">خروج</button></div>' +
+      '</section>';
+  }
+
+  function examResultHTML() {
+    var e = examRun ? examRun.exam : examRes.exam;
+    var r = examRes;
+    var pct = Math.round(r.correct / r.total * 100);
+    var html = '<section class="card result">' +
+      '<div class="ring" style="margin:0 auto"><svg viewBox="0 0 100 100" width="96" height="96"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (264 * pct / 100) + ' 264"/></svg><b>' + pct + '%</b></div>' +
+      '<h2>' + r.correct + ' من ' + r.total + '</h2>' +
+      '<p class="sub">' + esc(e.subject) + ' · ' + esc(e.year) + ' · +' + r.xp + ' نقطة</p></section>';
+    html += '<div class="stagger" style="display:flex;flex-direction:column;gap:10px;margin-top:14px">';
+    e.questions.forEach(function (q, i) {
+      var ok = r.answers[i] === q.a;
+      html += '<div class="card"><p class="tiny" style="margin-bottom:6px">' + (ok ? '✔ صح' : '✕ غلط') + ' · سؤال ' + (i + 1) + '</p>' +
+        '<b style="font-size:.92rem">' + esc(q.q) + '</b>' +
+        '<p class="tiny" style="margin-top:8px">إجابتك: ' + esc(q.o[r.answers[i]] || '—') + '</p>' +
+        (!ok ? '<p class="tiny">الصح: ' + esc(q.o[q.a]) + '</p>' : '') +
+        (q.why ? '<p class="tiny" style="margin-top:6px">' + esc(q.why) + '</p>' : '') + '</div>';
+    });
+    html += '</div><div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-act="quizTab" data-t="exams">رجوع للامتحانات</button></div>';
+    return '<section class="block" style="margin-top:6px">' + html + footerHTML() + '</section>';
+  }
+
+  function stopExamTimer() {
+    if (examRun && examRun.timer) { clearInterval(examRun.timer); examRun.timer = null; }
+  }
+
+  function startExam(id) {
+    var e = examsList().filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!e || !e.questions || !e.questions.length) { toast('الامتحان ده لسه مفيش أسئلة'); return; }
+    stopExamTimer();
+    examRes = null;
+    examRun = {
+      exam: e, i: 0,
+      answers: e.questions.map(function () { return null; }),
+      endsAt: Date.now() + (e.duration || 60) * 60000,
+      timer: null
+    };
+    examRun.timer = setInterval(function () {
+      var el = $('#examTimer');
+      if (el) el.textContent = fmtClock(examRun.endsAt - Date.now());
+      if (Date.now() > examRun.endsAt) { clearInterval(examRun.timer); submitExam(true); }
+    }, 1000);
+    render();
+  }
+
+  function submitExam(auto) {
+    if (!examRun) return;
+    stopExamTimer();
+    var e = examRun.exam, correct = 0, xp = 0;
+    e.questions.forEach(function (q, i) { if (examRun.answers[i] === q.a) correct++; });
+    xp = correct * 12;
+    examRes = { correct: correct, total: e.questions.length, answers: examRun.answers.slice(), xp: xp, exam: e };
+    if (me && window.TanwirDB) {
+      window.TanwirDB.submit(e.subject, 'امتحان ' + e.year, e.questions.length, correct).then(function () {});
+    }
+    examRun = null;
+    if (auto) toast('خلص الوقت — اتسلّم الامتحان');
+    render();
+  }
+
   function quizHTML() {
     if (quiz && quiz.done) return quizResultHTML();
     if (quiz && quiz.list) return quizRunHTML();
     var subs = quizSubjects();
+    if (examRun) return examRunHTML();
+    if (examRes) return examResultHTML();
+    if (quizTab === 'exams') return examsHTML();
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>بنك الأسئلة</h2><span class="muted">' + allQuestions().length + ' ' + ar(allQuestions().length, 'سؤال', 'سؤالين', 'أسئلة', 'سؤالًا') + '</span></div>';
+    html += quizTabsHTML();
     html += '<div class="note" style="margin-top:0;margin-bottom:12px">' +
       '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8.2v.2m0 3.2v4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
       '<div><b>بنك الأسئلة بيتحدّث من المنهج</b><span>الأسئلة اللي هنا من فهرس المنهج الرسمي + عيّنة توضيحية (' + BANK.length + ' سؤال) عشان تشوف الشكل والنتيجة. تقدر تضيف أسئلتك من تحت، وبتتحفظ على جهازك.</span></div></div>';
@@ -1691,6 +1834,13 @@
   var view = 'plan';
 
   function render() {
+    if (examRun && !examRun.timer) {
+      examRun.timer = setInterval(function () {
+        var el = $('#examTimer');
+        if (el) el.textContent = fmtClock(examRun.endsAt - Date.now());
+        if (Date.now() > examRun.endsAt) { clearInterval(examRun.timer); submitExam(true); }
+      }, 1000);
+    }
     var open = $$('#view details[open]').map(function (d) { return d.id; }).filter(Boolean);
     var el = $('#view');
     el.innerHTML = view === 'plan' ? planHTML() : view === 'quiz' ? quizHTML() : view === 'rank' ? rankHTML() : view === 'assistant' ? assistantHTML() : view === 'about' ? aboutHTML() : view === 'profile' ? profileHTML() : view === 'admin' ? adminHTML() : matHTML();
@@ -1871,6 +2021,13 @@
       }
       return;
     }
+    if (act === 'quizTab') { quizTab = b.getAttribute('data-t') || 'bank'; examRun = null; examRes = null; stopExamTimer(); render(); return; }
+    if (act === 'startExam') { startExam(b.getAttribute('data-id')); return; }
+    if (act === 'examPick') { examRun.answers[examRun.i] = parseInt(b.getAttribute('data-i'), 10); render(); return; }
+    if (act === 'examNext') { if (examRun.i < examRun.exam.questions.length - 1) { examRun.i++; render(); } return; }
+    if (act === 'examPrev') { if (examRun.i > 0) { examRun.i--; render(); } return; }
+    if (act === 'examSubmit') { submitExam(false); return; }
+    if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { stopExamTimer(); examRun = null; render(); } return; }
     if (act === 'startQuiz') { startQuiz(b.getAttribute('data-sid'), b.getAttribute('data-ch') || '', null); return; }
     if (act === 'retryWrong') {
       var s = b.getAttribute('data-sid');
@@ -1955,5 +2112,9 @@
   render();
   refreshMe();
   refreshContent();
+  (function loadExams() {
+    if (!db()) return;
+    db().exams().then(function (r) { if (r && !r.offline && !r.error) { window.__exams = r; if (view === 'quiz') render(); } });
+  })();
   document.getElementById('profileBtn').addEventListener('click', function () { go('profile'); });
 })();
