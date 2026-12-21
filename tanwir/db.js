@@ -294,6 +294,11 @@
       return rpc('tanwir_asst_list', { p_token: api.session.token, p_limit: limit || 50 }).catch(function () { return []; });
     },
 
+    logError: function (page, message, detail, ua) {
+      var tok = (api.session && api.session.token) || null;
+      return rpc('tanwir_log_error', { p_page: page || '', p_message: message || '', p_detail: detail || '', p_ua: ua || '', p_token: tok }).catch(function () { return { offline: true }; });
+    },
+
     ai: function (message, context) {
       if (!api.session || !api.session.token) return Promise.resolve({ error: 'guest' });
       var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
