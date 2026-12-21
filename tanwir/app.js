@@ -664,7 +664,7 @@
           '<b style="font-size:.92rem">' + esc(q.q || q.text) + '</b>' +
           '<p class="tiny" style="margin-top:8px">إجابتك: ' + (a === null || a === undefined || a === '' ? '—' : (isChoice(q) ? esc(q.o[a]) : esc(String(a)))) + '</p>' +
           (typeof q.answer === 'string' && q.answer
-            ? '<div class="note" style="margin-top:8px"><div><b>' + (q.proposed ? 'إجابة مقترحة' : 'الإجابة') + '</b><span>' + esc(q.answer) + '</span></div></div>'
+            ? '<div class="note" style="margin-top:8px"><div><b>' + (q.official ? 'إجابة رسمية' : (q.proposed ? 'إجابة مقترحة' : 'الإجابة')) + '</b><span>' + esc(q.answer) + '</span></div></div>'
             : '') + '</div>';
       });
       htmlT += '</div><div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-act="quizTab" data-t="exams">رجوع للامتحانات</button></div>';
