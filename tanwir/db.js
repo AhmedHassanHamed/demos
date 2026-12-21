@@ -1,0 +1,174 @@
+/* ============================================================
+   تنوير — طبقة البيانات (Supabase)
+   ============================================================
+   كل التعامل مع السيرفر هنا. لو الشبكة وقعت أو المشروع صحّي
+   متوقف، الدوال بترجع { offline: true } بدل ما ترمي استثناء،
+   والواجهة بتكمل شغل محلي.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var URL_BASE = 'https://onyafowdxqsfszzjxqbk.supabase.co';
+  var ANON = 'sb_publishable_8pKrfP5xe1DRe-Yz_l9Gug_iFe5DnqH';
+  var TIMEOUT = 9000;
+
+  function rpc(name, body) {
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT) : null;
+    return fetch(URL_BASE + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: {
+        'apikey': ANON,
+        'Authorization': 'Bearer ' + ANON,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body || {}),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) return r.text().then(function (t) { throw new Error('http ' + r.status + ' ' + t.slice(0, 120)); });
+      return r.json();
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      return { offline: true, error: String(err && err.message || err) };
+    });
+  }
+
+  /* ---------- تشفير كلمة السر (PBKDF2 في المتصفح) ---------- */
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ('0' + b.toString(16)).slice(-2);
+    }).join('');
+  }
+  function rand(n) {
+    var a = new Uint8Array(n);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return hex(a.buffer);
+  }
+  function hash(password, salt) {
+    var enc = new TextEncoder();
+    if (!window.crypto || !window.crypto.subtle) return Promise.resolve('plain:' + salt + ':' + password);
+    return window.crypto.subtle.importKey('raw', enc.encode(password), { name: 'PBKDF2' }, false, ['deriveBits'])
+      .then(function (key) {
+        return window.crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 60000, hash: 'SHA-256' }, key, 256);
+      })
+      .then(hex);
+  }
+
+  /* ---------- الجلسة ---------- */
+  var SESSION_KEY = 'tanwir.session.v1';
+
+  function saveSession(s) {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function readSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function clearSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  var api = {
+    isLive: true,
+    session: readSession(),
+
+    hash: hash,
+    rand: rand,
+
+    signup: function (username, password, display, branch) {
+      var salt = rand(12);
+      return hash(password, salt).then(function (h) {
+        return rpc('tanwir_signup', {
+          p_username: username, p_display: display, p_branch: branch, p_hash: h, p_salt: salt
+        });
+      }).then(function (res) {
+        if (res && res.token) { api.session = res; saveSession(res); }
+        return res;
+      });
+    },
+
+    login: function (username, password) {
+      /* محتاجين الـ salt: بنجيبه من دالة مساعدة عبر محاولة دخول بكلمة السر؟ */
+      /* الحل: نخزّن الـ salt محليًا عند التسجيل على نفس الجهاز، ولو مش موجود نطلب من السيرفر salt */
+      return rpc('tanwir_salt', { p_username: username }).then(function (s) {
+        if (!s || s.offline) return s;
+        if (!s.salt) return { error: 'no_user' };
+        return hash(password, s.salt).then(function (h) {
+          return rpc('tanwir_login', { p_username: username, p_hash: h });
+        });
+      }).then(function (res) {
+        if (res && res.token) { api.session = res; saveSession(res); }
+        return res;
+      });
+    },
+
+    logout: function () { api.session = null; clearSession(); },
+
+    me: function () {
+      if (!api.session || !api.session.token) return Promise.resolve({ guest: true });
+      return rpc('tanwir_me', { p_token: api.session.token });
+    },
+
+    board: function (period) {
+      return rpc('tanwir_board', { p_period: period || 'week' });
+    },
+
+    submit: function (subject, chapter, total, correct) {
+      if (!api.session || !api.session.token) return Promise.resolve({ guest: true });
+      return rpc('tanwir_submit', {
+        p_token: api.session.token, p_subject: subject, p_chapter: chapter, p_total: total, p_correct: correct
+      });
+    },
+
+    content: function (subject) {
+      return rpc('tanwir_content', { p_subject: subject || null });
+    },
+
+    claimAdmin: function (code) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_claim_admin', { p_token: api.session.token, p_code: code });
+    },
+
+    stats: function () {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_stats', { p_token: api.session.token });
+    },
+
+    publicCount: function () {
+      return rpc('tanwir_public_count', {});
+    },
+
+    adminOverview: function () {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_overview', { p_token: api.session.token });
+    },
+
+    saveQuestion: function (q) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_save_question', {
+        p_token: api.session.token, p_id: q.id || null, p_subject: q.subject, p_chapter: q.chapter,
+        p_q: q.q, p_options: q.options, p_correct: q.correct, p_why: q.why || ''
+      });
+    },
+
+    deleteQuestion: function (id) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_delete_question', { p_token: api.session.token, p_id: id });
+    },
+
+    saveMaterial: function (m) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_save_material', {
+        p_token: api.session.token, p_id: m.id || null, p_subject: m.subject, p_chapter: m.chapter || '',
+        p_title: m.title, p_url: m.url, p_type: m.type || 'note'
+      });
+    },
+
+    deleteMaterial: function (id) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_delete_material', { p_token: api.session.token, p_id: id });
+    }
+  };
+
+  window.TanwirDB = api;
+})();
