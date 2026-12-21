@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '7375f893a0';
+  var BUILD = 'ade3f3544c';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3050,6 +3050,17 @@
     upd();
   }
 
+  /* المستخدم بيكتب؟ — وقتها مفيش أي إعادة رسم ولا تحديث تلقائي يلمس المربع */
+  function chatTyping() {
+    var a = document.activeElement;
+    if (!a || !a.id) return false;
+    return a.id === 'chatInput' || a.id === 'dmInput';
+  }
+  function nearBottom(el) {
+    if (!el) return true;
+    return (el.scrollHeight - el.scrollTop - el.clientHeight) < 90;
+  }
+
   function chatRow(m) {
     var staff = me && isStaff(me);
     var mine = me && m.username === me.username;
@@ -3154,8 +3165,10 @@
 
   function dmRow(m) {
     var mine = m.f === (me && me.username);
+    var av = mine ? ((me && me.avatar_url) || '') : (m.avatar_url || chat.peerAvatar || '');
+    var avName = mine ? ((me && me.display_name) || 'أنا') : (chat.peerDisplay || chat.peer);
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '">' +
-      avatarHTML({ display_name: chat.peerDisplay || chat.peer, avatar_url: chat.peerAvatar }, 'av sm') +
+      avatarHTML({ display_name: avName, avatar_url: av }, 'av sm') +
       '<div class="cm-body"><div class="cm-top">' +
       '<b>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer)) + '</b>' +
       '<span class="cm-time">' + timeOf(m.at) + '</span></div><p>' + esc(m.b) + '</p></div></div>';
@@ -3187,9 +3200,10 @@
     if (!db() || !db().dmThreads) return;
     chat.threadsLoading = true;
     db().dmThreads().then(function (r) {
+      var before = JSON.stringify(chat.threads || []);
       chat.threadsLoading = false; chat.threadsLoaded = true;
       chat.threads = (!r || r.offline || r.error) ? [] : (r || []);
-      if (view === 'chat') render();
+      if (view === 'chat' && before !== JSON.stringify(chat.threads) && !chatTyping()) render();
     });
   }
 
@@ -3205,15 +3219,16 @@
         chat.dm = chat.dm.concat(arr.filter(function (m) { return !have[m.id]; }));
       }
       if (arr.length) chat.dmLast = arr[arr.length - 1].id;
-      if (view === 'chat') { if (!since) render(); else paintDm(); }
+      if (view === 'chat') { if (!since && !chatTyping()) render(); else paintDm(); }
     });
   }
 
   function paintDm() {
     var el = document.getElementById('dmList');
     if (!el) return;
+    var stick = nearBottom(el);
     el.innerHTML = chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة.</p>';
-    el.scrollTop = el.scrollHeight;
+    if (stick) el.scrollTop = el.scrollHeight;
   }
 
   function syncChatState(force) {
@@ -3222,9 +3237,10 @@
     chat.stateLoading = true;
     db().chatState().then(function (s) {
       chat.stateLoading = false;
+      var before = chat.open, had = chat.stateKnown;
       if (s && !s.error && s.open != null) { chat.open = !!s.open; chat.stateKnown = true; }
       else if (!chat.stateKnown) { chat.open = true; chat.stateKnown = true; }
-      if (view === 'chat') render();
+      if (view === 'chat' && (!had || before !== chat.open) && !chatTyping()) render();
     });
   }
 
@@ -3257,8 +3273,9 @@
   function paintChat() {
     var list = document.getElementById('chatList');
     if (!list) return;
+    var stick = nearBottom(list);
     list.innerHTML = chat.items.length ? chat.items.map(chatRow).join('') : '<p class="tiny" id="chatEmpty">مفيش رسايل لسه — ابدأ إنت.</p>';
-    list.scrollTop = list.scrollHeight;
+    if (stick) list.scrollTop = list.scrollHeight;
   }
 
   function startChatPoll() {
@@ -3266,6 +3283,7 @@
     chat.timer = setInterval(function () {
       if (view !== 'chat') { stopChatPoll(); return; }
       if (document.hidden) return;
+      if (chatTyping()) return;
       loadUnread();
       if (chat.peer) { loadDm(chat.dmLast); if (db() && db().dmMark) db().dmMark(chat.peer); }
       else { fetchChat(false); loadThreads(); }
