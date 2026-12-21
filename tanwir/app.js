@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'f1200cfa38';
+  var BUILD = '8efd5a25f3';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1484,8 +1484,12 @@
         }).join('') + '</div></div>';
     }
 
+    if (!gam.stats && !gam.loading) loadGam();
+    html += levelCardHTML();
+    html += badgesHTML();
+    html += storeHTML();
     html += '<div class="note"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' +
-      '<div><b>إزاي بتجمع نقاط</b><span>٤ نقاط لكل إجابة صح + ٨ لإكمال الاختبار، وبتتحسب على السيرفر من نتيجة الاختبار نفسه.</span></div></div>' +
+      '<div><b>إزاي بتجمع نقاط</b><span>٤ نقاط لكل إجابة صح + ٨ لإكمال الاختبار، +٣٠ لفتح مرحلة جديدة، +٥٠ لكل صاحب يدخل من لينكك ويتأكد. كل الحساب على السيرفر.</span></div></div>' +
       footerHTML() + '</section>';
     return html;
   }
@@ -2948,6 +2952,121 @@
     });
   }
 
+  /* ============ النقاط والشارات والمتجر ============ */
+  var gam = { stats: null, rewards: null, redemptions: null, loading: false, err: '' };
+
+  var BADGE_CATALOG = [
+    { k: 'first_stage', t: 'أول مرحلة', d: 'خلّصت أول مرحلة في أي مادة', i: '🎯' },
+    { k: 'five_stages', t: '٥ مراحل', d: 'خلّصت ٥ مراحل', i: '🔥' },
+    { k: 'twelve_stages', t: '١٢ مرحلة', d: 'خلّصت ١٢ مرحلة', i: '🏅' },
+    { k: 'ten_tries', t: '١٠ اختبارات', d: 'حلّيت ١٠ اختبارات', i: '📝' },
+    { k: 'fifty_tries', t: '٥٠ اختبار', d: 'حلّيت ٥٠ اختبار', i: '📚' },
+    { k: 'perfect', t: 'الدرجة الكاملة', d: 'جبت ١٠٠٪ في مرحلة', i: '💯' },
+    { k: 'inviter1', t: 'داعية', d: 'أول صاحب دخل من لينكك واتأكد', i: '🤝' },
+    { k: 'inviter3', t: 'داعية ذهبي', d: '٣ أصحاب اتأكدوا من لينكك', i: '🌟' },
+    { k: 'week300', t: 'أسبوع قوي', d: '٣٠٠ نقطة في أسبوع واحد', i: '⚡' },
+    { k: 'points1000', t: 'ألف نقطة', d: 'وصلت ١٠٠٠ نقطة', i: '👑' }
+  ];
+
+  function loadGam(force) {
+    if (!me || !window.TanwirDB) return;
+    if (gam.loading) return;
+    if (gam.stats && !force) return;
+    gam.loading = true;
+    var DB = window.TanwirDB;
+    Promise.all([DB.myStats(), DB.rewardsList(), DB.myRedemptions()]).then(function (r) {
+      gam.loading = false;
+      var s = r[0], rw = r[1], rd = r[2];
+      if (!s || s.offline || s.error) { gam.err = 'مش قادر أجيب نقاطك دلوقتي'; }
+      else { gam.stats = s; gam.err = ''; }
+      gam.rewards = (!rw || rw.offline || rw.error) ? [] : rw;
+      gam.redemptions = (!rd || rd.offline || rd.error || !rd.items) ? [] : rd.items;
+      if (view === 'rank' || view === 'profile') render();
+    });
+  }
+
+  function levelCardHTML() {
+    var s = gam.stats;
+    if (!s) {
+      if (!gam.err && !gam.loading) loadGam();
+      return '<div class="card lvl-card"><p class="tiny">' + (gam.err || 'بنحمّل مستواك…') + '</p></div>';
+    }
+    var lvl = s.level || 1, floor = s.level_floor || 0, next = s.next_level_at || 100;
+    var span = Math.max(1, next - floor);
+    var pct = Math.max(0, Math.min(100, Math.round((s.points - floor) / span * 100)));
+    var html = '<div class="card lvl-card">' +
+      '<div class="lvl-top"><span class="lvl-ring">' + ringSVG(pct, 84, 8) + '<span class="val">' + lvl + '</span></span>' +
+      '<div class="lvl-txt"><b>المستوى ' + lvl + '</b>' +
+      '<span>' + (s.points || 0) + ' نقطة</span>' +
+      '<small>' + (next > s.points ? 'فاضل ' + (next - s.points) + ' نقطة للمستوى ' + (lvl + 1) : 'وصلت لأعلى مستوى') + '</small></div></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="lvl-stats">' +
+      '<div><b>' + (s.week || 0) + '</b><span>نقاط الأسبوع</span></div>' +
+      '<div><b>' + (s.stages_done || 0) + '</b><span>مراحل خلّصتها</span></div>' +
+      '<div><b>' + (s.rank_week ? '#' + s.rank_week : '—') + '</b><span>ترتيبك الأسبوعي</span></div>' +
+      '<div><b>' + (s.rank_total ? '#' + s.rank_total : '—') + '</b><span>ترتيبك الكلي</span></div>' +
+      '</div></div>';
+    return html;
+  }
+
+  function badgesHTML() {
+    var s = gam.stats;
+    var have = (s && s.badges) ? s.badges : [];
+    var count = have.length;
+    var html = '<div class="card badges-card"><div class="badges-head"><b>الشارات</b><span class="muted">' + count + ' من ' + BADGE_CATALOG.length + '</span></div>' +
+      '<div class="badges-grid">' + BADGE_CATALOG.map(function (b) {
+        var on = have.indexOf(b.k) >= 0;
+        var ic = on
+          ? '<svg viewBox="0 0 24 24" width="20" height="20"><path d="m5 13 4.2 4.2L19 7.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+        return '<div class="badge-item' + (on ? ' on' : '') + '" title="' + esc(b.d) + '">' +
+          '<span class="bi-icon">' + ic + '</span><b>' + esc(b.t) + '</b><small>' + esc(b.d) + '</small></div>';
+      }).join('') + '</div></div>';
+    return html;
+  }
+
+  function storeHTML() {
+    var rw = gam.rewards || [];
+    var bal = gam.stats ? (gam.stats.points || 0) : 0;
+    var html = '<div class="card store-card"><div class="badges-head"><b>متجر المكافآت</b><span class="muted">رصيدك ' + bal + '</span></div>';
+    if (!rw.length) return html + '<p class="tiny">المتجر لسه فاضي — المشرف بيضيف المكافآت.</p></div>';
+    html += '<div class="store-grid">' + rw.map(function (r) {
+      var can = bal >= r.cost;
+      return '<div class="store-item' + (can ? '' : ' locked') + '">' +
+        '<span class="si-icon"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 10.5h16v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 19.7v-9.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 7.2h18v3.3H3zM12 7.2v13.8M12 7.2S10.6 3 8.4 3a2.2 2.2 0 0 0 0 4.2H12Zm0 0s1.4-4.2 3.6-4.2a2.2 2.2 0 0 1 0 4.2H12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>' +
+        '<b>' + esc(r.title) + '</b>' +
+        '<small>' + esc(r.note || '') + '</small>' +
+        '<div class="si-foot"><span class="si-cost">' + r.cost + ' نقطة</span>' +
+        '<button class="btn sm ' + (can ? 'primary' : 'ghost') + '" type="button" data-act="redeem" data-id="' + r.id + '"' + (can ? '' : ' disabled') + '>' + (can ? 'استبدل' : 'مش كفاية') + '</button></div></div>';
+    }).join('') + '</div>';
+    var mine = gam.redemptions || [];
+    if (mine.length) {
+      html += '<div class="redemptions"><b>اللي استبدلته</b>' + mine.slice(0, 5).map(function (x) {
+        return '<div class="rd"><span>' + esc(x.title) + '</span><i>' + x.cost + ' نقطة</i></div>';
+      }).join('') + '</div>';
+    }
+    return html + '</div>';
+  }
+
+  function gamAct(act, b) {
+    if (act === 'redeem') {
+      var id = b.getAttribute('data-id');
+      if (!id || !window.TanwirDB) return;
+      b.disabled = true;
+      window.TanwirDB.redeem(id).then(function (r) {
+        if (!r || r.offline) { toast('مش قادر أوصل للسيرفر'); b.disabled = false; return; }
+        if (r.error === 'no_points') { toast('محتاج ' + (r.need || '') + ' نقطة كمان'); b.disabled = false; return; }
+        if (r.error === 'out_of_stock') { toast('المكافأة دي خلصت'); b.disabled = false; return; }
+        if (r.error) { toast('مش عارف أستبدل دلوقتي'); b.disabled = false; return; }
+        toast('اتعمل: ' + r.title);
+        if (me && r.points_total != null) me.total = r.points_total;
+        gam.stats = null;
+        loadGam(true);
+      });
+      return;
+    }
+  }
+
   var view = 'plan';
 
   function render() {
@@ -3005,6 +3124,7 @@
     if (!b) return;
     var act = b.getAttribute('data-act');
     if (act && act.indexOf('stage') === 0) { stageAct(act, b); return; }
+    if (act === 'redeem') { gamAct(act, b); return; }
     if (act === 'copyInvite') { stageAct(act, b); return; }
 
     if (act === 'tick') {
