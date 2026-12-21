@@ -284,6 +284,34 @@
       return rpc('tanwir_admin_set_password', { p_token: api.session.token, p_username: username, p_hash: hash, p_salt: salt });
     },
 
+    asstAdd: function (role, body) {
+      if (!api.session || !api.session.token) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_asst_add', { p_token: api.session.token, p_role: role, p_body: body }).catch(function () { return { offline: true }; });
+    },
+
+    asstList: function (limit) {
+      if (!api.session || !api.session.token) return Promise.resolve([]);
+      return rpc('tanwir_asst_list', { p_token: api.session.token, p_limit: limit || 50 }).catch(function () { return []; });
+    },
+
+    ai: function (message, context) {
+      if (!api.session || !api.session.token) return Promise.resolve({ error: 'guest' });
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
+      return fetch(URL_BASE + '/functions/v1/tanwir_assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': 'Bearer ' + ANON },
+        body: JSON.stringify({ token: api.session.token, message: message, context: context || '' }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (timer) clearTimeout(timer);
+        return r.json().catch(function () { return {}; });
+      }).catch(function () {
+        if (timer) clearTimeout(timer);
+        return { offline: true };
+      });
+    },
+
     hiddenSubjects: function () {
       return rpc('tanwir_hidden_list', {});
     },
