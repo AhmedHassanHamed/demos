@@ -275,7 +275,7 @@ a{color:var(--accent);text-decoration:none}
 /* ---------- forms ---------- */
 .field{display:flex;flex-direction:column;gap:6px}
 .field>label,.label{font-size:.8rem;font-weight:600;color:var(--ink-2)}
-input[type=text],input[type=date],input[type=number],input[type=url],select,textarea{
+input[type=text],input[type=date],input[type=number],input[type=url],input[type=password],select,textarea{
   width:100%;font:inherit;font-size:.9rem;color:var(--ink);
   background:var(--surface-2);border:1px solid var(--line-2);border-radius:12px;
   padding:10px 12px;min-height:44px;
@@ -1056,3 +1056,6 @@ html[data-theme="dark"], body.dark, .dark{
 .owner-chip{background:var(--gold-soft);color:var(--gold);border-color:color-mix(in srgb, var(--gold) 35%, transparent);font-weight:800;cursor:default}
 [hidden]{display:none !important}
 .stage-subj-row .chip-btn.more{background:transparent;border-style:dashed;color:var(--muted);font-weight:700}
+/* كلمات السر: الكتابة لاتينية من الشمال لكن المحاذاة زي باقي الحقول */
+input[type="password"]{text-align:right;direction:ltr}
+input[type="password"]::placeholder{text-align:right;direction:rtl}
