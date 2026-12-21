@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مذاكرة — خطة ومراجعة لتانية ثانوي</title>
+<meta name="description" content="خطة مذاكرة تتعدل لوحدها لو تأخرت، بنك أسئلة بدرجات ونقاط ضعف، وملخصاتك في مكان واحد. شغّال على الموبايل بدون تسجيل.">
+<meta name="theme-color" content="#0E6B54">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="مذاكرة">
+<meta property="og:title" content="مذاكرة — خطة ومراجعة لتانية ثانوي">
+<meta property="og:description" content="خطة مذاكرة تتعدل لوحدها، بنك أسئلة بدرجات ونقاط ضعف، وملخصاتك في مكان واحد.">
+<meta property="og:image" content="https://ahmedhassanhamed.github.io/demos/muzakara/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="36" height="36">
+          <rect width="64" height="64" rx="17" fill="currentColor"/>
+          <circle cx="36" cy="24.5" r="10.5" fill="none" stroke="#fff" stroke-width="6"/>
+          <path d="M25.5 35v6.2c0 5.3 3.9 8.6 9.2 8.6h5.3" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>مذاكرة</strong>
+        <small>تانية ثانوي · أزهر علمي</small>
+      </span>
+    </div>
+
+    <div class="stats">
+      <button class="chip" id="streakChip" type="button" title="أيام متواصلة">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3c1.2 3.1-.6 4.6-1.9 6.1-1.1 1.3-1.7 2.5-1 4.1.6 1.4 2 2.1 3.4 1.9 2-.3 3.1-2 3.1-4.2 1.7 1.5 2.6 3.4 2.6 5.3 0 3.3-2.8 5.8-6.2 5.8S6 19.5 6 16.2c0-4 2.3-6.4 4.2-8.6C11.4 6.3 12 4.7 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <b id="streakNum">0</b>
+      </button>
+      <button class="chip" id="levelChip" type="button" title="مستواك">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <b id="levelNum">1</b>
+      </button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل المظهر">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabbar" aria-label="التنقل">
+    <button class="tab" type="button" data-view="plan" aria-current="page">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.2v3.4M16 3.2v3.4M7.6 13.6l2.6 2.6 5.2-5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>الخطة</span>
+    </button>
+    <button class="tab" type="button" data-view="quiz">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-5 4V6.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15.1" r=".9" fill="currentColor"/></svg>
+      <span>الأسئلة</span>
+    </button>
+    <button class="tab" type="button" data-view="materials">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M6 3.8h7.6L19 9.2v11a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8V5.6A1.8 1.8 0 0 1 6 3.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.3 3.9v5.4h5.5M8.4 13.2h7M8.4 17h4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>الملخصات</span>
+    </button>
+    <button class="tab" type="button" data-view="rank">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M7 4h10v4.5a5 5 0 0 1-10 0V4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 5.5H4.6v1.2a3.2 3.2 0 0 0 2.6 3.1M17 5.5h2.4v1.2a3.2 3.2 0 0 1-2.6 3.1M12 13.5V17M8.5 20h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>الترتيب</span>
+    </button>
+  </nav>
+
+  <main id="view" class="view"></main>
+
+
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div style="padding:24px;font-family:Tahoma,sans-serif;text-align:center">
+    الموقع ده محتاج JavaScript عشان يشتغل. فعّله من إعدادات المتصفح وجرّب تاني.
+  </div>
+</noscript>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
