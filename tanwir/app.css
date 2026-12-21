@@ -1107,3 +1107,9 @@ input[type="password"]::placeholder{text-align:right;direction:rtl}
 .missing-line{color:#8A4A12;background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:8px 10px;font-size:.76rem;text-align:center;margin-top:10px}
 [data-theme="dark"] .missing-line{color:#F3D27A;background:rgba(201,162,39,.14)}
 .qpage{color:var(--ink-2);opacity:.85;margin:-4px 0 10px;font-size:.72rem}
+
+/* ===== حقل تاريخ عربي ===== */
+.ardate{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ardate .dpart{appearance:none;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 8px;font:inherit;font-size:.82rem;min-width:64px}
+.ardate .dpart[data-part="m"]{min-width:86px}
+.ardate .decho{flex-basis:100%;font-size:.7rem;color:var(--ink-2)}
