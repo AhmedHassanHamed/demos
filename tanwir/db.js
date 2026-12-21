@@ -60,6 +60,8 @@
 
   function saveSession(s) {
     try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+    /* علامة إن الجهاز ده دخل بحساب قبل كده — بتفرق في إن أي تبويب يفتح افتراضيًا */
+    try { localStorage.setItem('tanwir.hadSession', '1'); } catch (e) {}
   }
   function readSession() {
     try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
