@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'a2915116aa';
+  var BUILD = '033101c376';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -249,6 +249,12 @@
 
   /* ============ chrome ============ */
   function paintStats(pulse) {
+    var owner = !!(me && roleOf(me) === ROLES.OWNER);
+    var oc = $('#ownerChip'), sc = $('#streakChip'), lc = $('#levelChip');
+    if (oc) oc.hidden = !owner;
+    if (sc) sc.hidden = owner;
+    if (lc) lc.hidden = owner;
+    if (owner) return;
     var s = state.streak || { count: 0 };
     $('#streakNum').textContent = s.last === todayStr() ? (s.count || 0) : (s.last === addDays(todayStr(), -1) ? (s.count || 0) : 0);
     var li = levelInfo();
@@ -1449,7 +1455,10 @@
       '<button type="button" data-period="total" aria-pressed="' + (board2.period === 'total') + '">كل الوقت</button>' +
       '</div>';
 
-    if (guest) {
+    var owner = !!(me && roleOf(me) === ROLES.OWNER);
+    if (owner) {
+      html += '<div class="note"><div><b>أنت المالك</b><span>الترتيب للطلبة والمشرفين — حسابك مش داخل فيه، ومفيش نقاط أو مستويات بتتحسب لك.</span></div></div>';
+    } else if (guest) {
       html += '<div class="note"><div><b>بتشوف الترتيب بس</b><span>سجّل حساب عشان نقاطك تتحسب وتظهر هنا.</span>' +
         '<button class="btn sm primary" type="button" data-act="goProfile" style="margin-top:8px">تسجيل الدخول / حساب جديد</button></div></div>';
     } else {
@@ -1482,7 +1491,7 @@
         }).join('') + '</div></div>';
     }
 
-    if (!guest) {
+    if (!guest && !owner) {
       if (!gam.stats && !gam.loading) loadGam();
       html += levelCardHTML();
       html += badgesHTML();
@@ -1932,6 +1941,7 @@
           }
         });
         if (view === 'profile' || view === 'rank' || view === 'admin') render();
+        else paintStats();
       } else if (r && r.offline) {
         me = me || db().session;
       }
@@ -1977,8 +1987,9 @@
     return { k: 'active', t: 'عضو نشيط' };
   }
   function badgeHTML(joined, points, admin, role) {
-    var b = badgeOf(joined, points);
     var r = role || (admin ? ROLES.ADMIN : ROLES.STUDENT);
+    if (r === ROLES.OWNER) return roleBadge(r);
+    var b = badgeOf(joined, points);
     return roleBadge(r) + '<span class="badge ' + b.k + '">' + b.t + '</span>';
   }
 
@@ -1995,11 +2006,13 @@
         avatarHTML(me, 'big-avatar') + '<span class="av-badge">صورة</span></button>' +
         '<div class="me-id"><b>' + esc(me.display) + '</b><small>@' + esc(me.username) + ' · ' +
         (me.branch === 'arts' ? 'أدبي' : 'علمي') + '</small></div>' + badgeHTML(me.joined, me.total, me.admin, me.role) + '</div>' +
-        '<div class="me-grid">' +
-        '<div><b>' + (me.total || 0) + '</b><span>إجمالي النقاط</span></div>' +
-        '<div><b>' + (me.week || 0) + '</b><span>هذا الأسبوع</span></div>' +
-        '<div><b>' + levelInfo().level + '</b><span>المستوى</span></div>' +
-        '</div>' +
+        (isOwner(me)
+          ? '<div class="note" style="margin-top:12px"><div><b>حساب المالك</b><span>مفيش نقاط ولا مستويات ولا شارات على حساب المالك. كل الصلاحيات مفتوحة لك من لوحة التحكم.</span></div></div>'
+          : '<div class="me-grid">' +
+            '<div><b>' + (me.total || 0) + '</b><span>إجمالي النقاط</span></div>' +
+            '<div><b>' + (me.week || 0) + '</b><span>هذا الأسبوع</span></div>' +
+            '<div><b>' + levelInfo().level + '</b><span>المستوى</span></div>' +
+            '</div>') +
         '<p class="tiny">' + (me.joined ? 'معانا من ' + AR_MD.format(new Date(me.joined)) : '') + '</p>' +
         '<div class="row" style="margin-top:12px">' +
         (isStaff(me) ? '<button class="btn sm primary" type="button" data-act="goAdmin">افتح لوحة التحكم</button>' : '') +
@@ -2046,7 +2059,7 @@
       }
       html += '<p class="tiny" style="text-align:center;margin-top:10px">أو <a href="#" data-act="guest">كمّل كزائر</a> — كل حاجة بتشتغل، بس الترتيب بيحتاج حساب.</p></div>';
     }
-    if (me) { loadInvite(); html += inviteCardHTML(); }
+    if (me && !isOwner(me)) { loadInvite(); html += inviteCardHTML(); }
     html += plansHTML();
     html += footerHTML() + '</section>';
     return html;
@@ -2763,6 +2776,9 @@
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>المراحل</h2>' +
       '<span class="muted">' + done + ' من ' + total + ' مرحلة</span></div>';
 
+    if (stagesData && stagesData.owner) {
+      html += '<div class="note"><div><b>أنت المالك</b><span>كل المراحل مفتوحة لك من غير أي شرط أو قفل — الشرط بيتطبق على الطلبة والمشرفين بس.</span></div></div>';
+    }
     html += '<div class="card stage-hero">' +
       '<div class="stage-hero-top">' +
       '<span class="hero-ring">' + ringSVG(pct, 92, 8) + '<span class="val">' + pct + '%</span></span>' +
