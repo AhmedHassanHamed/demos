@@ -1218,3 +1218,5 @@ input.date-one:invalid{color:var(--muted)}
 .att-ic{font-size:1.2rem}
 .att-meta{display:flex;flex-direction:column;font-size:.78rem;overflow:hidden}
 .att-meta b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.install-card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(110,31,46,.06),transparent)}
+.install-card .btn{margin-top:8px}
