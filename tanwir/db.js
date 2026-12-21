@@ -478,6 +478,15 @@
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_dm_mark', { p_token: api.session.token, p_peer: peer });
     },
+    typingSet: function (scope) {
+      if (!api.session) return Promise.resolve({ ok: false });
+      return rpc('tanwir_typing_set', { p_token: api.session.token, p_scope: scope || 'public' });
+    },
+    typingGet: function (scope) {
+      if (!api.session) return Promise.resolve([]);
+      return rpc('tanwir_typing_get', { p_token: api.session.token, p_scope: scope || 'public' });
+    },
+
     dmSend: function (peer, body, file) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       var b = { p_token: api.session.token, p_to: peer, p_body: body || '' };
