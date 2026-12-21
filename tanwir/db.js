@@ -156,6 +156,10 @@
       return rpc('tanwir_admin_delete_exam', { p_token: api.session.token, p_id: id });
     },
 
+    importantQ: function (subject) {
+      return rpc('tanwir_questions_important', { p_subject: subject || null });
+    },
+
     topics: function (subject) {
       return rpc('tanwir_topics', { p_subject: subject || null });
     },
