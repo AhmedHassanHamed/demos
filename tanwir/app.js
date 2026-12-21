@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'f2a9e44450';
+  var BUILD = '21017d34be';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -618,10 +618,32 @@
     return out.filter(function (s) { return branchAllowed(s.name); });
   }
   function qsBySubject(sid) { return allQuestions().filter(function (q) { return q.s === sid; }); }
+  function diffOf(q) { return (q && (q.d === 'سهل' || q.d === 'متوسط' || q.d === 'صعب')) ? q.d : 'متوسط'; }
   function qsFiltered(sid) {
     var list = qsBySubject(sid);
     if (impOnly) list = list.filter(function (q) { return isImp(q); });
+    if (diffFilter !== 'all') list = list.filter(function (q) { return diffOf(q) === diffFilter; });
     return list;
+  }
+  function diffChip(q) {
+    var d = diffOf(q);
+    var cls = d === 'سهل' ? 'easy' : (d === 'صعب' ? 'hard' : 'mid');
+    return '<span class="dchip ' + cls + '">' + d + '</span>';
+  }
+  function shuffleArr(a) {
+    var x = a.slice();
+    for (var i = x.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = x[i]; x[i] = x[j]; x[j] = t; }
+    return x;
+  }
+  function balancedList(sid) {
+    var base = qsBySubject(sid).filter(function (q) { if (impOnly) return isImp(q); return true; });
+    var by = { 'سهل': [], 'متوسط': [], 'صعب': [] };
+    base.forEach(function (q) { by[diffOf(q)].push(q); });
+    var want = { 'سهل': 4, 'متوسط': 4, 'صعب': 3 };
+    var out = [];
+    ['سهل', 'متوسط', 'صعب'].forEach(function (k) { out = out.concat(shuffleArr(by[k]).slice(0, want[k])); });
+    if (!out.length) out = shuffleArr(base).slice(0, 10);
+    return shuffleArr(out);
   }
   function chaptersOf(sid) {
     var map = {}, order = [], impm = {};
@@ -640,6 +662,7 @@
   /* ============ امتحانات سنوات سابقة ============ */
   var quizTab = 'bank';
   var impOnly = false;
+  var diffFilter = 'all';
   var examRun = null;   /* {exam, i, answers, endsAt, timer} */
   var examRes = null;
 
@@ -665,8 +688,13 @@
       '<button type="button" data-act="quizTab" data-t="bank" aria-pressed="' + (quizTab === 'bank') + '">بنك الأسئلة</button>' +
       '<button type="button" data-act="quizTab" data-t="exams" aria-pressed="' + (quizTab === 'exams') + '">امتحانات سنوات سابقة</button>' +
       '</div>' +
-      '<div class="seg imp-seg" style="margin-bottom:12px">' +
+      '<div class="seg imp-seg" style="margin-bottom:10px">' +
       '<button type="button" data-act="toggleImp" aria-pressed="' + (impOnly ? 'true' : 'false') + '">★ المهم بس</button>' +
+      '</div>' +
+      '<div class="seg diff-seg" style="margin-bottom:12px">' +
+      [['all', 'كل المستويات'], ['سهل', 'سهل'], ['متوسط', 'متوسط'], ['صعب', 'صعب']].map(function (p) {
+        return '<button type="button" data-act="diffFilter" data-d="' + p[0] + '" aria-pressed="' + (diffFilter === p[0] ? 'true' : 'false') + '">' + p[1] + '</button>';
+      }).join('') +
       '</div>';
   }
 
@@ -849,7 +877,9 @@
       html += '<div class="chapters">' + chs.map(function (c) {
         return '<button class="chbtn" type="button" data-act="startQuiz" data-sid="' + s.id + '" data-ch="' + esc(c.name) + '">' + esc(c.name) + ' <span>' + c.count + '</span>' + (c.imp ? ' <span class="chimp">★' + c.imp + '</span>' : '') + '</button>';
       }).join('') + '</div>';
-      html += '<div class="row"><button class="btn sm primary" type="button" data-act="startQuiz" data-sid="' + s.id + '">ابدأ اختبار كامل</button>' +
+      html += '<div class="row"><button class="btn sm primary" type="button" data-act="startQuiz" data-sid="' + s.id + '">' +
+        (diffFilter === 'all' ? 'ابدأ اختبار كامل' : 'اختبار ' + diffFilter) + '</button>' +
+        '<button class="btn sm" type="button" data-act="balancedQuiz" data-sid="' + s.id + '">امتحان متوازن</button>' +
         (lr && lr.wrong && lr.wrong.length ? '<button class="btn sm" type="button" data-act="retryWrong" data-sid="' + s.id + '">أعد اللي غلطت فيه</button>' : '') +
         '</div></div>';
     });
@@ -888,7 +918,7 @@
     var pct = Math.round((quiz.i + 1) / quiz.list.length * 100);
     return '<section class="card qcard">' +
       '<div class="qtop"><span class="qmeta">' + esc(sub.name) + ' · ' + esc(q.c) + '</span>' +
-      '<span class="qmeta">' + (isImp(q) ? '<b class="imp-badge">★ مهم</b> · ' : '') + 'سؤال ' + (quiz.i + 1) + ' من ' + quiz.list.length + '</span></div>' +
+      '<span class="qmeta">' + diffChip(q) + (isImp(q) ? ' <b class="imp-badge">★ مهم</b>' : '') + ' · سؤال ' + (quiz.i + 1) + ' من ' + quiz.list.length + '</span></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="qtext">' + esc(q.q) + '</p>' +
       '<div class="opts">' + q.o.map(function (o, i) {
@@ -944,6 +974,7 @@
   function startQuiz(sid, chapter, onlyIds) {
     var list = qsBySubject(sid).filter(function (q) {
       if (impOnly && !onlyIds && !isImp(q)) return false;
+      if (diffFilter !== 'all' && !onlyIds && diffOf(q) !== diffFilter) return false;
       if (chapter && q.c !== chapter) return false;
       if (onlyIds && onlyIds.indexOf(q.id) < 0) return false;
       return true;
@@ -1438,7 +1469,7 @@
   function remoteMaterials() { return (window.__content && window.__content.materials) || []; }
   function remoteQuestions() {
     return ((window.__content && window.__content.questions) || []).map(function (q) {
-      return { id: q.id, s: q.subject, c: q.chapter, q: q.q, o: q.options, a: q.a, w: q.why, remote: true };
+      return { id: q.id, s: q.subject, c: q.chapter, q: q.q, o: q.options, a: q.a, w: q.why, d: q.difficulty || 'متوسط', remote: true };
     }).filter(function (q) { return branchAllowed(q.s); });
   }
   function subNameOf(sid) {
@@ -2716,6 +2747,13 @@
     if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { stopExamTimer(); examRun = null; render(); } return; }
     if (act === 'startQuiz') { startQuiz(b.getAttribute('data-sid'), b.getAttribute('data-ch') || '', null); return; }
     if (act === 'toggleImp') { impOnly = !impOnly; render(); return; }
+    if (act === 'diffFilter') { diffFilter = b.getAttribute('data-d') || 'all'; render(); return; }
+    if (act === 'balancedQuiz') {
+      var bl = balancedList(b.getAttribute('data-sid'));
+      if (!bl.length) { toast('مفيش أسئلة هنا لسه'); return; }
+      quiz = { sid: b.getAttribute('data-sid'), chapter: '', list: bl, i: 0, answers: bl.map(function () { return null; }), done: false, result: null };
+      render(); return;
+    }
     if (act === 'retryWrong') {
       var s = b.getAttribute('data-sid');
       var lr = lastResult(s);
