@@ -502,8 +502,7 @@
         headers: {
           'apikey': ANON,
           'Authorization': 'Bearer ' + ANON,
-          'Content-Type': blob.type || 'application/octet-stream',
-          'x-upsert': 'true'
+          'Content-Type': blob.type || 'application/octet-stream'
         },
         body: blob,
         signal: ctrl ? ctrl.signal : undefined
