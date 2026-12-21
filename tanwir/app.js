@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '3985fe6ecd';
+  var BUILD = '3950caa310';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -922,6 +922,26 @@
   function isGraded(q) { return isChoice(q) && typeof q.a === 'number' && q.a >= 0; }
   function examTrainable(e) { return (e.questions || []).every(function (q) { return !isGraded(q); }); }
 
+  var examAsk = null;
+
+  function askAboutExamQ() {
+    if (!examRun) return;
+    var e = examRun.exam, q = e.questions[examRun.i], a = examRun.answers[examRun.i];
+    var L = ['مادة: ' + (e.subject || '')];
+    L.push('السؤال: ' + (q.q || q.text || ''));
+    if (isChoice(q)) L.push('الخيارات: ' + q.o.map(function (o, i) { return ['أ', 'ب', 'ج', 'د'][i] + ') ' + o; }).join(' | '));
+    var answered = (a !== undefined && a !== null && a !== '');
+    if (answered && isGraded(q)) L.push('الإجابة الصح: ' + ['أ', 'ب', 'ج', 'د'][q.a] + ') ' + q.o[q.a]);
+    L.push(answered ? 'اشرح في ٣ سطور ليه الإجابة دي صح وليه الباقي غلط.' : 'اشرح السؤال ده في ٣ سطور من غير ما تقول الإجابة الصح.');
+    examAsk = { loading: true, text: '' };
+    render();
+    var done = function (r) { examAsk = { loading: false, text: (r && r.text) || 'مش قادر أجاوب دلوقتي، جرّب تاني.' }; render(); };
+    if (window.TanwirDB && window.TanwirDB.ai) {
+      window.TanwirDB.ai(L.join('\n'), asstContext(), { branch: state.branch || 'science', madhab: madhabKey() })
+        .then(function (r) { done(r && r.ok && r.text ? { text: r.text } : null); });
+    } else done(null);
+  }
+
   function examRunHTML() {
     var e = examRun.exam, q = e.questions[examRun.i], ans = examRun.answers[examRun.i];
     var pct = Math.round((examRun.i + 1) / e.questions.length * 100);
@@ -941,6 +961,8 @@
         : '<div class="field"><label for="examEssay">إجابتك</label>' +
           '<textarea id="examEssay" rows="6" placeholder="اكتب إجابتك هنا…">' + esc(typeof ans === 'string' ? ans : '') + '</textarea>' +
           '<p class="tiny">' + (isGraded(q) ? '' : 'السؤال ده مقالي ومفيش إجابة نموذجية منشورة، فهيتسلم من غير تصحيح آلي.') + '</p></div>') +
+      '<div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" data-act="askAboutQ">اسأل نورو عن السؤال ده</button></div>' +
+      (examAsk ? '<div class="note"><div><b>نورو</b><span>' + (examAsk.loading ? 'بيفكر…' : esc(examAsk.text)) + '</span></div></div>' : '') +
       '<div class="row" style="margin-top:14px">' +
       (examRun.i > 0 ? '<button class="btn ghost sm" type="button" data-act="examPrev">السابق</button>' : '') +
       (examRun.i < e.questions.length - 1
@@ -2134,7 +2156,7 @@
         })() +
         '</div>';
     }).join('') + '</div>';
-    html += '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد"><button class="btn primary" type="submit" aria-label="اسأل">اسأل</button></form>';
+    html += '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد"><button class="btn primary" type="submit" aria-label="اسأل"class="sendbtn" aria-label="اسأل"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>';
     html += '<p class="tiny" style="margin-top:10px">نورو بيشرح من المنهج وبنك الأسئلة، وبيجاوب على أسئلتك العامة. لو مش متأكد بيقولك، وبيحيلك للكتاب في المسائل الشرعية.</p>';
     html += footerHTML() + '</section>';
     return html;
@@ -3263,7 +3285,7 @@
       '<form class="chat-form" id="dmForm" autocomplete="off">' +
       '<textarea id="dmInput" rows="1" maxlength="400" placeholder="اكتب رسالة لـ' + esc(peerName) + '…" enterkeyhint="send"></textarea>' +
       '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="dmInput" aria-label="إيموجي">😊</button>' +
-      '<button class="btn primary" type="submit">إرسال</button></form>' +
+      '<button class="btn primary" type="submit"class="sendbtn" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>' +
       '<p class="tiny" style="margin-top:6px">محادثة خاصة بينك وبين ' + esc(peerName) + '. ممنوع السب أو نشر أرقام تليفون.</p></div>';
     return html;
   }
@@ -4531,8 +4553,9 @@
     if (act === 'quizTab') { quizTab = b.getAttribute('data-t') || 'bank'; examRun = null; examRes = null; stopExamTimer(); render(); return; }
     if (act === 'startExam') { startExam(b.getAttribute('data-id')); return; }
     if (act === 'examPick') { examRun.answers[examRun.i] = parseInt(b.getAttribute('data-i'), 10); render(); return; }
-    if (act === 'examNext') { saveEssay(); if (examRun.i < examRun.exam.questions.length - 1) { examRun.i++; render(); } return; }
-    if (act === 'examPrev') { saveEssay(); if (examRun.i > 0) { examRun.i--; render(); } return; }
+    if (act === 'examNext') { saveEssay(); examAsk = null; if (examRun.i < examRun.exam.questions.length - 1) { examRun.i++; render(); } return; }
+    if (act === 'examPrev') { saveEssay(); examAsk = null; if (examRun.i > 0) { examRun.i--; render(); } return; }
+    if (act === 'askAboutQ') { askAboutExamQ(); return; }
     if (act === 'examSubmit') { submitExam(false); return; }
     if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { stopExamTimer(); examRun = null; render(); } return; }
     if (act === 'startQuiz') { startQuiz(b.getAttribute('data-sid'), b.getAttribute('data-ch') || '', null); return; }
