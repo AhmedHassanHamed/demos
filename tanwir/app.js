@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '74d96bf89b';
+  var BUILD = 'f2a9e44450';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2238,7 +2238,15 @@
     }
 
     groups.forEach(function (g) {
-      var solo = g.items.length === 1 && topicTitle(g.items[0].topic).trim() === String(g.title).trim();
+      var solo = g.items.length === 1 && (function () {
+        function nt(x) {
+          return String(x || '').replace(/[\u064B-\u0652\u0640]/g, '')
+            .replace(/[\s«»"'.:،؛\-–—()\[\]]+/g, '').replace(/^[٠-٩0-9]+/, '');
+        }
+        var a = nt(topicTitle(g.items[0].topic)), b = nt(g.title);
+        if (!a || !b) return false;
+        return a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0;
+      })();
       if (solo) {
         var t1 = g.items[0];
         html += '<details class="topic topic-solo"><summary><b>' + esc(g.title) + '</b>' +
