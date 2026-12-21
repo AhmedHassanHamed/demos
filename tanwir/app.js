@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'f9610fafad';
+  var BUILD = '9d027666ce';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1540,6 +1540,20 @@
     });
   }
 
+  /* ============ تثبيت التطبيق (PWA) ============ */
+  var bip = null, installed = false;
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) installed = true;
+  if (window.navigator && window.navigator.standalone) installed = true;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; });
+  window.addEventListener('appinstalled', function () { installed = true; bip = null; });
+
+  function installCardHTML() {
+    if (installed) return '';
+    return '<div class="card install-card"><b>ثبّت تنوير على موبايلك</b>' +
+      '<p class="tiny">هيفتح زي أي تطبيق، من غير شريط المتصفح، وأسرع في الفتح بعد كده.</p>' +
+      '<button class="btn primary" type="button" data-act="installApp">ثبّت تنوير</button></div>';
+  }
+
   /* ============ leaderboard ============ */
   var board = { period: 'week', rows: null, loading: false, error: null };
 
@@ -2416,6 +2430,7 @@
         html += '<div class="note"><div><b>' + (isOwner(me) ? 'أنت مالك الموقع' : 'أنت مشرف الموقع') + '</b><span>من لوحة التحكم بتضيف أسئلة وملخصات وامتحانات، وتشوف الطلبة والإحصائيات.</span></div></div>';
       } else {
       }
+      html += installCardHTML();
       html += '<div class="note"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3 4 6.5v5c0 5 3.4 8.4 8 9.5 4.6-1.1 8-4.5 8-9.5v-5L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' +
         '<div><b>حسابك محفوظ على السيرفر</b><span>نقاطك وترتيبك بيظهروا على أي جهاز تدخل منه. اسم المستخدم وكلمة السر بس — مفيش إيميل ولا بيانات شخصية.</span></div></div>';
     } else {
@@ -4420,6 +4435,15 @@
     }
     if (act === 'signBranch') { state.branch = b.getAttribute('data-b'); topicsCache.items = null; stagesData = null; save(); render(); refreshContent(); return; }
     if (act === 'logout') { db().logout(); me = null; board2.rows = null; go('plan'); toast('خرجت من حسابك'); return; }
+    if (act === 'installApp') {
+      if (bip) { bip.prompt(); bip.userChoice && bip.userChoice.then(function () { bip = null; render(); }); return; }
+      var ios = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
+      var msg = ios
+        ? 'على الآيفون: اضغط زرار المشاركة (المربع اللي فيه سهم) تحت، وبعدين «إضافة إلى الشاشة الرئيسية».'
+        : 'من قايمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+      toast(msg);
+      return;
+    }
     if (act === 'setRole') {
       var uname = b.getAttribute('data-u'), rrole = b.getAttribute('data-r');
       db().setRole(uname, rrole).then(function (r) {
