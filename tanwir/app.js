@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '680e2e8834';
+  var BUILD = '89dd9da1b6';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -347,18 +347,77 @@
   }
 
   function quickSubjects() {
-    if (window.CURRICULUM) {
-      return window.CURRICULUM.subjects(state.branch || 'science').slice(0, 8).map(function (x) { return x.name; });
+    var seen = {}, out = [];
+    function add(n) {
+      var name = String(n || '').trim();
+      if (!name) return;
+      var k = normAr(name);
+      if (!k || seen[k]) return;
+      seen[k] = 1;
+      out.push(name);
     }
-    return ['رياضيات', 'فيزياء', 'كيمياء', 'أحياء', 'لغة عربية', 'لغة إنجليزية', 'تربية دينية', 'تاريخ'];
+    /* مواد المنصة الحقيقية أولًا (من نفس مصدر بنك الأسئلة) */
+    allQuestions().forEach(function (q) { if (branchAllowed(q.s)) add(q.s); });
+    if (window.CURRICULUM) {
+      window.CURRICULUM.subjects(state.branch || 'science').forEach(function (x) { add(x.name); });
+    }
+    return out.slice(0, 24);
+  }
+
+  /* ===== حقل تاريخ عربي: يوم / شهر / سنة ===== */
+  var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function dateField(opts) {
+    var value = String(opts.value || '');
+    var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    var y0 = parts ? parseInt(parts[1], 10) : 0, m0 = parts ? parseInt(parts[2], 10) : 0, d0 = parts ? parseInt(parts[3], 10) : 0;
+    var now = new Date();
+    var yearStart = now.getFullYear(), years = [];
+    for (var i = 0; i < 5; i++) years.push(yearStart + i);
+    if (y0 && years.indexOf(y0) < 0) years.push(y0);
+    years.sort();
+    var hidden = '<input type="hidden"' + (opts.id ? ' id="' + opts.id + '"' : '') + (opts.attr ? ' ' + opts.attr + '="' + esc(opts.attrValue) + '"' : '') + ' value="' + esc(value) + '">';
+    var days = '';
+    for (var d = 1; d <= 31; d++) days += '<option value="' + d + '"' + (d === d0 ? ' selected' : '') + '>' + d + '</option>';
+    var months = AR_MONTHS.map(function (n, i) { return '<option value="' + (i + 1) + '"' + ((i + 1) === m0 ? ' selected' : '') + '>' + n + '</option>'; }).join('');
+    var yrs = years.map(function (y) { return '<option value="' + y + '"' + (y === y0 ? ' selected' : '') + '>' + y + '</option>'; }).join('');
+    return '<div class="dfield ardate">' + hidden +
+      '<select class="dpart" data-part="d" aria-label="اليوم"><option value="">يوم</option>' + days + '</select>' +
+      '<select class="dpart" data-part="m" aria-label="الشهر"><option value="">شهر</option>' + months + '</select>' +
+      '<select class="dpart" data-part="y" aria-label="السنة"><option value="">سنة</option>' + yrs + '</select>' +
+      '<span class="decho">' + (value ? arDate(value) : 'يوم / شهر / سنة') + '</span></div>';
+  }
+
+  function bindDateFields() {
+    if (window.__dateBound) return;
+    window.__dateBound = true;
+    document.addEventListener('change', function (e) {
+      var sel = e.target;
+      if (!sel || !sel.classList || !sel.classList.contains('dpart')) return;
+      var wrap = sel.closest('.ardate');
+      if (!wrap) return;
+      var hidden = wrap.querySelector('input[type="hidden"]');
+      if (!hidden) return;
+      var d = wrap.querySelector('[data-part="d"]').value;
+      var m = wrap.querySelector('[data-part="m"]').value;
+      var y = wrap.querySelector('[data-part="y"]').value;
+      if (d && m && y) {
+        var dim = new Date(parseInt(y, 10), parseInt(m, 10), 0).getDate();
+        if (parseInt(d, 10) > dim) { d = String(dim); wrap.querySelector('[data-part="d"]').value = String(dim); }
+        hidden.value = y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2);
+      } else {
+        hidden.value = '';
+      }
+      var echo = wrap.querySelector('.decho');
+      if (echo) echo.textContent = hidden.value ? arDate(hidden.value) : 'يوم / شهر / سنة';
+      hidden.dispatchEvent(new Event('change', { bubbles: true }));
+    });
   }
 
   function draftRowsHTML() {
     return draft.map(function (r) {
       return '<div class="srow" data-row="' + r.id + '">' +
         '<input type="text" placeholder="اسم المادة" value="' + esc(r.name) + '" data-draft-name="' + r.id + '">' +
-        '<div class="dfield"><input type="date" lang="ar-EG" value="' + esc(r.exam) + '" data-draft-date="' + r.id + '" aria-label="تاريخ الامتحان (يوم/شهر/سنة)">' +
-        '<span class="decho">' + (r.exam ? arDate(r.exam) : 'يوم / شهر / سنة') + '</span></div>' +
+        dateField({ value: r.exam, attr: 'data-draft-date', attrValue: r.id }) +
         '<button class="del" type="button" data-act="delrow" data-id="' + r.id + '" aria-label="حذف">' +
         '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>' +
         '</button></div>';
@@ -513,8 +572,7 @@
     var rows = state.subjects.map(function (s) {
       return '<div class="subj-edit" data-sid="' + s.id + '">' +
         '<input type="text" value="' + esc(s.name) + '" data-edit-name="' + s.id + '" aria-label="اسم المادة" placeholder="اسم المادة">' +
-        '<div class="dfield"><input type="date" lang="ar-EG" value="' + esc(s.exam || '') + '" data-edit-date="' + s.id + '" aria-label="تاريخ الامتحان (يوم/شهر/سنة)">' +
-        '<span class="decho">' + (s.exam ? arDate(s.exam) : 'يوم / شهر / سنة') + '</span></div>' +
+        dateField({ value: s.exam || '', attr: 'data-edit-date', attrValue: s.id }) +
         '<button class="del" type="button" data-act="delSubject" data-id="' + s.id + '" aria-label="حذف المادة">' +
         '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>' +
         '</div>';
@@ -529,8 +587,7 @@
       '<div class="field"><span class="label">موادك وامتحاناتك</span>' + (rows || '<p class="tiny">مفيش مواد.</p>') + '</div>' +
       '<form class="srow" id="addSubjForm">' +
       '<input type="text" id="newSubjName" placeholder="مثال: الكيمياء" aria-label="مادة جديدة">' +
-      '<div class="dfield"><input type="date" id="newSubjDate" lang="ar-EG" aria-label="تاريخ الامتحان (يوم/شهر/سنة)">' +
-      '<span class="decho" id="newDateEcho">يوم / شهر / سنة</span></div>' +
+      dateField({ id: 'newSubjDate', value: '' }) +
       '<button class="del" type="submit" aria-label="إضافة" style="color:var(--accent)">' +
       '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>' +
       '</form>' +
@@ -605,6 +662,7 @@
   }
 
   function bindPlan() {
+    bindDateFields();
     $$('[data-draft-name]').forEach(function (inp) {
       inp.addEventListener('input', function () {
         var r = draft.find(function (x) { return x.id === inp.getAttribute('data-draft-name'); });
