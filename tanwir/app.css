@@ -769,3 +769,5 @@ html{scroll-padding-top:96px}
 .topic>summary{gap:10px}
 .topic>summary b{min-width:0}
 .topic>summary .tpage{white-space:nowrap}
+.idx-sub summary b .muted{margin-inline-start:10px}
+.idx-head b{display:inline-flex;gap:10px;align-items:baseline}
