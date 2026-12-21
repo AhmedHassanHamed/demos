@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '5848ec9e21';
+  var BUILD = '5bd242fcc1';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3064,16 +3064,51 @@
     return (el.scrollHeight - el.scrollTop - el.clientHeight) < 90;
   }
 
+  var REACTIONS = ['👍', '❤', '😂', '😮', '😢', '🙏'];
+
+  function sizeLabel(b) {
+    var n = Number(b) || 0;
+    if (n < 1024) return n + ' بايت';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + ' كيلو';
+    return (Math.round(n / (1024 * 1024) * 10) / 10) + ' ميجا';
+  }
+
+  function attachHTML(m) {
+    if (!m || !m.file_path) return '';
+    var isImg = /^image\//.test(m.file_type || '');
+    if (isImg) {
+      return '<button type="button" class="att-img-btn" data-act="openFile" data-path="' + esc(m.file_path) + '" data-type="' + esc(m.file_type) + '">' +
+        '<img class="att-img" src="' + esc(m.file_url || '') + '" alt="' + esc(m.file_name || 'صورة') + '" loading="lazy"></button>';
+    }
+    return '<button type="button" class="att-file" data-act="openFile" data-path="' + esc(m.file_path) + '" data-type="' + esc(m.file_type) + '">' +
+      '<span class="att-ic">📄</span><span class="att-meta"><b>' + esc(m.file_name || 'ملف') + '</b>' +
+      '<small>' + sizeLabel(m.file_size) + '</small></span></button>';
+  }
+
+  function reactionsHTML(m, kind) {
+    var rs = m.reactions || [];
+    var mine = false;
+    rs.forEach(function (r) { if (r.mine) mine = true; });
+    var chips = rs.map(function (r) {
+      return '<button type="button" class="rx' + (r.mine ? ' on' : '') + '" data-act="reactPick" data-kind="' + kind + '" data-id="' + m.id + '" data-emoji="' + r.e + '">' + r.e + '<b>' + r.n + '</b></button>';
+    }).join('');
+    return '<div class="rx-row">' + chips +
+      '<button type="button" class="rx-add" data-act="reactOpen" data-kind="' + kind + '" data-id="' + m.id + '" aria-label="علّق على الرسالة">😊+</button></div>';
+  }
+
   function chatRow(m) {
     var staff = me && isStaff(me);
     var mine = me && m.username === me.username;
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '">' +
       avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm') +
       '<div class="cm-body"><div class="cm-top"><b>' + esc(m.display_name) + '</b>' + roleBadge(m.role) +
-      '<span class="cm-time">' + timeOf(m.created_at) + '</span>' +
       (staff ? '<button class="cm-del" type="button" data-act="chatDel" data-id="' + m.id + '" aria-label="حذف الرسالة" title="حذف الرسالة">' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>' : '') +
-      '</div><p>' + esc(m.body) + '</p></div></div>';
+      '</div>' +
+      '<div class="bubble"><div class="bubble-in">' + attachHTML(m) +
+      (m.body ? '<p dir="auto">' + esc(m.body) + '</p>' : '') +
+      '<span class="cm-time">' + timeOf(m.created_at) + '</span></div></div>' +
+      reactionsHTML(m, 'chat') + '</div></div>';
   }
 
   function chatHTML() {
@@ -3192,6 +3227,7 @@
       '</div>' +
       '<form class="chat-form" id="dmForm" autocomplete="off">' +
       '<textarea id="dmInput" rows="1" maxlength="400" placeholder="اكتب رسالة لـ' + esc(peerName) + '…" enterkeyhint="send"></textarea>' +
+      '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="dmInput" aria-label="إيموجي">😊</button>' +
       '<button class="btn primary" type="submit">إرسال</button></form>' +
       '<p class="tiny" style="margin-top:6px">محادثة خاصة بينك وبين ' + esc(peerName) + '. ممنوع السب أو نشر أرقام تليفون.</p></div>';
     return html;
@@ -3201,11 +3237,14 @@
     var mine = m.f === (me && me.username);
     var av = mine ? ((me && me.avatar_url) || '') : (m.avatar_url || chat.peerAvatar || '');
     var avName = mine ? ((me && me.display_name) || 'أنا') : (chat.peerDisplay || chat.peer);
-    return '<div class="chat-msg' + (mine ? ' mine' : '') + '">' +
+    return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '">' +
       avatarHTML({ display_name: avName, avatar_url: av }, 'av sm') +
       '<div class="cm-body"><div class="cm-top">' +
-      '<b>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer)) + '</b>' +
-      '<span class="cm-time">' + timeOf(m.at) + '</span></div><p>' + esc(m.b) + '</p></div></div>';
+      '<b>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer)) + '</b></div>' +
+      '<div class="bubble"><div class="bubble-in">' + attachHTML(m) +
+      (m.b ? '<p dir="auto">' + esc(m.b) + '</p>' : '') +
+      '<span class="cm-time">' + timeOf(m.at) + '</span></div></div>' +
+      reactionsHTML(m, 'dm') + '</div></div>';
   }
 
   function globalRoomHTML(staff) {
@@ -3224,6 +3263,7 @@
     } else {
       html += '<form class="chat-form" id="chatForm" autocomplete="off">' +
         '<textarea id="chatInput" rows="1" maxlength="400" placeholder="اكتب رسالة…" enterkeyhint="send"></textarea>' +
+        '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="chatInput" aria-label="إيموجي">😊</button>' +
         '<button class="btn primary" type="submit">إرسال</button></form>' +
         '<p class="tiny" style="margin-top:6px">ممنوع السب، أو نشر أرقام تليفون، أو بيانات شخصية. الإدارة بتحذف اللي يخرج عن القواعد.</p>';
     }
@@ -3304,6 +3344,63 @@
         if (chatPublicVisible()) markChatRead();
       }
     });
+  }
+
+  /* ===== إيموجي + تعليقات على الرسايل ===== */
+  var EMOJIS = ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','😉','😍','🥰','😘','😗','😋','😜','🤪','🤨','🧐','🤓','😎','🥳',
+    '😏','😒','😞','😔','😟','😕','🙁','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤗','🤔','🤭','🤫','😴','🤤',
+    '👍','👎','👌','✌','🤞','🤝','👏','🙌','🙏','💪','❤','🧡','💛','💚','💙','💜','🖤','💔','✨','🔥','🎉','⭐','📚','✏'];
+
+  function emojiPanel() {
+    var p = document.getElementById('emojiPanel');
+    if (p) return p;
+    p = document.createElement('div');
+    p.id = 'emojiPanel';
+    p.className = 'emoji-panel';
+    p.style.display = 'none';
+    p.innerHTML = EMOJIS.map(function (e) {
+      return '<button type="button" class="em" data-act="emojiPut" data-e="' + e + '">' + e + '</button>';
+    }).join('');
+    document.body.appendChild(p);
+    return p;
+  }
+
+  function openEmoji(target) {
+    var p = emojiPanel();
+    var open = p.style.display === 'none';
+    p.dataset.target = target || 'chatInput';
+    if (!open) { p.style.display = 'none'; return; }
+    var ta = document.getElementById(p.dataset.target);
+    var h = ta ? ta.getBoundingClientRect().top : (window.innerHeight - 60);
+    p.style.bottom = Math.max(70, window.innerHeight - h + 8) + 'px';
+    p.style.display = 'grid';
+  }
+
+  function putEmoji(e) {
+    var p = emojiPanel();
+    var ta = document.getElementById(p.dataset.target || 'chatInput');
+    if (!ta) return;
+    ta.focus();
+    var a = ta.selectionStart == null ? ta.value.length : ta.selectionStart;
+    var b2 = ta.selectionEnd == null ? ta.value.length : ta.selectionEnd;
+    ta.value = ta.value.slice(0, a) + e + ta.value.slice(b2);
+    try { ta.selectionStart = ta.selectionEnd = a + e.length; } catch (err) {}
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function reactPicker(id, kind, anchor) {
+    var old = document.getElementById('reactPick');
+    if (old) old.remove();
+    var p = document.createElement('div');
+    p.id = 'reactPick';
+    p.className = 'react-pick';
+    p.innerHTML = REACTIONS.map(function (e) {
+      return '<button type="button" data-act="reactPick" data-kind="' + kind + '" data-id="' + id + '" data-emoji="' + e + '">' + e + '</button>';
+    }).join('');
+    document.body.appendChild(p);
+    var r = anchor.getBoundingClientRect();
+    p.style.top = Math.max(8, r.top - 48) + 'px';
+    p.style.left = Math.max(8, Math.min(window.innerWidth - 232, r.left - 30)) + 'px';
   }
 
   function paintChat() {
@@ -4112,6 +4209,20 @@
     }
     if (act === 'closeDm') { chat.peer = null; chat.peerDisplay = ''; chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false; loadThreads(); render(); return; }
     if (act === 'avatarPick') { if (!me) { toast('سجّل دخول الأول'); return; } pickAvatar(); return; }
+    if (act === 'emojiOpen') { openEmoji(b.getAttribute('data-target')); return; }
+    if (act === 'emojiPut') { putEmoji(b.getAttribute('data-e')); return; }
+    if (act === 'reactOpen') { reactPicker(b.getAttribute('data-id'), b.getAttribute('data-kind'), b); return; }
+    if (act === 'reactPick') {
+      var rid = parseInt(b.getAttribute('data-id'), 10);
+      var rkind = b.getAttribute('data-kind');
+      var remo = b.getAttribute('data-emoji');
+      var pk = document.getElementById('reactPick'); if (pk) pk.remove();
+      var call = rkind === 'dm' ? db().dmReact(rid, remo) : db().chatReact(rid, remo);
+      Promise.resolve(call).then(function () {
+        if (rkind === 'dm') loadDm(0); else fetchChat(false);
+      });
+      return;
+    }
     if (act === 'chatDel') {
       var cid = parseInt(b.getAttribute('data-id'), 10);
       db().chatDelete(cid).then(function (r) {
@@ -4624,6 +4735,14 @@
     setInterval(function () { if (!document.hidden) check(false); }, 300000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(false); });
   })();
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var ep = document.getElementById('emojiPanel');
+    if (ep && ep.style.display !== 'none' && !ep.contains(t) && !(t.closest && t.closest('[data-act=emojiOpen]'))) ep.style.display = 'none';
+    var rp = document.getElementById('reactPick');
+    if (rp && !rp.contains(t) && !(t.closest && t.closest('[data-act=reactOpen]'))) rp.remove();
+  }, true);
 
   document.getElementById('profileBtn').addEventListener('click', function () { go('profile'); });
 
