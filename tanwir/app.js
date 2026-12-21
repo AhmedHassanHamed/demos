@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '3950caa310';
+  var BUILD = 'f1c4617068';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3130,14 +3130,22 @@
     return (Math.round(n / (1024 * 1024) * 10) / 10) + ' ميجا';
   }
 
+  function fileUrl(m) {
+    if (!m) return '';
+    if (m.file_url) return m.file_url;
+    if (!m.file_path) return '';
+    var base = (window.TanwirDB && window.TanwirDB.baseUrl) || '';
+    return base + '/storage/v1/object/public/tanwir-chat/' + m.file_path;
+  }
+
   function attachHTML(m) {
     if (!m || !m.file_path) return '';
     var isImg = /^image\//.test(m.file_type || '');
     if (isImg) {
-      return '<button type="button" class="att-img-btn" data-act="openFile" data-path="' + esc(m.file_path) + '" data-type="' + esc(m.file_type) + '">' +
-        '<img class="att-img" src="' + esc(m.file_url || '') + '" alt="' + esc(m.file_name || 'صورة') + '" loading="lazy"></button>';
+      return '<button type="button" class="att-img-btn" data-act="openFile" data-url="' + esc(fileUrl(m)) + '">' +
+        '<img class="att-img" src="' + esc(fileUrl(m)) + '" alt="' + esc(m.file_name || 'صورة') + '" loading="lazy"></button>';
     }
-    return '<button type="button" class="att-file" data-act="openFile" data-path="' + esc(m.file_path) + '" data-type="' + esc(m.file_type) + '">' +
+    return '<button type="button" class="att-file" data-act="openFile" data-url="' + esc(fileUrl(m)) + '">' +
       '<span class="att-ic">📄</span><span class="att-meta"><b>' + esc(m.file_name || 'ملف') + '</b>' +
       '<small>' + sizeLabel(m.file_size) + '</small></span></button>';
   }
@@ -3321,6 +3329,8 @@
       html += '<form class="chat-form" id="chatForm" autocomplete="off">' +
         '<textarea id="chatInput" rows="1" maxlength="400" placeholder="اكتب رسالة…" enterkeyhint="send"></textarea>' +
         '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="chatInput" aria-label="إيموجي">😊</button>' +
+        '<button class="emoji-btn" type="button" data-act="chatAttach" aria-label="إرفاق صورة أو ملف">📎</button>' +
+        '<input type="file" id="chatFile" accept="image/*,application/pdf,.doc,.docx,.txt" style="display:none">' +
         '<button class="btn primary" type="submit">إرسال</button></form>' +
         '<p class="tiny" style="margin-top:6px">ممنوع السب، أو نشر أرقام تليفون، أو بيانات شخصية. الإدارة بتحذف اللي يخرج عن القواعد.</p>';
     }
@@ -3556,6 +3566,27 @@
         if (r.error === 'no_session') { toast('سجّل دخول تاني عشان تبعت'); return; }
         if (r.error) { toast('الرسالة مبعتتش'); inp.value = txt; return; }
         loadDm(chat.dmLast);
+      });
+    });
+    var cfInp = document.getElementById('chatFile');
+    if (cfInp) cfInp.addEventListener('change', function () {
+      var file = cfInp.files && cfInp.files[0];
+      cfInp.value = '';
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) { toast('أقصى حجم ٨ ميجا'); return; }
+      if (!/^(image\/|application\/pdf$|text\/plain$|application\/msword$|application\/vnd\.openxmlformats)/.test(file.type || '')) { toast('النوع ده مش مدعوم — صور أو PDF أو Word'); return; }
+      var inp = $('#chatInput');
+      var txt = inp ? (inp.value || '').trim() : '';
+      toast('بنرفع الملف…');
+      var ext = (file.name.split('.').pop() || 'bin').toLowerCase().slice(0, 5);
+      var path = 'c/' + ((me && me.username) || 'u') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+      db().chatUpload(file, path).then(function (up) {
+        if (!up || up.error) { toast('الملف مرفعش — جرّب تاني'); return; }
+        db().chatSend(txt, { path: up.path, name: file.name, type: file.type, size: file.size }).then(function (r) {
+          if (!r || r.error) { toast('الملف اترفع بس الرسالة مبعتتش'); return; }
+          if (inp) { inp.value = ''; inp.style.height = ''; }
+          fetchChat(false);
+        });
       });
     });
     var f = $('#chatForm');
@@ -4556,6 +4587,8 @@
     if (act === 'examNext') { saveEssay(); examAsk = null; if (examRun.i < examRun.exam.questions.length - 1) { examRun.i++; render(); } return; }
     if (act === 'examPrev') { saveEssay(); examAsk = null; if (examRun.i > 0) { examRun.i--; render(); } return; }
     if (act === 'askAboutQ') { askAboutExamQ(); return; }
+    if (act === 'chatAttach') { var cf = document.getElementById('chatFile'); if (cf) cf.click(); return; }
+    if (act === 'openFile') { var u = b.getAttribute('data-url'); if (u) window.open(u, '_blank', 'noopener'); return; }
     if (act === 'examSubmit') { submitExam(false); return; }
     if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { stopExamTimer(); examRun = null; render(); } return; }
     if (act === 'startQuiz') { startQuiz(b.getAttribute('data-sid'), b.getAttribute('data-ch') || '', null); return; }
