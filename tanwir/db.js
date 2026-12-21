@@ -441,6 +441,19 @@
     /* ---------- الشات ---------- */
     chatState: function () { return rpc('tanwir_chat_open', {}); },
 
+    dmThreads: function () {
+      if (!api.session) return Promise.resolve([]);
+      return rpc('tanwir_dm_threads', { p_token: api.session.token });
+    },
+    dmThread: function (peer, since) {
+      if (!api.session) return Promise.resolve([]);
+      return rpc('tanwir_dm_thread', { p_token: api.session.token, p_peer: peer, p_since: since || 0 });
+    },
+    dmSend: function (peer, body) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_dm_send', { p_token: api.session.token, p_to: peer, p_body: body });
+    },
+
     chatList: function (since) { return rpc('tanwir_chat_list', { p_since: since || 0 }); },
 
     chatSend: function (body) {
