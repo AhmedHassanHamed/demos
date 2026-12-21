@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'd40967e63b';
+  var BUILD = '8b5a5f441b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -817,6 +817,7 @@
       '<div class="qtop" style="margin-top:8px"><span class="qmeta">سؤال ' + (examRun.i + 1) + ' من ' + e.questions.length + '</span>' +
       '<span class="qmeta">' + (e.marks ? 'الدرجة ' + e.marks : '') + '</span></div>' +
       '<p class="qtext">' + esc(q.q || q.text) + '</p>' +
+      (pageLabel(q.page) ? '<p class="tiny qpage">' + esc(pageLabel(q.page)) + '</p>' : '') +
       (isChoice(q)
         ? '<div class="opts">' + q.o.map(function (o, i) {
             return '<button class="opt" type="button" data-act="examPick" data-i="' + i + '" aria-pressed="' + (ans === i) + '">' +
@@ -1577,6 +1578,13 @@
         if (view === 'quiz' || view === 'materials' || view === 'stages' || view === 'admin' || view === 'assistant' || view === 'plan') render();
       }).catch(function () {});
     } catch (e) {}
+  }
+
+  function pageLabel(pg) {
+    var v = String(pg || '').trim();
+    if (!v) return '';
+    if (/^[0-9\u0660-\u0669\u06F0-\u06F9\-–\s]+$/.test(v)) return 'ص ' + v;
+    return v;
   }
 
   function remoteMaterials() {
@@ -3168,6 +3176,7 @@
       '<span class="qmeta">' + diffPill(r.difficulty) + ' · سؤال ' + (r.i + 1) + ' من ' + r.questions.length + '</span></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="qtext">' + esc(q.q) + '</p>' +
+      (pageLabel(q.page) ? '<p class="tiny qpage">' + esc(pageLabel(q.page)) + '</p>' : '') +
       '<div class="opts">' + (q.options || []).map(function (o, i) {
         return '<button class="opt" type="button" data-act="stagePick" data-i="' + i + '" aria-pressed="' + (ans === i) + '">' +
           '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span>' + esc(o) + '</span></button>';
