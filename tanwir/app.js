@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '14d2d4f088';
+  var BUILD = '72127e9a5d';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2189,6 +2189,9 @@
         authBusy = false;
         if (!r || r.offline) { if (msg) msg.textContent = 'مش قادر أوصل للسيرفر دلوقتي — جرّب تاني.'; return; }
         if (r.error === 'taken') { if (msg) msg.textContent = 'اسم المستخدم ده متاخد، جرّب غيره.'; return; }
+        if (r.error === 'device_limit') { if (msg) msg.textContent = 'الجهاز ده عمل 3 حسابات في آخر 24 ساعة. جرّب تاني بكرة أو كمّل بحسابك.'; return; }
+        if (r.error === 'signup_busy') { if (msg) msg.textContent = 'الموقع زحمة دلوقتي. استنى دقيقتين وجرّب تاني.'; return; }
+        if (r.error === 'banned') { if (msg) msg.textContent = 'الاسم ده موقوف. كلّم المشرف.'; return; }
         if (r.error) { if (msg) msg.textContent = 'حصل خطأ: ' + r.error; return; }
         me = r; refreshMe();
         recoveryCode = code;
@@ -2209,6 +2212,7 @@
       if (r.error === 'not_allowed') { toast('مش من صلاحياتك'); return; }
       if (r.error === 'no_user') { toast('مفيش حساب بالاسم ده'); return; }
       if (r.error) { toast('حصل خطأ: ' + r.error); return; }
+      logAct('recovery', username);
       recoveryCode = code;
       toast('كود جديد لـ ' + username + ' — انسخه وابعتهوله');
       go('recovery');
@@ -2262,6 +2266,38 @@
     return html + '</div>';
   }
 
+  function logAct(action, target, detail) {
+    try { if (window.TanwirDB) window.TanwirDB.log(action, target, detail); } catch (e) {}
+  }
+
+  var LOG_LABEL = {
+    ban: 'إيقاف حساب', unban: 'فك الإيقاف', role: 'تغيير صلاحية', config: 'تعديل قواعد المنصة',
+    subject_hide: 'إخفاء مادة', subject_show: 'إظهار مادة', chat_del: 'حذف رسالة',
+    chat_toggle: 'فتح/قفل الشات', avatar_clear: 'مسح صورة', rating_del: 'حذف تقييم',
+    mat_del: 'حذف ملخص', plan: 'تغيير باقة', subs: 'الاشتراكات', recovery: 'كود استرجاع جديد'
+  };
+
+  function adminLogHTML() {
+    if (!admin.log && !admin.logLoading) {
+      admin.logLoading = true;
+      db().adminLog(120).then(function (r) {
+        admin.logLoading = false;
+        admin.log = Array.isArray(r) ? r : [];
+        if (view === 'admin') render();
+      });
+    }
+    var html = '<div class="note idx-note"><div><b>سجل الحركات</b><span>كل تغيير من لوحة المشرف بيتسجل هنا: مين عمله، على إيه، وإمتى.</span></div></div>';
+    var items = admin.log || [];
+    if (!items.length) return html + '<p class="tiny">' + (admin.logLoading ? 'بيحمّل…' : 'مفيش حركات مسجلة لسه.') + '</p>';
+    return html + '<div class="card admin-list">' + items.map(function (x) {
+      var lbl = LOG_LABEL[x.action] || x.action || '';
+      var when = '';
+      try { when = new Date(x.at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { when = x.at || ''; }
+      return '<div class="arow"><b>' + esc(lbl) + (x.target ? ' · ' + esc(x.target) : '') + '</b>' +
+        '<small>' + esc(x.actor || '') + (x.role ? ' · ' + esc(x.role) : '') + ' · ' + esc(when) + '</small></div>';
+    }).join('') + '</div>';
+  }
+
   function adminHTML() {
     if (!me) return '<section class="block"><div class="empty"><b>محتاج تسجيل دخول</b><p>لوحة المشرف للحساب بتاع أحمد بس.</p><button class="btn primary" type="button" data-act="goProfile" style="margin-top:12px">تسجيل الدخول</button></div></section>';
     if (!admin.loaded) loadAdmin();
@@ -2276,10 +2312,13 @@
       '<button type="button" data-act="adminTab" data-t="c" aria-pressed="' + (admin.tab === 'c') + '">الشات</button>' +
       '<button type="button" data-act="adminTab" data-t="g" aria-pressed="' + (admin.tab === 'g') + '">قواعد المنصة</button>' +
       '<button type="button" data-act="adminTab" data-t="p" aria-pressed="' + (admin.tab === 'p') + '">الاشتراكات</button>' +
-      '<button type="button" data-act="adminTab" data-t="v" aria-pressed="' + (admin.tab === 'v') + '">المواد' + (hiddenSubjects().length ? ' (' + hiddenSubjects().length + ' مخفية)' : '') + '</button></div>';
+      '<button type="button" data-act="adminTab" data-t="v" aria-pressed="' + (admin.tab === 'v') + '">المواد' + (hiddenSubjects().length ? ' (' + hiddenSubjects().length + ' مخفية)' : '') + '</button>' +
+      '<button type="button" data-act="adminTab" data-t="l" aria-pressed="' + (admin.tab === 'l') + '">السجل</button></div>';
 
     if (admin.tab === 'v') {
       html += adminSubjectsHTML();
+    } else if (admin.tab === 'l') {
+      html += adminLogHTML();
     } else if (admin.tab === 's') {
       if (!admin.stats) {
         db().stats().then(function (r) {
@@ -3422,6 +3461,7 @@
         if (!r || r.error) { toast('مش قادر أحذف'); return; }
         chat.items = chat.items.filter(function (m) { return m.id !== cid; });
         if (admin.chat) admin.chat = admin.chat.filter(function (m) { return m.id !== cid; });
+        logAct('chat_del', String(cid));
         toast('الرسالة اتحذفت');
         render();
       });
@@ -3433,6 +3473,7 @@
         if (!r || r.error) { toast('مش قادر أغيّر الحالة'); return; }
         admin.chat_open = wantOpen;
         chat.open = wantOpen; chat.stateKnown = true;
+        logAct('chat_toggle', wantOpen ? 'open' : 'closed');
         toast(wantOpen ? 'الشات اتفتح' : 'الشات اتقفل');
         render();
       });
@@ -3458,6 +3499,7 @@
       db().clearAvatar(cu).then(function (r) {
         if (!r || r.error) { toast('مش قادر أمسح الصورة'); return; }
         toast('الصورة اتشالت');
+        logAct('avatar_clear', cu);
         admin.loaded = false;
         admin.users = null;
         loadAdmin();
@@ -3514,6 +3556,7 @@
       db().deleteRating(b.getAttribute('data-id')).then(function (r) {
         if (!r || r.offline || r.error) { toast('مش قادر أحذف دلوقتي'); return; }
         admin.ratings = null; toast('اتحذف'); render();
+        logAct('rating_del', b.getAttribute('data-id') || '');
       });
       return;
     }
@@ -3620,13 +3663,14 @@
     if (act === 'subsToggle') {
       var on = b.getAttribute('data-on') === '1';
       db().adminSetSubs(api.session.token, on).then(function (r) {
-        if (r && !r.error) { subs.enabled = on; if (!on) subs.plans = null; toast(on ? 'الاشتراكات اتفعّلت' : 'الاشتراكات اتقفلت'); render(); }
+        if (r && !r.error) { subs.enabled = on; if (!on) subs.plans = null; logAct('subs', on ? 'on' : 'off'); toast(on ? 'الاشتراكات اتفعّلت' : 'الاشتراكات اتقفلت'); render(); }
         else toast('مش قادر أغيّر الحالة');
       });
       return;
     }
     if (act === 'setPlan') {
       db().adminSetPlan(api.session.token, b.getAttribute('data-u'), b.getAttribute('data-p'), 30).then(function (r) {
+        if (r && !r.error) logAct('plan', b.getAttribute('data-u') + ':' + b.getAttribute('data-p'));
         toast(r && !r.error ? 'الباقة اتظبطت' : 'مش قادر أظبط الباقة');
       });
       return;
