@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'b52dd8ae8b';
+  var BUILD = '015f0a6fa6';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -325,13 +325,14 @@
       '<p>اكتب موادك وتاريخ امتحان كل مادة، وحدد ساعات المذاكرة في اليوم. بعد كده الخطة تتظبط لوحدها كل يوم، ولو تأخرت بتتوزع من جديد.</p>' +
       '<div class="branch-pick">' +
       '<button type="button" class="branch' + (state.branch === 'science' ? ' on' : '') + '" data-act="branch" data-b="science">' +
-      '<b>علمي</b><span>رياضيات · فيزياء · كيمياء · فقه حنفي</span></button>' +
+      '<b>علمي</b><span>رياضيات · فيزياء · كيمياء</span></button>' +
       '<button type="button" class="branch' + (state.branch === 'arts' ? ' on' : '') + '" data-act="branch" data-b="arts">' +
-      '<b>أدبي</b><span>فقه مالكي · وباقي المواد مشتركة</span></button>' +
+      '<b>أدبي</b><span>منطق · عروض · جغرافيا</span></button>' +
       '</div>' +
       '<div class="quick">' +
-      quickSubjects().map(function (n) {
-        return '<button class="qbtn" type="button" data-act="quick" data-name="' + n + '">+ ' + n + '</button>';
+      quickSubjects().map(function (s) {
+        return '<button class="qbtn' + (s.soon ? ' soon' : '') + '" type="button" data-act="quick" data-name="' + esc(s.name) + '"' +
+          (s.soon ? ' disabled title="المحتوى جاي قريب"' : '') + '>+ ' + esc(s.name) + (s.soon ? ' <i>قريبًا</i>' : '') + '</button>';
       }).join('') +
       '</div>' +
       '<div class="draft-head"><span>اسم المادة</span><span>تاريخ الامتحان</span><span></span></div>' +
@@ -365,22 +366,23 @@
   function madhabFirst(list) { return madhabFirstBy(list, null); }
 
   function quickSubjects() {
-    var seen = {}, out = [];
-    function add(n) {
-      var name = String(n || '').trim();
-      if (!name) return;
-      var k = normAr(name);
-      if (!k || seen[k]) return;
-      seen[k] = 1;
-      out.push(name);
+    /* كل مواد الفرع من خريطة المواد، واللي لسه ملهاش محتوى بيظهر «قريبًا» */
+    var map = window.__branchMap || {};
+    var has = {};
+    allQuestions().forEach(function (q) { if (!q.seed && q.s) has[normAr(q.s)] = 1; });
+    ((window.__content && window.__content.materials) || []).forEach(function (m) { if (m && m.subject) has[normAr(m.subject)] = 1; });
+    var ready = [], soon = [];
+    Object.keys(map).forEach(function (n) {
+      if (!branchAllowed(n) || isHiddenSubject(n)) return;
+      (has[normAr(n)] ? ready : soon).push({ name: n, soon: !has[normAr(n)] });
+    });
+    var all = ready.concat(soon);
+    if (!all.length) {
+      allQuestions().forEach(function (q) {
+        if (!q.seed && branchAllowed(q.s) && !isHiddenSubject(q.s)) all.push({ name: q.s, soon: false });
+      });
     }
-    /* مواد المنصة الحقيقية بس (نفس مصدر بنك الأسئلة) — من غير مواد مكررة أو مواد العيّنة */
-    allQuestions().forEach(function (q) { if (!q.seed && branchAllowed(q.s) && !isHiddenSubject(q.s)) add(q.s); });
-    if (!out.length) {
-      var map = window.__branchMap || {};
-      Object.keys(map).forEach(function (n) { if (branchAllowed(n) && !isHiddenSubject(n)) add(n); });
-    }
-    return madhabFirst(out).slice(0, 24);
+    return madhabFirstBy(all, function (x) { return x.name; }).slice(0, 30);
   }
 
   /* ===== حقل تاريخ عربي: يوم / شهر / سنة ===== */
@@ -395,21 +397,26 @@
     if (y0 && years.indexOf(y0) < 0) years.push(y0);
     years.sort();
     var hidden = '<input type="hidden"' + (opts.id ? ' id="' + opts.id + '"' : '') + (opts.attr ? ' ' + opts.attr + '="' + esc(opts.attrValue) + '"' : '') + ' value="' + esc(value) + '">';
-    var days = '';
-    for (var d = 1; d <= 31; d++) days += '<option value="' + d + '"' + (d === d0 ? ' selected' : '') + '>' + d + '</option>';
-    var months = AR_MONTHS.map(function (n, i) { return '<option value="' + (i + 1) + '"' + ((i + 1) === m0 ? ' selected' : '') + '>' + n + '</option>'; }).join('');
-    var yrs = years.map(function (y) { return '<option value="' + y + '"' + (y === y0 ? ' selected' : '') + '>' + y + '</option>'; }).join('');
     return '<div class="dfield ardate">' + hidden +
-      '<select class="dpart" data-part="d" aria-label="اليوم"><option value="">يوم</option>' + days + '</select>' +
-      '<select class="dpart" data-part="m" aria-label="الشهر"><option value="">شهر</option>' + months + '</select>' +
-      '<select class="dpart" data-part="y" aria-label="السنة"><option value="">سنة</option>' + yrs + '</select>' +
-      '<span class="decho">' + (value ? arDate(value) : 'يوم / شهر / سنة') + '</span></div>';
+      '<input type="date" class="date-one" value="' + esc(value) + '" min="2026-01-01" max="2032-12-31" aria-label="تاريخ الامتحان">' +
+      '<span class="decho">' + (value ? arDate(value) : '') + '</span></div>';
   }
 
   function bindDateFields() {
     if (window.__dateBound) return;
     window.__dateBound = true;
     document.addEventListener('change', function (e) {
+      var one = e.target;
+      if (one && one.classList && one.classList.contains('date-one')) {
+        var w = one.closest('.ardate');
+        var h = w && w.querySelector('input[type="hidden"]');
+        if (!h) return;
+        h.value = /^\d{4}-\d{2}-\d{2}$/.test(one.value) ? one.value : '';
+        var ec = w.querySelector('.decho');
+        if (ec) ec.textContent = h.value ? arDate(h.value) : '';
+        h.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+      }
       var sel = e.target;
       if (!sel || !sel.classList || !sel.classList.contains('dpart')) return;
       var wrap = sel.closest('.ardate');
