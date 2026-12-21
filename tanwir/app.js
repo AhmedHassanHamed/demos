@@ -47,7 +47,7 @@
 
   /* ============ storage ============ */
   var KEY = 'muzakara.v1';
-  var COLORS = ['#3B5BA5', '#B98A38', '#8A5CB8', '#3A85A8', '#C2650F', '#A2597C', '#5E8FA3', '#5B6FBF'];
+  var COLORS = ['#8C3A46', '#B0863C', '#6E4E86', '#3F7A6E', '#A85A2E', '#7A4B6B', '#5C6E8C', '#9A6A3A'];
   var memory = null;
 
   function blank() {
@@ -265,7 +265,7 @@
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     if (typeof window.applyBrand === 'function') window.applyBrand(dark ? 'dark' : 'light');
     var meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.setAttribute('content', dark ? '#0A0F1E' : '#1E2A5A');
+    if (meta) meta.setAttribute('content', dark ? '#140F10' : '#6E1F2E');
   }
   /* ============ plan view ============ */
   var draft = [{ id: uid(), name: '', exam: '' }];
@@ -598,9 +598,8 @@
       '<div class="field"><label for="o4">الاختيار 4</label><input type="text" id="o4" required></div></div>' +
       '<div class="field"><label for="qCorrect">الإجابة الصحيحة</label><select id="qCorrect"><option value="0">الاختيار 1</option><option value="1">الاختيار 2</option><option value="2">الاختيار 3</option><option value="3">الاختيار 4</option></select></div>' +
       '<div class="field"><label for="qWhy">شرح قصير (اختياري)</label><input type="text" id="qWhy" placeholder="ليه دي الإجابة الصح؟"></div>' +
-      '<div class="row"><button class="btn primary" type="submit">احفظ السؤال</button>' +
-      '<button class="btn ghost" type="button" data-act="importQ">استيراد JSON</button></div>' +
-      '</form></details>';
+      '<div class="row"><button class="btn primary" type="submit">احفظ السؤال</button></div>' +
+      '</form></details>' + bulkHTML('local');
   }
 
   function quizRunHTML() {
@@ -830,7 +829,130 @@
     return html;
   }
 
+  /* ---------- استيراد أسئلة دفعة واحدة ---------- */
+  function bulkTemplateJSON() {
+    return JSON.stringify([
+      { subject: 'الفيزياء', chapter: 'الباب الأول', q: 'اكتب نص السؤال هنا', options: ['اختيار 1', 'اختيار 2', 'اختيار 3', 'اختيار 4'], correct: 0, why: 'شرح قصير ليه دي الإجابة الصح' },
+      { subject: 'الكيمياء', chapter: 'الباب الثاني', q: 'سؤال تاني', options: ['أ', 'ب', 'ج', 'د'], correct: 'B' }
+    ], null, 2);
+  }
+  function downloadBulkTemplate() {
+    var blob = new Blob([bulkTemplateJSON()], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'tanwir-questions-template.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('اتنزّل النموذج');
+  }
+  function resolveSubject(raw) {
+    var name = String(raw || '').trim();
+    if (!name) return null;
+    var CUR = window.CURRICULUM;
+    var id = '';
+    if (CUR && CUR.find && CUR.find(name)) id = name;
+    if (!id) id = subjectIdFor(name);
+    var display = name;
+    if (id && CUR && CUR.find) { var found = CUR.find(id); if (found) display = found.name; }
+    return { id: id || ('c_' + name.replace(/\s+/g, '-')), name: display };
+  }
+  function parseBulk(text) {
+    var arr;
+    try { arr = JSON.parse(text); } catch (e) { return { error: 'النص مش JSON صالح. اتأكد من الأقواس والفواصل.' }; }
+    if (!Array.isArray(arr)) arr = arr && arr.questions;
+    if (!Array.isArray(arr)) return { error: 'لازم يكون مصفوفة أسئلة [ { ... }, { ... } ].' };
+    var items = [], bad = [];
+    arr.forEach(function (it, i) {
+      if (!it || typeof it !== 'object') { bad.push(i + 1); return; }
+      var subj = resolveSubject(it.subject || it.s);
+      var q = String(it.q || it.question || '').trim();
+      var opts = (it.options || it.o || []).map(function (o) { return String(o).trim(); });
+      var correct = (it.correct != null) ? it.correct : it.a;
+      if (typeof correct === 'string') {
+        var m = correct.trim().toUpperCase();
+        var map = { A: 0, B: 1, C: 2, D: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+        correct = map[m];
+      }
+      correct = parseInt(correct, 10);
+      var chap = String(it.chapter || it.c || '').trim();
+      var why = String(it.why || it.w || '').trim();
+      if (!subj || !q || opts.length < 4 || opts.slice(0, 4).some(function (o) { return !o; }) || !(correct >= 0 && correct < 4)) { bad.push(i + 1); return; }
+      items.push({ sid: subj.id, subject: subj.name, chapter: chap || 'عام', q: q, options: opts.slice(0, 4), correct: correct, why: why });
+    });
+    return { items: items, bad: bad };
+  }
+  var bulkState = { mode: '', html: '', open: false };
+  function bulkHTML(mode) {
+    var id = mode === 'admin' ? 'bulkBoxA' : 'bulkBoxL';
+    var keep = bulkState.open && bulkState.mode === mode;
+    return '<details class="add-box bulk" id="' + id + '"' + (keep ? ' open' : '') + '><summary>' +
+      '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3.5v11m0 0 4-4m-4 4-4-4M5 20h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      'استيراد أسئلة دفعة واحدة (JSON)</summary>' +
+      '<form class="add-form card" data-bulk="' + mode + '">' +
+      '<p class="tiny">الصق مصفوفة JSON أو ارفع ملف .json. لكل سؤال: subject (اسم المادة) · chapter · q · options (٤ اختيارات) · correct (0-3 أو A-D) · why (اختياري).</p>' +
+      '<textarea name="bulkText" placeholder=\'[{"subject":"الفيزياء","chapter":"الباب الأول","q":"نص السؤال","options":["أ","ب","ج","د"],"correct":0}]\'></textarea>' +
+      '<div class="row"><input type="file" name="bulkFile" accept=".json,application/json">' +
+      '<button class="btn ghost" type="button" data-act="bulkTpl">نزّل نموذج</button>' +
+      '<button class="btn primary" type="submit">استورد</button></div>' +
+      '<div class="bulk-sum"' + (keep && bulkState.html ? '' : ' hidden') + '>' + (keep ? bulkState.html : '') + '</div>' +
+      '</form></details>';
+  }
+  function bulkSummary(ok, bad, total, extra) {
+    var txt = 'اتضاف <b>' + ok + '</b> سؤال من ' + total + '.';
+    if (bad && bad.length) txt += ' <span class="bad">اتخطى ' + bad.length + ' (سؤال رقم ' + bad.slice(0, 8).join('، ') + ')</span>.';
+    if (extra) txt += ' ' + extra;
+    return txt;
+  }
+  function runBulk(form) {
+    var mode = form.getAttribute('data-bulk');
+    var ta = form.querySelector('[name=bulkText]');
+    var sum = form.querySelector('.bulk-sum');
+    var parsed = parseBulk(ta.value || '');
+    if (parsed.error) { sum.hidden = false; sum.innerHTML = '<span class="bad">' + esc(parsed.error) + '</span>'; return; }
+    if (!parsed.items.length) { sum.hidden = false; sum.innerHTML = '<span class="bad">مفيش سؤال صالح في النص.</span>'; return; }
+    if (mode === 'admin') {
+      sum.hidden = false; sum.textContent = 'بيتحفظ… (' + parsed.items.length + ')';
+      var ok = 0, fail = 0;
+      var chain = Promise.resolve();
+      parsed.items.forEach(function (it) {
+        chain = chain.then(function () {
+          return db().saveQuestion({ subject: it.subject, chapter: it.chapter, q: it.q, options: it.options, correct: it.correct, why: it.why })
+            .then(function (r) { if (r && !r.offline && !r.error) ok++; else fail++; })
+            .catch(function () { fail++; });
+        });
+      });
+      chain.then(function () {
+        bulkState = { mode: 'admin', html: bulkSummary(ok, parsed.bad, parsed.items.length, fail ? 'وفشل ' + fail + ' في الحفظ.' : ''), open: true };
+        admin.loaded = false; loadAdmin(); refreshContent();
+        if (ok) toast('اتضاف ' + ok + ' سؤال');
+      });
+      return;
+    }
+    var added = 0;
+    parsed.items.forEach(function (it) {
+      state.custom.push({ id: 'c' + uid(), s: it.sid, sn: it.subject, c: it.chapter, q: it.q, o: it.options, a: it.correct, w: it.why });
+      added++;
+    });
+    save();
+    bulkState = { mode: 'local', html: bulkSummary(added, parsed.bad, parsed.items.length, 'محفوظة على جهازك.'), open: true };
+    toast('اتضاف ' + added + ' سؤال');
+    render();
+  }
+  function bindBulk() {
+    $$('form[data-bulk]').forEach(function (f) {
+      f.addEventListener('submit', function (e) { e.preventDefault(); runBulk(f); });
+      var file = f.querySelector('input[type=file]');
+      if (file) file.addEventListener('change', function () {
+        var fx = file.files && file.files[0];
+        if (!fx) return;
+        var rd = new FileReader();
+        rd.onload = function () { f.querySelector('[name=bulkText]').value = String(rd.result || ''); };
+        rd.readAsText(fx, 'utf-8');
+      });
+    });
+  }
+
   function bindQuiz() {
+    bindBulk();
     var f = $('#qForm');
     if (f) f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -980,18 +1102,38 @@
   /* ============ assistant (بحث محلي في محتوى الموقع) ============ */
   var chat = [];
 
+  /* مرادفات المواد — عشان «فيزيا» و«فيزياء» و«الفيزياء» يوصلوا لنفس المادة */
+  var SUBJ_ALIAS = {
+    'فيزيا': 'physics', 'فيزياء': 'physics', 'فزياء': 'physics',
+    'كيميا': 'chemistry', 'كيمياء': 'chemistry', 'كيمستري': 'chemistry',
+    'احياء': 'biology', 'احيا': 'biology', 'بايولوجي': 'biology',
+    'رياضه': 'math-pure', 'رياضيات': 'math-pure', 'ماث': 'math-pure', 'جبر': 'math-pure', 'هندسه': 'math-pure', 'تفاضل': 'math-pure', 'تكامل': 'math-pure', 'مثلثات': 'math-pure',
+    'تطبيقات': 'math-app', 'استاتيكا': 'math-app', 'ديناميكا': 'math-app', 'ميكانيكا': 'math-app',
+    'نحو': 'nahw', 'صرف': 'sarf', 'بلاغه': 'balagha', 'ادب': 'adab', 'نصوص': 'adab', 'مطالعه': 'mutalaa', 'انشاء': 'mutalaa', 'عروض': 'arud', 'قافيه': 'arud',
+    'فقه': 'fiqh', 'حديث': 'fiqh', 'تفسير': 'tafsir', 'توحيد': 'tawhid', 'فرق': 'firaq',
+    'منطق': 'mantiq', 'تاريخ': 'history', 'جغرافيا': 'geography', 'جغرافيه': 'geography', 'فلسفه': 'philosophy',
+    'مواطنه': 'citizenship', 'انجليزي': 'english', 'انجليزيه': 'english', 'فرنساوي': 'french', 'فرنسي': 'french'
+  };
+
   function normAr(t) {
     return String(t || '')
       .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
-      .replace(/[أإآٱ]/g, 'ا')
-      .replace(/ى/g, 'ي')
-      .replace(/ة/g, 'ه')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
       .replace(/[^\u0621-\u064A0-9a-zA-Z\s]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
       .toLowerCase();
   }
-  function tokens(t) { return normAr(t).split(' ').filter(function (w) { return w.length > 2; }); }
+  function bareWord(w) { return w.replace(/^\u0627\u0644/, ''); }
+  function tokens(t) {
+    return normAr(t).split(' ').map(bareWord).filter(function (w) { return w.length > 2; });
+  }
+  function hasAny(q, list) {
+    for (var i = 0; i < list.length; i++) if (q.indexOf(list[i]) >= 0) return true;
+    return false;
+  }
 
   function remoteMaterials() { return (window.__content && window.__content.materials) || []; }
   function remoteQuestions() {
@@ -1004,25 +1146,46 @@
     for (var i = 0; i < list.length; i++) if (list[i].id === sid) return list[i].name;
     return sid;
   }
+  function curriculumSubject(sid) {
+    return (window.CURRICULUM && window.CURRICULUM.find) ? window.CURRICULUM.find(sid) : null;
+  }
+  function subjectFromText(q) {
+    var keys = Object.keys(SUBJ_ALIAS);
+    for (var i = 0; i < keys.length; i++) {
+      if (q.indexOf(normAr(keys[i])) >= 0) return SUBJ_ALIAS[keys[i]];
+    }
+    var all = [];
+    if (window.CURRICULUM) all = window.CURRICULUM.branches.science.subjects.concat(window.CURRICULUM.branches.arts.subjects);
+    for (var j = 0; j < all.length; j++) {
+      var n = normAr(all[j].name);
+      if (n && q.indexOf(n) >= 0) return all[j].id;
+    }
+    return '';
+  }
 
   function planAnswer() {
     var today = todayStr();
     var list = sessionsFor(today);
-    if (!list.length) return { text: 'مفيش جلسات مسجلة النهاردة — ضيف موادك وتاريخ امتحاناتك من تبويب الخطة الأول.' };
+    if (!list.length) return {
+      text: 'لسه مفيش خطة للنهاردة. افتح تبويب الخطة، اكتب موادك وتواريخ امتحاناتك، واضغط «ابنِ الخطة» — وأنا أحسبلك كل يوم تذاكر إيه.',
+      chips: [{ t: 'افتح الخطة', go: 'plan' }]
+    };
     var bySub = {}, order = [];
     list.forEach(function (s) {
       if (bySub[s.sid] == null) { bySub[s.sid] = 0; order.push(s.sid); }
       bySub[s.sid] += s.minutes;
     });
+    var done = list.filter(function (s) { return state.done && state.done[s.key]; }).length;
     var txt = 'خطة النهاردة: ' + order.map(function (sid) {
       var sub = subjectById(sid);
       return (sub ? sub.name : 'مادة') + ' ' + minsLabel(bySub[sid]);
     }).join('، ') + '.';
+    txt += '\nخلصت ' + done + ' من ' + list.length + ' جلسة.';
     var exams = state.subjects.filter(function (s) { return s.exam && s.exam >= today; })
       .sort(function (a, b) { return a.exam.localeCompare(b.exam); }).slice(0, 3)
       .map(function (s) { return s.name + ': ' + daysLeftLabel(diffDays(today, s.exam)); });
-    if (exams.length) txt += ' الأقرب: ' + exams.join(' · ') + '.';
-    return { text: txt, chips: ['افتح الخطة'] };
+    if (exams.length) txt += '\nالأقرب: ' + exams.join(' · ');
+    return { text: txt, chips: [{ t: 'افتح الخطة', go: 'plan' }, 'خطة الأسبوع', 'إيه أضعف مادة عندي؟'] };
   }
 
   function subjectAnswer(sid, name) {
@@ -1030,67 +1193,197 @@
       .concat(remoteMaterials().filter(function (m) { return normAr(m.subject) === normAr(name); }));
     var qs = allQuestions().filter(function (q) { return normAr(subNameOf(q.s)) === normAr(name); })
       .concat(remoteQuestions().filter(function (q) { return normAr(q.s) === normAr(name); }));
+    var chs = (curriculumSubject(sid) || {}).chapters || [];
     var out = ['مادة ' + name + ': عندنا ' + qs.length + ' سؤال و' + mats.length + ' ملخص/مذكرة.'];
+    if (chs.length) out.push('أبوابها: ' + chs.slice(0, 4).map(function (c) { return c.title; }).join(' · '));
     if (mats.length) out.push('أقرب حاجة: ' + mats.slice(0, 3).map(function (m) { return m.title; }).join(' · '));
     else out.push('مفيش ملخصات مضافة للمادة دي لسه — تقدر تضيف لينك من تبويب الملخصات.');
-    return { text: out.join('\n'), chips: ['اختبرني في ' + name] };
+    var chips = [];
+    if (qs.length) chips.push({ t: 'اختبرني في ' + name, quiz: sid });
+    chips.push({ t: 'أسئلة ' + name, quiz: sid });
+    chips.push({ t: 'ملخصات ' + name, go: 'materials' });
+    return { text: out.join('\n'), chips: chips };
+  }
+
+  function quizAnswer(sid) {
+    if (sid) {
+      var name = subNameOf(sid) || (curriculumSubject(sid) || {}).name || 'المادة';
+      var n = allQuestions().filter(function (q) { return normAr(subNameOf(q.s)) === normAr(name); }).length;
+      if (!n) return { text: 'مفيش أسئلة في ' + name + ' لسه. تقدر تضيف سؤالك من تبويب الأسئلة، أو تبدأ بمادة تانية.', chips: [{ t: 'افتح بنك الأسئلة', go: 'quiz' }] };
+      return { text: 'عندنا ' + n + ' سؤال في ' + name + '. الاختبار بيوريك نتيجتك وأضعف الأبواب، وكل إجابة صح بتزيد نقاطك.', chips: [{ t: 'ابدأ اختبار ' + name, quiz: sid }] };
+    }
+    var total = allQuestions().length;
+    var subs = quizSubjects();
+    return {
+      text: 'بنك الأسئلة فيه ' + total + ' سؤال في ' + subs.length + ' مادة: ' + subs.map(function (s) { return s.name; }).join(' · ') + '.\nتقدر تختبر مادة كاملة أو باب معين، وتشوف اللي غلطت فيه بعد كده.',
+      chips: [{ t: 'افتح بنك الأسئلة', go: 'quiz' }]
+    };
+  }
+
+  function materialsAnswer(sid) {
+    var all = (state.materials || []).concat(remoteMaterials());
+    if (sid) {
+      var name = subNameOf(sid) || (curriculumSubject(sid) || {}).name || '';
+      var mine = all.filter(function (m) { return normAr(m.subject || '') === normAr(name) || m.sid === sid; });
+      if (!mine.length) return { text: 'مفيش ملخصات في ' + name + ' لسه. تقدر تضيف أول لينك من تبويب الملخصات، والمشرف بيضيف لكل الطلبة.', chips: [{ t: 'افتح الملخصات', go: 'materials' }] };
+      return { text: 'ملخصات ' + name + ': ' + mine.map(function (m) { return m.title; }).join(' · '), chips: [{ t: 'افتح الملخصات', go: 'materials' }] };
+    }
+    if (!all.length) return { text: 'مفيش ملخصات مضافة لسه. تقدر تضيف أول لينك من تبويب الملخصات، والمشرف يقدر يضيف ملخصات لكل مادة.', chips: [{ t: 'افتح الملخصات', go: 'materials' }] };
+    return { text: 'عندنا ' + all.length + ' عنصر: ' + all.slice(0, 5).map(function (m) { return m.title; }).join(' · '), chips: [{ t: 'افتح الملخصات', go: 'materials' }] };
+  }
+
+  function curriculumAnswer(sid) {
+    if (!window.CURRICULUM) return { text: 'فهرس المنهج لسه بيتجهز.' };
+    if (sid) {
+      var s = curriculumSubject(sid);
+      var chs = (s && s.chapters) || [];
+      if (!chs.length) return {
+        text: 'فهرس ' + ((s && s.name) || 'المادة') + ' قيد المراجعة — بنكتب الأبواب والدروس من فهرس الكتاب الرسمي نفسه، مش تخمين. أول ما يتضاف هيظهر هنا وفي تبويب الملخصات.',
+        chips: [{ t: 'افتح الملخصات', go: 'materials' }]
+      };
+      var txt = 'أبواب ' + s.name + ' (' + chs.length + '):\n' + chs.map(function (c, i) { return (i + 1) + '. ' + c.title + (c.lessons && c.lessons.length ? ' — ' + c.lessons.length + ' درس' : ''); }).join('\n');
+      return { text: txt, chips: [{ t: 'ملخصات ' + s.name, go: 'materials' }, { t: 'أسئلة ' + s.name, quiz: sid }] };
+    }
+    var ready = [];
+    var all = window.CURRICULUM.branches.science.subjects.concat(window.CURRICULUM.branches.arts.subjects);
+    all.forEach(function (x) { if (x.chapters && x.chapters.length && ready.indexOf(x.name) < 0) ready.push(x.name); });
+    if (!ready.length) return { text: 'فهرس المنهج قيد المراجعة لكل المواد. بنكتب الأبواب والدروس من فهرس الكتاب الرسمي، مش من الذاكرة. الملخصات والأسئلة شغالة عادي من غير الفهرس.', chips: [{ t: 'افتح الملخصات', go: 'materials' }] };
+    return { text: 'المواد اللي فهرسها جاهز: ' + ready.join(' · '), chips: [{ t: 'افتح الملخصات', go: 'materials' }] };
+  }
+
+  function rankAnswer() {
+    var pts = (me && me.points_total) || 0;
+    var txt = me
+      ? 'نقاطك ' + pts + '. الترتيب فيه لوحة أسبوعية ولوحة كل الوقت — كل إجابة صح في اختبار بتزود نقاطك، والزائر مش بيدخل الترتيب.'
+      : 'الترتيب محتاج حساب: سجّل من البروفايل، وبعدها نقاطك بتتجمع من الاختبارات وتظهر في اللوحة الأسبوعية ولوحة كل الوقت.';
+    return { text: txt, chips: [{ t: 'افتح الترتيب', go: 'rank' }, 'إزاي أجيب نقاط؟'] };
+  }
+
+  function helpAnswer() {
+    return {
+      text: 'أنا مساعد تنوير، بجاوب من محتوى الموقع نفسه:\n• خطتك وجلسات النهاردة\n• الملخصات وأبواب المنهج\n• بنك الأسئلة ونتايجك\n• الترتيب والنقاط\nاسألني باسم مادة أو باب، ولو مفيش عندي حاجة هقولك بصراحة.',
+      chips: ['خطتي النهاردة', 'الملخصات', 'أسئلة الفيزياء', 'إيه أضعف مادة عندي؟']
+    };
+  }
+
+  function weakestAnswer() {
+    var res = (state.results || []).slice();
+    if (!res.length) return { text: 'لسه معملتش أي اختبار، فمعنديش بيانات أقولك أضعف مادة. ابدأ اختبار صغير وأنا أحسبها.', chips: [{ t: 'افتح بنك الأسئلة', go: 'quiz' }] };
+    var bySid = {};
+    res.forEach(function (r) {
+      var cur = bySid[r.sid] || { c: 0, t: 0 };
+      cur.c += r.correct; cur.t += r.total; bySid[r.sid] = cur;
+    });
+    var rows = Object.keys(bySid).map(function (sid) {
+      var x = bySid[sid];
+      return { sid: sid, name: subNameOf(sid) || sid, pct: Math.round(x.c / x.t * 100) };
+    }).sort(function (a, b) { return a.pct - b.pct; });
+    var worst = rows[0];
+    var txt = 'أضعف مادة عندك: ' + worst.name + ' (' + worst.pct + '%).' + (rows[1] ? ' بعدها ' + rows[1].name + ' (' + rows[1].pct + '%).' : '');
+    var chips = [{ t: 'اختبرني في ' + worst.name, quiz: worst.sid }];
+    return { text: txt, chips: chips };
+  }
+
+  function searchPool() {
+    var pool = [];
+    allQuestions().forEach(function (x) { pool.push({ kind: 'q', t: x.q + ' ' + (x.c || ''), label: x.q, ref: x }); });
+    remoteQuestions().forEach(function (x) { pool.push({ kind: 'q', t: x.q + ' ' + (x.c || ''), label: x.q, ref: x }); });
+    (state.materials || []).forEach(function (m) { pool.push({ kind: 'm', t: m.title + ' ' + (m.subject || ''), label: m.title, ref: m }); });
+    remoteMaterials().forEach(function (m) { pool.push({ kind: 'm', t: m.title + ' ' + (m.subject || ''), label: m.title, ref: m }); });
+    if (window.CURRICULUM) {
+      window.CURRICULUM.branches.science.subjects.concat(window.CURRICULUM.branches.arts.subjects).forEach(function (s) {
+        (s.chapters || []).forEach(function (c) {
+          pool.push({ kind: 'ch', t: c.title + ' ' + s.name + ' ' + (c.lessons || []).join(' '), label: c.title + ' — ' + s.name, ref: { sid: s.id, title: c.title } });
+        });
+      });
+    }
+    return pool;
   }
 
   function searchAnswer(q) {
     var toks = tokens(q);
     if (!toks.length) return null;
-    var pool = [];
-    allQuestions().forEach(function (x) { pool.push({ kind: 'q', t: x.q, ref: x }); });
-    remoteQuestions().forEach(function (x) { pool.push({ kind: 'q', t: x.q, ref: x }); });
-    (state.materials || []).forEach(function (m) { pool.push({ kind: 'm', t: m.title, ref: m }); });
-    remoteMaterials().forEach(function (m) { pool.push({ kind: 'm', t: m.title + ' ' + m.subject, ref: m }); });
+    var pool = searchPool();
     var scored = pool.map(function (item) {
-      var hay = normAr(item.t);
-      var score = toks.reduce(function (a, w) { return a + (hay.indexOf(w) >= 0 ? 1 : 0); }, 0);
-      return { item: item, score: score };
-    }).filter(function (x) { return x.score > 0; }).sort(function (a, b) { return b.score - a.score; });
+      var words = normAr(item.t).split(' ').map(bareWord);
+      var hit = 0, strong = 0;
+      toks.forEach(function (t) {
+        for (var i = 0; i < words.length; i++) {
+          if (words[i] === t) { strong += 1; hit = 1; break; }
+          if (words[i].indexOf(t) === 0 && t.length > 2) { strong += 0.6; hit = 1; break; }
+          if (words[i].indexOf(t) > 0) { hit = 1; break; }
+        }
+      });
+      return { item: item, score: hit ? (strong + hit) / toks.length : 0 };
+    }).filter(function (x) { return x.score >= 0.45; }).sort(function (a, b) { return b.score - a.score; });
     if (!scored.length) return null;
     var top = scored[0].item;
     if (top.kind === 'q') {
       var qq = top.ref;
-      return { text: 'لقيت سؤال قريب:\n' + qq.q + '\nالإجابة: ' + qq.o[qq.a] + (qq.w ? '\nليه: ' + qq.w : ''), chips: ['أسئلة زي دي'] };
+      return { text: 'لقيت سؤال قريب:\n' + qq.q + '\nالإجابة: ' + qq.o[qq.a] + (qq.w ? '\nليه: ' + qq.w : ''), chips: [{ t: 'افتح بنك الأسئلة', go: 'quiz' }] };
+    }
+    if (top.kind === 'ch') {
+      return { text: 'الباب ده في ' + top.ref.title + '، ومادة ' + (top.ref.sid ? (curriculumSubject(top.ref.sid) || {}).name || '' : '') + '.', chips: [{ t: 'افتح الملخصات', go: 'materials' }] };
     }
     var m = top.ref;
-    return { text: 'لقيت ملخص قريب: ' + m.title + ' (' + (m.subject || '') + ').', link: m.url };
+    return { text: 'لقيت ملخص قريب: ' + m.title + (m.subject ? ' (' + m.subject + ')' : '') + '.', link: m.url, chips: [{ t: 'افتح الملخصات', go: 'materials' }] };
+  }
+
+  function noResultAnswer(raw) {
+    return {
+      text: 'مش لاقي حاجة في محتوى الموقع عن «' + String(raw).trim() + '».\nأنا بجاوب من محتوى تنوير بس — الخطة والملخصات والأسئلة والترتيب. جرّب:\n• اسم مادة: «الفيزياء»\n• باب من المنهج\n• أو اسألني «خطتي النهاردة»',
+      chips: ['خطتي النهاردة', 'الملخصات', 'أسئلة الرياضيات', 'فهرس المنهج']
+    };
   }
 
   function assistAnswer(raw) {
     var q = normAr(raw);
-    if (!q) return { text: 'اكتب سؤالك.' };
-    if (/خطه|خطتي|النهارده|امتحان|امتحانات|مذاكره/.test(q)) return planAnswer();
-    if (/ملخص|ملخصات|مذكره|مذكرات|فيديو/.test(q)) {
-      var mats = (state.materials || []).concat(remoteMaterials());
-      if (!mats.length) return { text: 'مفيش ملخصات مضافة لسه. تقدر تضيف أول لينك من تبويب الملخصات، والمشرف يقدر يضيف ملخصات لكل مادة.' };
-      return { text: 'عندنا ' + mats.length + ' عنصر: ' + mats.slice(0, 5).map(function (m) { return m.title; }).join(' · '), chips: ['افتح الملخصات'] };
+    if (!q) return { text: 'اكتب سؤالك الأول.' };
+    var sid = subjectFromText(q);
+
+    if (hasAny(q, ['مساعده', 'بتعمل ايه', 'تقدر تعمل', 'ازاي استخدم', 'ازاى استخدم', 'الموقع ده', 'انت مين'])) return helpAnswer();
+    if (hasAny(q, ['اضعف', 'ضعيف', 'محتاج اراجع', 'اراجع ايه'])) return weakestAnswer();
+    if (hasAny(q, ['فهرس', 'ابواب', 'باب', 'دروس', 'منهج', 'وحدات', 'مقرر'])) return curriculumAnswer(sid);
+    if (hasAny(q, ['ترتيب', 'نقاط', 'درجات', 'مستوي', 'لوحه', 'الاول', 'ليدر'])) return rankAnswer();
+    if (hasAny(q, ['ملخص', 'ملخصات', 'مذكره', 'مذكرات', 'فيديو', 'شرح', 'نوت', 'pdf'])) return materialsAnswer(sid);
+    if (hasAny(q, ['سؤال', 'اسئله', 'اختبار', 'امتحن', 'كويز', 'تدريب', 'بنك'])) {
+      if (sid) return quizAnswer(sid);
+      return quizAnswer('');
     }
-    var subs = state.subjects.slice();
-    if (window.CURRICULUM) window.CURRICULUM.subjects(state.branch || 'science').forEach(function (c) { subs.push({ id: c.id, name: c.name }); });
-    var found = null;
-    subs.forEach(function (s) { if (!found && normAr(s.name) && q.indexOf(normAr(s.name)) >= 0) found = s; });
-    if (found) return subjectAnswer(found.id, found.name);
+    if (hasAny(q, ['خطه', 'خطط', 'النهارده', 'امتحان', 'امتحانات', 'مذاكره', 'ذاكر', 'مراجعه', 'وقت'])) return planAnswer();
+    if (sid) return subjectAnswer(sid, (curriculumSubject(sid) || {}).name || subNameOf(sid));
     var r = searchAnswer(raw);
     if (r) return r;
-    return { text: 'مش لاقي حاجة في محتوى الموقع عن «' + raw.trim() + '». جرّب اسم مادة أو باب من المنهج، أو اطلب من المشرف يضيف المحتوى ده.' };
+    return noResultAnswer(raw);
+  }
+
+  function chipHTML(c) {
+    if (typeof c === 'string') return '<button type="button" data-act="ask" data-q="' + esc(c) + '">' + esc(c) + '</button>';
+    if (c.quiz) return '<button type="button" data-act="askQuiz" data-sid="' + esc(c.quiz) + '">' + esc(c.t) + '</button>';
+    if (c.go) return '<button type="button" data-act="askGo" data-v="' + esc(c.go) + '">' + esc(c.t) + '</button>';
+    return '<button type="button" data-act="ask" data-q="' + esc(c.t) + '">' + esc(c.t) + '</button>';
   }
 
   function assistantHTML() {
     if (!chat.length) {
-      chat = [{ who: 'bot', text: 'أهلاً، أنا مساعد تنوير. بجاوب من محتوى الموقع نفسه: الخطة والملخصات وبنك الأسئلة.', chips: ['خطتي النهاردة', 'الملخصات', 'أسئلة الفيزياء'] }];
+      chat = [{
+        who: 'bot',
+        text: 'أهلاً، أنا مساعد تنوير. بجاوب من محتوى الموقع نفسه: خطتك، الملخصات وأبواب المنهج، بنك الأسئلة، والترتيب.',
+        chips: ['خطتي النهاردة', 'الملخصات', 'أسئلة الفيزياء', 'فهرس المنهج']
+      }];
     }
-    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>المساعد</h2><span class="muted">بيجاوب من محتوى الموقع</span></div>';
+    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>المساعد</h2><span class="muted">من محتوى الموقع</span></div>';
     html += '<div class="chat">' + chat.map(function (m) {
-      return '<div class="msg ' + (m.who === 'me' ? 'me' : 'bot') + '">' +
-        '<div class="bubble">' + esc(m.text).replace(/\n/g, '<br>') + (m.link ? '<br><a href="' + esc(m.link) + '" target="_blank" rel="noopener">افتح اللينك</a>' : '') + '</div>' +
-        (m.chips && m.chips.length ? '<div class="mchips">' + m.chips.map(function (c) { return '<button type="button" data-act="ask" data-q="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' : '') +
+      var bot = m.who !== 'me';
+      return '<div class="msg ' + (bot ? 'bot' : 'me') + '">' +
+        (bot ? '<span class="who" aria-hidden="true">ن</span>' : '') +
+        '<div class="bubble">' + esc(m.text).replace(/\n/g, '<br>') +
+        (m.link ? '<a class="mlink" href="' + esc(m.link) + '" target="_blank" rel="noopener">افتح اللينك</a>' : '') + '</div>' +
+        (m.chips && m.chips.length ? '<div class="mchips">' + m.chips.map(chipHTML).join('') + '</div>' : '') +
         '</div>';
     }).join('') + '</div>';
-    html += '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اكتب سؤالك…" autocomplete="off"><button class="btn primary" type="submit">اسأل</button></form>';
-    html += '<p class="tiny" style="margin-top:8px">المساعد محلي: بيدور في ملخصاتك وأسئلتك وخطتك. مش بيرد من الإنترنت، ولو ملقاش إجابة بيقول كده.</p>';
+    html += '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد"><button class="btn primary" type="submit" aria-label="اسأل">اسأل</button></form>';
+    html += '<p class="tiny" style="margin-top:10px">المساعد محلي: بيدور في ملخصاتك وأسئلتك وخطتك وأبواب المنهج. مش بيرد من الإنترنت، ولو ملقاش إجابة بيقولك بصراحة.</p>';
     html += footerHTML() + '</section>';
     return html;
   }
@@ -1339,13 +1632,14 @@
         '<div class="field"><label>3</label><input type="text" id="aq3" required></div><div class="field"><label>4</label><input type="text" id="aq4" required></div></div>' +
         '<div class="field"><label for="aqCorrect">الإجابة الصح</label><select id="aqCorrect"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></div>' +
         '<div class="field"><label for="aqWhy">شرح قصير</label><input type="text" id="aqWhy"></div>' +
-        '<button class="btn primary" type="submit">أضف سؤال</button></form>';
+        '<button class="btn primary" type="submit">أضف سؤال</button></form>' + bulkHTML('admin');
     }
     html += footerHTML() + '</section>';
     return html;
   }
 
   function bindAdmin() {
+    bindBulk();
     var qf = $('#admQ');
     if (qf) qf.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1449,6 +1743,8 @@
     }
     if (act === 'about') { e.preventDefault(); go('about'); return; }
     if (act === 'ask') { ask(b.getAttribute('data-q')); return; }
+    if (act === 'askGo') { go(b.getAttribute('data-v')); return; }
+    if (act === 'askQuiz') { var qsid = b.getAttribute('data-sid'); go('quiz'); setTimeout(function () { startQuiz(qsid); }, 50); return; }
     if (act === 'goProfile') { go('profile'); return; }
     if (act === 'goAdmin') { go('admin'); return; }
     if (act === 'guest') { e.preventDefault(); state.guest = true; save(); go('plan'); toast('كمّل كزائر — الترتيب محتاج حساب'); return; }
@@ -1600,6 +1896,7 @@
       state.materials = state.materials.filter(function (m) { return m.id !== mid; });
       save(); render(); return;
     }
+    if (act === 'bulkTpl') { downloadBulkTemplate(); return; }
     if (act === 'importQ') {
       var txt = prompt('الصق الأسئلة بصيغة JSON:\n[{"subject":"كيمياء","chapter":"الباب 1","q":"السؤال","options":["أ","ب","ج","د"],"a":0,"why":"الشرح"}]');
       if (!txt) return;

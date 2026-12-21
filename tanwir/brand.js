@@ -35,44 +35,44 @@
 
     palette: {
       light: {
-        '--bg': '#F7F3E9',
-        '--bg-2': '#F0EADA',
-        '--surface': '#FFFDF8',
-        '--surface-2': '#FAF6EC',
-        '--surface-3': '#F2ECDD',
-        '--ink': '#141B33',
-        '--ink-2': '#333E5C',
-        '--muted': '#5F687D',
-        '--line': '#E5DDCB',
-        '--line-2': '#D2C7AF',
-        '--accent': '#1E2A5A',
-        '--accent-2': '#16204A',
-        '--accent-soft': '#E9E9F5',
-        '--accent-ink': '#1B2550',
-        '--gold': '#8A6320',
-        '--gold-soft': '#F7EDD7',
-        '--danger': '#A63A32',
-        '--danger-soft': '#FBEDEA',
-        '--shadow': '0 1px 2px rgba(20,27,51,.05), 0 10px 28px -16px rgba(20,27,51,.28)',
-        '--shadow-lg': '0 2px 4px rgba(20,27,51,.05), 0 30px 60px -30px rgba(20,27,51,.34)'
+        '--bg': '#FAF5EC',
+        '--bg-2': '#F3EBDD',
+        '--surface': '#FFFCF6',
+        '--surface-2': '#FBF6EC',
+        '--surface-3': '#F4ECDF',
+        '--ink': '#2A1518',
+        '--ink-2': '#4A2F33',
+        '--muted': '#6E5457',
+        '--line': '#E7DACA',
+        '--line-2': '#D6C4AE',
+        '--accent': '#6E1F2E',
+        '--accent-2': '#571823',
+        '--accent-soft': '#F3E3E6',
+        '--accent-ink': '#6E1F2E',
+        '--gold': '#8A6624',
+        '--gold-soft': '#F6EBD3',
+        '--danger': '#A33B2E',
+        '--danger-soft': '#FBEDE9',
+        '--shadow': '0 1px 2px rgba(42,21,24,.05), 0 10px 28px -16px rgba(42,21,24,.28)',
+        '--shadow-lg': '0 2px 4px rgba(42,21,24,.05), 0 30px 60px -30px rgba(42,21,24,.34)'
       },
       dark: {
-        '--bg': '#0A0F1E',
-        '--bg-2': '#0D1426',
-        '--surface': '#111931',
-        '--surface-2': '#151F3A',
-        '--surface-3': '#1A2544',
-        '--ink': '#EDF0F9',
-        '--ink-2': '#C3CADF',
-        '--muted': '#8E99B6',
-        '--line': '#212C4C',
-        '--line-2': '#2D3A5F',
-        '--accent': '#E4BA6A',
-        '--accent-2': '#F0C97C',
-        '--accent-soft': '#2A2416',
-        '--accent-ink': '#F2CE86',
-        '--gold': '#E4BA6A',
-        '--gold-soft': '#2A2416',
+        '--bg': '#140F10',
+        '--bg-2': '#181113',
+        '--surface': '#1E1618',
+        '--surface-2': '#241A1D',
+        '--surface-3': '#2B2023',
+        '--ink': '#F6EFE6',
+        '--ink-2': '#D9C9BE',
+        '--muted': '#A89189',
+        '--line': '#33262A',
+        '--line-2': '#42323A',
+        '--accent': '#D2A15C',
+        '--accent-2': '#E0B274',
+        '--accent-soft': '#2A1F16',
+        '--accent-ink': '#E5B978',
+        '--gold': '#D2A15C',
+        '--gold-soft': '#2A1F16',
         '--danger': '#E89086',
         '--danger-soft': '#2A1A18',
         '--shadow': '0 1px 2px rgba(0,0,0,.45), 0 14px 30px -18px rgba(0,0,0,.75)',
@@ -101,10 +101,8 @@
     var meta = document.querySelector('meta[name=theme-color]');
     if (meta) meta.setAttribute('content', theme === 'dark' ? p['--bg'] : p['--accent']);
 
-    /* الأيقونة من نفس اللوجو */
-    var svg = BRAND.logo.replace(/width="36" height="36"/, '');
-    var link = document.querySelector('link[rel=icon]');
-    if (link) link.setAttribute('href', 'data:image/svg+xml,' + encodeURIComponent(svg));
+    /* الأيقونة بتتجاب من ملفات favicon.* في الجذر — مش بنغيّرها هنا
+       عشان المتصفح ما يفضلش يطلب /favicon.ico ويلاقي أيقونة افتراضية */
   }
 
   window.BRAND = BRAND;
