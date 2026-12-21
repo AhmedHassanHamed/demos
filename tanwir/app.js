@@ -684,6 +684,54 @@
     render();
   }
 
+  /* ============ ratings ============ */
+  var ratingsCache = { key: null, data: null, loading: false, myStars: 0 };
+
+  function starsHTML(avg, size) {
+    var full = Math.round(avg || 0);
+    var out = '';
+    for (var i = 1; i <= 5; i++) {
+      out += '<span class="star' + (i <= full ? ' on' : '') + '"' + (size ? ' style="font-size:' + size + '"' : '') + '>★</span>';
+    }
+    return '<span class="stars">' + out + '</span>';
+  }
+  function loadRatings(subject) {
+    var key = subject || '';
+    if (ratingsCache.key === key && (ratingsCache.data || ratingsCache.loading)) return;
+    ratingsCache.key = key; ratingsCache.loading = true;
+    db().ratings(subject || null).then(function (r) {
+      ratingsCache.loading = false;
+      if (r && !r.offline && !r.error) { ratingsCache.data = r; if (view === 'materials') render(); }
+    });
+  }
+  function ratingsHTML(subject) {
+    var subj = subject || '';
+    loadRatings(subj);
+    var d = ratingsCache.data || { avg: 0, n: 0, items: [] };
+    var items = (d.items || []).slice(0, 3);
+    var html = '<div class="card ratings">' +
+      '<div class="rate-head"><div><b>تقييم ' + (subj ? esc(subj) : 'الموقع') + '</b>' +
+      '<small>' + (d.n ? starsHTML(d.avg) + ' ' + d.avg + ' من 5 · ' + d.n + ' تقييم' : 'لسه مفيش تقييم') + '</small></div></div>';
+    if (items.length) {
+      html += '<div class="rate-list">' + items.map(function (r) {
+        return '<div class="rate-item"><div><b>' + esc(r.name) + '</b> ' + starsHTML(r.stars, '13px') + '</div>' +
+          (r.comment ? '<p>' + esc(r.comment) + '</p>' : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    if (me) {
+      html += '<form id="rateForm" class="rate-form" data-subject="' + esc(subj) + '">' +
+        '<div class="rate-pick">' + [1,2,3,4,5].map(function (n) {
+          return '<button type="button" class="star-btn" data-act="pickStar" data-n="' + n + '" aria-pressed="false">★</button>';
+        }).join('') + '</div>' +
+        '<input type="text" id="rateComment" maxlength="280" placeholder="تعليق قصير (اختياري)">' +
+        '<button class="btn sm primary" type="submit">أرسل التقييم</button></form>';
+    } else {
+      html += '<p class="tiny">التقييم للحسابات — <a href="#" data-act="goProfile">سجّل دخولك</a> عشان تقيّم.</p>';
+    }
+    html += '</div>';
+    return html;
+  }
+
   /* ============ materials ============ */
   var matFilter = 'all';
   var TYPES = { note: 'ملخص', memo: 'مذكرة', video: 'فيديو', exam: 'امتحان' };
@@ -719,6 +767,7 @@
       }).join('') + '</div>';
     }
 
+    html += ratingsHTML(matFilter === 'all' ? '' : ((subjectById(matFilter) || {}).name || ''));
     html += '<details class="add-box" id="matAddBox"><summary>' +
       '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>ضيف ملخص أو لينك</summary>' +
       '<form class="add-form card" id="matForm">' +
@@ -747,6 +796,17 @@
   }
 
   function bindMat() {
+    var rf = $('#rateForm');
+    if (rf) rf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!ratingsCache.myStars) { toast('اختار عدد النجوم الأول'); return; }
+      db().rate(rf.getAttribute('data-subject'), null, ratingsCache.myStars, $('#rateComment').value.trim()).then(function (r) {
+        if (!r || r.offline || r.error) { toast('مش قادر أبعت التقييم دلوقتي'); return; }
+        toast('شكرًا على تقييمك');
+        ratingsCache.data = null; ratingsCache.key = null; ratingsCache.myStars = 0;
+        render();
+      });
+    });
     var f = $('#matForm');
     if (f) f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1014,6 +1074,7 @@
       '<div><b>أحمد حسن</b><small>تصميم وتطوير</small></div>' +
       '<a class="btn sm" href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">البورتفوليو</a></div>' +
       (flags.showStudentCount ? '<div id="studentCount" class="note"><div><b>عدد الطلبة</b><span>…</span></div></div>' : '') +
+      '<div id="studentCount"></div>' +
       '<div class="note"><div><b>عن المحتوى</b><span>الأسئلة والملخصات بيضيفها المشرف، ومبنية على المنهج المقرر. لو لقيت سؤال غلط كلّم المشرف.</span></div></div>' +
       footerHTML() + '</section>';
   }
@@ -1140,7 +1201,7 @@
   }
 
   /* ============ admin ============ */
-  var admin = { users: null, questions: 0, materials: 0, error: '', loaded: false, tab: 'q' };
+  var admin = { users: null, questions: 0, materials: 0, error: '', loaded: false, tab: 's', stats: null, ratings: null };
 
   function loadAdmin() {
     if (!db() || !db().session) return;
@@ -1159,11 +1220,50 @@
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>لوحة المشرف</h2><span class="muted">' +
       (admin.users ? admin.users.length + ' حساب' : '…') + '</span></div>';
     if (admin.error) html += '<div class="note warn"><div><b>مشكلة</b><span>' + esc(admin.error) + '</span></div></div>';
-    html += '<div class="seg"><button type="button" data-act="adminTab" data-t="q" aria-pressed="' + (admin.tab === 'q') + '">الأسئلة (' + admin.questions + ')</button>' +
+    html += '<div class="seg"><button type="button" data-act="adminTab" data-t="s" aria-pressed="' + (admin.tab === 's') + '">الإحصائيات</button>' +
+      '<button type="button" data-act="adminTab" data-t="q" aria-pressed="' + (admin.tab === 'q') + '">الأسئلة (' + admin.questions + ')</button>' +
       '<button type="button" data-act="adminTab" data-t="m" aria-pressed="' + (admin.tab === 'm') + '">الملخصات (' + admin.materials + ')</button>' +
+      '<button type="button" data-act="adminTab" data-t="r" aria-pressed="' + (admin.tab === 'r') + '">التقييمات</button>' +
       '<button type="button" data-act="adminTab" data-t="u" aria-pressed="' + (admin.tab === 'u') + '">الحسابات</button></div>';
 
-    if (admin.tab === 'u') {
+    if (admin.tab === 's') {
+      if (!admin.stats) {
+        db().stats().then(function (r) {
+          if (r && !r.offline && !r.error) { admin.stats = r; if (view === 'admin') render(); }
+        });
+        html += '<div class="board-skel"><span></span><span></span><span></span></div>';
+      } else {
+        var st = admin.stats;
+        var maxSub = Math.max.apply(null, [1].concat((st.subjects || []).map(function (x) { return x.n; })));
+        html += '<div class="stat-grid">' +
+          '<div class="stat"><b>' + st.students + '</b><span>طالب مسجل</span></div>' +
+          '<div class="stat"><b>' + st.dau + '</b><span>دخلوا النهاردة</span></div>' +
+          '<div class="stat"><b>' + st.wau + '</b><span>آخر ٧ أيام</span></div>' +
+          '<div class="stat"><b>' + st.returned + '</b><span>رجعوا تاني</span></div>' +
+          '<div class="stat"><b>' + st.quizzes + '</b><span>اختبار مكتمل</span></div>' +
+          '<div class="stat"><b>' + st.avg_score + '%</b><span>متوسط النتيجة</span></div></div>';
+        if (st.subjects && st.subjects.length) {
+          html += '<div class="card admin-list"><div class="arow"><b>توزيع الاختبارات على المواد</b></div>' +
+            st.subjects.map(function (x) {
+              return '<div class="wrow"><b>' + esc(x.subject) + ' <span class="muted">' + x.n + '</span></b>' +
+                '<span class="wbar"><i style="width:' + Math.round(x.n / maxSub * 100) + '%"></i></span></div>';
+            }).join('') + '</div>';
+        } else { html += '<p class="tiny">مفيش اختبارات مسجلة لسه.</p>'; }
+      }
+    } else if (admin.tab === 'r') {
+      if (!admin.ratings) {
+        db().ratings(null).then(function (r) {
+          if (r && !r.offline && !r.error) { admin.ratings = r; if (view === 'admin') render(); }
+        });
+        html += '<div class="board-skel"><span></span><span></span></div>';
+      } else {
+        var items = admin.ratings.items || [];
+        html += '<div class="card admin-list">' + (items.length ? items.map(function (r) {
+          return '<div class="arow"><b>' + esc(r.name) + '</b><small>' + esc(r.subject) + ' · ' + starsHTML(r.stars, '12px') + ' · ' + esc(r.comment || '') + '</small>' +
+            '<button class="btn sm danger" type="button" data-act="delRating" data-id="' + r.id + '">حذف</button></div>';
+        }).join('') : '<p class="tiny" style="padding:10px 0">مفيش تقييمات لسه.</p>') + '</div>';
+      }
+    } else if (admin.tab === 'u') {
       html += '<div class="card admin-list">' + (admin.users || []).map(function (u) {
         return '<div class="arow"><b>' + esc(u.display) + '</b><small>@' + esc(u.username) + ' · ' + (u.branch === 'arts' ? 'أدبي' : 'علمي') + ' · ' + u.points + ' نقطة</small>' +
           badgeHTML(u.joined, u.points, u.admin) + '</div>';
@@ -1247,6 +1347,12 @@
     if (view === 'assistant') bindAssistant();
     if (view === 'profile') bindProfile();
     if (view === 'admin') bindAdmin();
+    if (view === 'about' && window.BRAND && window.BRAND.flags && window.BRAND.flags.showStudentCount && window.TanwirDB) {
+      window.TanwirDB.publicCount().then(function (r) {
+        var el = document.getElementById('studentCount');
+        if (el && r && r.students != null) el.innerHTML = '<div class="note"><div><b>عدد الطلبة</b><span>' + r.students + ' طالب على تنوير</span></div></div>';
+      });
+    }
     if (view === 'about' && (window.BRAND && window.BRAND.flags && window.BRAND.flags.showStudentCount) && window.TanwirDB) {
       window.TanwirDB.publicCount().then(function (r) {
         var el = document.getElementById('studentCount');
@@ -1305,6 +1411,21 @@
       return;
     }
     if (act === 'adminTab') { admin.tab = b.getAttribute('data-t'); render(); return; }
+    if (act === 'delRating') {
+      db().deleteRating(b.getAttribute('data-id')).then(function (r) {
+        if (!r || r.offline || r.error) { toast('مش قادر أحذف دلوقتي'); return; }
+        admin.ratings = null; toast('اتحذف'); render();
+      });
+      return;
+    }
+    if (act === 'pickStar') {
+      ratingsCache.myStars = parseInt(b.getAttribute('data-n'), 10) || 0;
+      $$('.star-btn').forEach(function (x, i) {
+        x.classList.toggle('on', i < ratingsCache.myStars);
+        x.setAttribute('aria-pressed', i < ratingsCache.myStars ? 'true' : 'false');
+      });
+      return;
+    }
     if (act === 'reloadBoard') { board2.rows = null; board2.error = ''; render(); loadBoard2(); return; }
     if (act === 'quick') {
       var nm = b.getAttribute('data-name');

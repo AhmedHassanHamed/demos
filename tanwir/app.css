@@ -650,3 +650,22 @@ input[type=range]{flex:1;accent-color:var(--accent);height:34px}
 .stat b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .stat span{font-size:.66rem;color:var(--muted);font-weight:600}
 @media (min-width:760px){.stat-grid{grid-template-columns:repeat(6,1fr)}}
+
+/* ---------- ratings ---------- */
+.ratings{padding:16px;margin-top:12px}
+.rate-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.rate-head b{font-size:.92rem}
+.rate-head small{display:block;font-size:.76rem;color:var(--muted);margin-top:2px}
+.stars{letter-spacing:1px;font-size:15px}
+.star{color:var(--line-2)}
+.star.on{color:var(--gold)}
+.rate-list{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+.rate-item{border-top:1px solid var(--line);padding-top:8px}
+.rate-item b{font-size:.8rem}
+.rate-item p{font-size:.82rem;color:var(--ink-2);margin-top:2px}
+.rate-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.rate-pick{display:flex;gap:2px}
+.star-btn{background:none;border:0;font-size:22px;line-height:1;color:var(--line-2);cursor:pointer;padding:0 2px;transition:transform .15s var(--ease), color .15s}
+.star-btn:hover{transform:scale(1.12)}
+.star-btn.on{color:var(--gold)}
+.rate-form input{flex:1;min-width:160px}
