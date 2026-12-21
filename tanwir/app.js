@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '19e352f6af';
+  var BUILD = '3df73f4d4c';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1639,7 +1639,7 @@
     }
     var owner = !!(me && isTeamAcct(me));
     if (owner) {
-      html += '<div class="note"><div><b>' + (roleOf(me) === ROLES.OWNER ? 'أنت المالك' : 'أنت من فريق المنصة') + '</b><span>الترتيب للطلبة بس — حسابات الفريق والإشراف مش داخلة فيه، ومفيش نقاط أو مستويات بتتحسب لها.</span></div></div>';
+      html += '<div class="note"><div><b>' + (roleOf(me) === ROLES.OWNER ? 'أنت المالك' : 'أنت من فريق المنصة') + '</b><span>حسابك إنت وحساب المالك بس مش داخلين في الترتيب، ومفيش نقاط أو مستويات بتتحسب ليكم. باقي الطلبة والمشرفين بيتنافسوا عادي.</span></div></div>';
     } else if (guest) {
       html += '<div class="note"><div><b>بتشوف الترتيب بس</b><span>سجّل حساب عشان نقاطك تتحسب وتظهر هنا.</span>' +
         '<button class="btn sm primary" type="button" data-act="goProfile" style="margin-top:8px">تسجيل الدخول / حساب جديد</button></div></div>';
@@ -2335,6 +2335,9 @@
   }
   function isStaff(u) { var r = roleOf(u); return r === ROLES.OWNER || r === ROLES.ADMIN; }
   /* حسابات مش بتتنافس: المالك وحساب فريق المنصة بس — أي مشرف تاني بيتنافس عادي */
+  function ownerNameBadge(u) {
+    return String(u || '') === 'ahmedhassan_dev' ? ' <span class="badge owner" title="مالك المنصة">مالك المنصة</span>' : '';
+  }
   function isTeamAcct(u) { return !!(u && (roleOf(u) === ROLES.OWNER || String(u.username || '') === 'tanwir_team')); }
   function isOwner(u) { return roleOf(u) === ROLES.OWNER; }
   function roleBadge(role) {
@@ -3281,7 +3284,7 @@
         var un = (chat.unread || {})[t.peer] || 0;
         return '<button class="arow" type="button" data-act="openDm" data-u="' + esc(t.peer) + '" style="width:100%;text-align:right;background:none;border:0;border-top:1px solid rgba(0,0,0,.06);padding:10px 0;cursor:pointer">' +
           '<span class="arow-av">' + avatarHTML({ display_name: t.display || t.peer, avatar_url: t.avatar_url }, 'av') + '</span>' +
-          '<b>' + esc(t.display || t.peer) + '</b><small>' + esc(String(t.last || '').slice(0, 50)) + '</small>' +
+          '<b>' + esc(t.display || t.peer) + ownerNameBadge(t.peer) + '</b><small>' + esc(String(t.last || '').slice(0, 50)) + '</small>' +
           (un ? '<span style="background:#B3261E;color:#fff;border-radius:9px;padding:1px 6px;font-size:11px;font-weight:700">' + un + '</span>' : '') +
           '<span class="muted">' + timeOf(t.at) + '</span></button>';
       }).join('') + '</div>';
@@ -3305,7 +3308,7 @@
     var peerName = chat.peerDisplay || chat.peer;
     var html = '<div class="card" style="margin-bottom:12px"><div class="arow" style="border:0;padding:0 0 8px">' +
       '<button class="btn sm ghost" type="button" data-act="closeDm">رجوع</button>' +
-      '<b>' + esc(peerName) + '</b><span class="muted">@' + esc(chat.peer) + '</span></div>' +
+      '<b>' + esc(peerName) + ownerNameBadge(chat.peer) + '</b><span class="muted">@' + esc(chat.peer) + '</span></div>' +
       '<div class="chat-list" id="dmList"' + ((chat.dmLoaded && !(chat.dm || []).length) ? ' style="min-height:0;padding:6px 0"' : '') + '>' +
       (chat.dmLoaded ? (chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة، وقوله مين إنت وبتذاكر إيه.</p>') : '<p class="tiny">بنحمّل الرسايل…</p>') +
       '</div>' +
@@ -3326,7 +3329,7 @@
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '">' +
       avatarHTML({ display_name: avName, avatar_url: av }, 'av sm') +
       '<div class="cm-body"><div class="cm-top">' +
-      '<b>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer)) + '</b></div>' +
+      '<b>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer) + ownerNameBadge(chat.peer)) + '</b></div>' +
       '<div class="bubble"><div class="bubble-in">' + attachHTML(m) +
       (m.b ? '<p dir="auto">' + esc(m.b) + '</p>' : '') +
       '<span class="cm-time">' + timeOf(m.at) + '</span></div></div>' +
