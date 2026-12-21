@@ -19,6 +19,7 @@
   function diffDays(a, b) { return Math.round((parseD(b) - parseD(a)) / DAY); }
   var AR_LONG = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
   var AR_MD = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' });
+  var AR_FULL = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
   var AR_WD = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long' });
   function ar(n, one, two, few, many) {
     if (n === 1) return one;
@@ -341,7 +342,8 @@
     return draft.map(function (r) {
       return '<div class="srow" data-row="' + r.id + '">' +
         '<input type="text" placeholder="اسم المادة" value="' + esc(r.name) + '" data-draft-name="' + r.id + '">' +
-        '<input type="date" value="' + esc(r.exam) + '" data-draft-date="' + r.id + '" aria-label="تاريخ الامتحان">' +
+        '<div class="dfield"><input type="date" lang="ar-EG" value="' + esc(r.exam) + '" data-draft-date="' + r.id + '" aria-label="تاريخ الامتحان (يوم/شهر/سنة)">' +
+        '<span class="decho">' + (r.exam ? arDate(r.exam) : 'يوم / شهر / سنة') + '</span></div>' +
         '<button class="del" type="button" data-act="delrow" data-id="' + r.id + '" aria-label="حذف">' +
         '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>' +
         '</button></div>';
@@ -440,7 +442,8 @@
     var rows = state.subjects.map(function (s) {
       return '<div class="subj-edit" data-sid="' + s.id + '">' +
         '<input type="text" value="' + esc(s.name) + '" data-edit-name="' + s.id + '" aria-label="اسم المادة">' +
-        '<input type="date" value="' + esc(s.exam || '') + '" data-edit-date="' + s.id + '" aria-label="تاريخ الامتحان">' +
+        '<div class="dfield"><input type="date" lang="ar-EG" value="' + esc(s.exam || '') + '" data-edit-date="' + s.id + '" aria-label="تاريخ الامتحان (يوم/شهر/سنة)">' +
+        '<span class="decho">' + (s.exam ? arDate(s.exam) : 'يوم / شهر / سنة') + '</span></div>' +
         '<button class="del" type="button" data-act="delSubject" data-id="' + s.id + '" aria-label="حذف المادة">' +
         '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>' +
         '</div>';
@@ -455,7 +458,8 @@
       '<div class="field"><span class="label">موادك وامتحاناتك</span>' + (rows || '<p class="tiny">مفيش مواد.</p>') + '</div>' +
       '<form class="srow" id="addSubjForm">' +
       '<input type="text" id="newSubjName" placeholder="مادة جديدة" aria-label="مادة جديدة">' +
-      '<input type="date" id="newSubjDate" aria-label="تاريخ الامتحان">' +
+      '<div class="dfield"><input type="date" id="newSubjDate" lang="ar-EG" aria-label="تاريخ الامتحان (يوم/شهر/سنة)">' +
+      '<span class="decho" id="newDateEcho">يوم / شهر / سنة</span></div>' +
       '<button class="del" type="submit" aria-label="إضافة" style="color:var(--accent)">' +
       '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>' +
       '</form>' +
@@ -497,6 +501,16 @@
   }
 
 
+
+  function arDate(iso) {
+    if (!iso) return '';
+    try {
+      var d = new Date(iso + 'T00:00:00');
+      if (isNaN(d.getTime())) return '';
+      return AR_FULL.format(d);
+    } catch (e) { return ''; }
+  }
+
   function hoursStepper(where) {
     var v = Number(state.dailyHours) || 3;
     return '<div class="stepper" data-where="' + where + '">' +
@@ -530,6 +544,8 @@
       inp.addEventListener('change', function () {
         var r = draft.find(function (x) { return x.id === inp.getAttribute('data-draft-date'); });
         if (r) r.exam = inp.value;
+        var f = inp.parentNode, e = f && f.querySelector ? f.querySelector('.decho') : null;
+        if (e) e.textContent = inp.value ? arDate(inp.value) : 'يوم / شهر / سنة';
       });
     });
     $$('[data-edit-name]').forEach(function (inp) {
@@ -540,8 +556,11 @@
     });
     $$('[data-edit-date]').forEach(function (inp) {
       inp.addEventListener('change', function () {
-        var s = subjectById(inp.getAttribute('data-edit-date'));
-        if (s) { s.exam = inp.value; save(); render(); }
+        var sb = subjectById(inp.getAttribute('data-edit-date'));
+        if (sb) { sb.exam = inp.value; save(); }
+        var f = inp.parentNode, e = f && f.querySelector ? f.querySelector('.decho') : null;
+        if (e) e.textContent = inp.value ? arDate(inp.value) : 'يوم / شهر / سنة';
+        render();
       });
     });
     var ni = $('#nameInput');
@@ -551,6 +570,11 @@
       if (!el) return;
       el.addEventListener('change', function () { setHours(el.value); });
       el.addEventListener('blur', function () { setHours(el.value, true); });
+    });
+    var nd = document.getElementById('newSubjDate');
+    if (nd) nd.addEventListener('change', function () {
+      var e2 = document.getElementById('newDateEcho');
+      if (e2) e2.textContent = nd.value ? arDate(nd.value) : 'يوم / شهر / سنة';
     });
     var af = $('#addSubjForm');
     if (af) af.addEventListener('submit', function (e) {
