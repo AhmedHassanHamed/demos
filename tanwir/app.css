@@ -943,11 +943,17 @@ html[data-theme="dark"], body.dark, .dark{
 
 /* ================= المراحل ================= */
 .stage-hero{padding:16px}
-.stage-hero-top{display:flex;align-items:center;gap:14px}
-.stage-hero-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-.stage-hero-txt b{font-size:.95rem}
-.stage-hero-txt span{font-size:1.3rem;font-weight:800;color:var(--accent-ink)}
-.stage-hero-txt small{color:var(--muted);font-size:.78rem}
+.stage-hero-top{display:flex;align-items:center;gap:16px}
+.hero-ring{position:relative;flex:0 0 88px;width:88px;height:88px;display:block}
+.hero-ring svg{transform:rotate(-90deg);display:block}
+.hero-ring .bgc{stroke:var(--surface-3)}
+.hero-ring .fgc{stroke:var(--accent);stroke-linecap:round}
+.hero-ring .val{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:1rem;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.stage-hero-txt{display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-width:0}
+.stage-hero-txt b{font-size:.92rem;line-height:1.5}
+.stage-hero-txt span{font-size:1.06rem;font-weight:800;color:var(--accent-ink);line-height:1.4}
+.stage-hero-txt small{color:var(--muted);font-size:.76rem;line-height:1.6;white-space:normal}
+@media (max-width:360px){.hero-ring{flex-basis:72px;width:72px;height:72px}.stage-hero-txt span{font-size:1rem}}
 .stage-hero .bar{margin-top:12px}
 .stage-hero .tiny{margin-top:8px}
 .stage-subj-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
