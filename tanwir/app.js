@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '18c3150ef8';
+  var BUILD = 'd40967e63b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1857,7 +1857,7 @@
     var h = new Date().getHours();
     var when = h < 12 ? 'صباح الخير' : (h < 18 ? 'نهارك سعيد' : 'مساء الخير');
     return {
-      text: when + ' يا بطل 👋\nأنا مساعد تنوير، معاك خطوة بخطوة: أشرحلك أي حاجة في المنهج من بنك الأسئلة والفهرس، أرتّبلك مذاكرتك، وأختبرك وأقولك إيه اللي محتاج مراجعة.\nإيه اللي مضايقك النهاردة؟',
+      text: when + ' يا بطل 👋\nأنا نورو، معاك خطوة بخطوة: أشرحلك أي حاجة في المنهج، أرتّبلك مذاكرتك، وأختبرك.\nإيه اللي مضايقك النهاردة؟',
       chips: ['خطتي النهاردة', 'اشرحلي البلاغة', 'اختبرني في الفيزياء', 'فهرس المنهج']
     };
   }
@@ -1957,7 +1957,7 @@
   /* ===== وش المساعد: SVG خفيف على هوية المنصة ===== */
   function botAvatar(size, thinking) {
     var s = size || 26;
-    return '<svg class="botav' + (thinking ? ' thinking' : '') + '" viewBox="0 0 40 40" width="' + s + '" height="' + s + '" aria-hidden="true" focusable="false">' +
+    return '<svg class="botav' + (thinking ? ' thinking' : '') + '" viewBox="0 0 40 40" width="' + s + '" height="' + s + '" role="img" aria-label="نورو" focusable="false">' +
       '<circle cx="20" cy="20" r="19" fill="#6E1F2E"/>' +
       '<circle cx="20" cy="20" r="18.1" fill="none" stroke="#C9A227" stroke-width="1.2" opacity=".75"/>' +
       '<g class="eyes">' +
@@ -1976,11 +1976,11 @@
     if (!chat.length) {
       chat = [{
         who: 'bot',
-        text: 'أهلاً بيك في تنوير 👋\nأنا مساعدك: أشرحلك من المنهج، أرتبلك مذاكرتك، وأختبرك.\nاسألني أي حاجة عن مادة أو باب أو خطة يومك.',
+        text: 'أهلاً! أنا نورو 🌟 مساعدك في تنوير.\nأشرحلك أي حاجة في المنهج، أرتّبلك مذاكرتك، وأختبرك وأقولك إيه اللي محتاج مراجعة.\nاسألني أي حاجة — من المنهج أو برّه.',
         chips: ['خطتي النهاردة', 'اشرحلي البلاغة', 'فهرس المنهج', 'اختبرني في الفيزياء']
       }];
     }
-    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2 class="bothead">' + botAvatar(28) + '<span>المساعد</span></h2><span class="muted">من محتوى الموقع</span></div>';
+    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2 class="bothead">' + botAvatar(28) + '<span>نورو</span></h2><span class="muted">مساعدك الدراسي</span></div>';
     html += '<div class="chat">' + chat.map(function (m) {
       var bot = m.who !== 'me';
       return '<div class="msg ' + (bot ? 'bot' : 'me') + '">' +
@@ -1991,7 +1991,7 @@
         '</div>';
     }).join('') + '</div>';
     html += '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد"><button class="btn primary" type="submit" aria-label="اسأل">اسأل</button></form>';
-    html += '<p class="tiny" style="margin-top:10px">المساعد محلي: بيدور في ملخصاتك وأسئلتك وخطتك وأبواب المنهج. مش بيرد من الإنترنت، ولو ملقاش إجابة بيقولك بصراحة.</p>';
+    html += '<p class="tiny" style="margin-top:10px">نورو بيشرح من المنهج وبنك الأسئلة، وبيجاوب على أسئلتك العامة. لو مش متأكد بيقولك، وبيحيلك للكتاب في المسائل الشرعية.</p>';
     html += footerHTML() + '</section>';
     return html;
   }
@@ -2018,7 +2018,7 @@
       window.TanwirDB.ai(text, asstContext()).then(function (r) {
         if (r && r.ok && r.text) { finish({ text: r.text }); return; }
         var a = local();
-        if (r && r.error === 'limit') a = { text: 'وصلت لحد رسايل المساعد النهاردة (٣٠ رسالة). مش مشكلة — هرد عليك من محتوى المنصة:\n' + a.text, chips: a.chips };
+        if (r && r.error === 'limit') a = { text: 'وصلت لحد رسايل نورو النهاردة (٣٠ رسالة). مش مشكلة — هرد عليك من محتوى المنصة:\n' + a.text, chips: a.chips };
         finish(a);
       });
     } else {
