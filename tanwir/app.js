@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '71918725fa';
+  var BUILD = '478bff73ec';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -61,6 +61,7 @@
       subjects: [],
       name: '',
       branch: '',
+      madhab: 'hanafi',
       dailyHours: 3,
       done: {},
       xp: 0,
@@ -346,6 +347,23 @@
       '</section>';
   }
 
+  /* ===== المذهب: الفقه مش مربوط بالشعبة، ومذهب الطالب بيظهر الأول ===== */
+  var MADHAB_SUBJ = { hanafi: 'الفقه الحنفي', shafii: 'الفقه الشافعي', maliki: 'الفقه المالكي', hanbali: 'الفقه الحنبلي' };
+  var MADHAB_NAME = { hanafi: 'حنفي', shafii: 'شافعي', maliki: 'مالكي', hanbali: 'حنبلي' };
+  function madhabKey() { var m = state.madhab; return MADHAB_SUBJ[m] ? m : 'hanafi'; }
+  function madhabFirstBy(list, key) {
+    var want = MADHAB_SUBJ[madhabKey()];
+    var arr = (list || []).slice();
+    for (var i = 0; i < arr.length; i++) {
+      if (String(key ? key(arr[i]) : arr[i] || '').trim() === want) {
+        if (i > 0) { var it = arr.splice(i, 1)[0]; arr.unshift(it); }
+        break;
+      }
+    }
+    return arr;
+  }
+  function madhabFirst(list) { return madhabFirstBy(list, null); }
+
   function quickSubjects() {
     var seen = {}, out = [];
     function add(n) {
@@ -362,7 +380,7 @@
       var map = window.__branchMap || {};
       Object.keys(map).forEach(function (n) { if (branchAllowed(n) && !isHiddenSubject(n)) add(n); });
     }
-    return out.slice(0, 24);
+    return madhabFirst(out).slice(0, 24);
   }
 
   /* ===== حقل تاريخ عربي: يوم / شهر / سنة ===== */
@@ -762,7 +780,7 @@
         out.push({ id: q.s, name: q.sn || q.s, color: COLORS[out.length % COLORS.length] });
       }
     });
-    return out.filter(function (s) { return branchAllowed(s.name); });
+    return madhabFirstBy(out.filter(function (s) { return branchAllowed(s.name); }), function (s) { return s.name; });
   }
   function qsBySubject(sid) { return allQuestions().filter(function (q) { return q.s === sid; }); }
   function diffOf(q) { return (q && (q.d === 'سهل' || q.d === 'متوسط' || q.d === 'صعب')) ? q.d : 'متوسط'; }
@@ -2112,7 +2130,7 @@
     function local() { return assistAnswer(text); }
 
     if (window.TanwirDB && me && window.TanwirDB.ai) {
-      window.TanwirDB.ai(text, asstContext()).then(function (r) {
+      window.TanwirDB.ai(text, asstContext(), { branch: state.branch || 'science', madhab: madhabKey() }).then(function (r) {
         if (r && r.ok && r.text) { finish({ text: r.text }); return; }
         if (r && r.error && r.error !== 'guest') { try { window.TanwirDB.logError('assistant', 'ai:' + r.error, (r.need || ''), ''); } catch (e) {} }
         var a = local();
@@ -2261,7 +2279,11 @@
         '<button class="av-edit" type="button" data-act="avatarPick" aria-label="تغيير صورتك" title="تغيير صورتك">' +
         avatarHTML(me, 'big-avatar') + '<span class="av-badge">صورة</span></button>' +
         '<div class="me-id"><b>' + esc(me.display) + '</b><small>@' + esc(me.username) + ' · ' +
-        (me.branch === 'arts' ? 'أدبي' : 'علمي') + '</small></div>' + badgeHTML(me.joined, me.total, me.admin, me.role) + '</div>' +
+        (me.branch === 'arts' ? 'أدبي' : 'علمي') + ' · فقه ' + MADHAB_NAME[madhabKey()] + '</small></div>' + badgeHTML(me.joined, me.total, me.admin, me.role) + '</div>' +
+        '<div class="field" style="margin-top:12px"><label>مذهبك في الفقه</label><div class="row">' +
+        ['hanafi', 'shafii', 'maliki', 'hanbali'].map(function (m) {
+          return '<button type="button" class="chip-btn' + (madhabKey() === m ? ' on' : '') + '" data-act="madhabSet" data-m="' + m + '">' + MADHAB_NAME[m] + '</button>';
+        }).join('') + '</div><p class="tiny">مذهبك بيظهر الأول في المواد والمراحل، والباقي متاح برضه.</p></div>' +
         (isOwner(me)
           ? '<div class="note" style="margin-top:12px"><div><b>حساب المالك</b><span>مفيش نقاط ولا مستويات ولا شارات على حساب المالك. كل الصلاحيات مفتوحة لك من لوحة التحكم.</span></div></div>'
           : '<div class="me-grid">' +
@@ -2318,6 +2340,10 @@
           '<div class="field"><label>الشعبة</label><div class="row">' +
           '<button type="button" class="chip-btn' + (state.branch === 'arts' ? ' on' : '') + '" data-act="signBranch" data-b="arts">أدبي</button>' +
           '<button type="button" class="chip-btn' + (state.branch !== 'arts' ? ' on' : '') + '" data-act="signBranch" data-b="science">علمي</button></div></div>' +
+          '<div class="field"><label>مذهبك في الفقه</label><div class="row">' +
+          ['hanafi', 'shafii', 'maliki', 'hanbali'].map(function (m) {
+            return '<button type="button" class="chip-btn' + (madhabKey() === m ? ' on' : '') + '" data-act="signMadhab" data-m="' + m + '">' + MADHAB_NAME[m] + '</button>';
+          }).join('') + '</div><p class="tiny">مذهبك بيظهر الأول في مواد الفقه — وتقدر تذاكر غيره برضه.</p></div>' +
           '<div class="field"><label for="sPass">كلمة السر (6 حروف/أرقام على الأقل)</label><input type="password" id="sPass" minlength="6" autocomplete="new-password" placeholder="٦ حروف أو أرقام على الأقل" required></div>' +
           '<div class="field"><label for="sRef">كود دعوة (اختياري)</label><input type="text" id="sRef" maxlength="12" dir="ltr" placeholder="مثال: A7K2Q9" value="' + esc(state.refCode || '') + '"></div>' +
           '<button class="btn primary" type="submit">اعمل حساب</button>' +
@@ -2422,6 +2448,7 @@
         if (r.error === 'banned') { if (msg) msg.textContent = 'الاسم ده موقوف. كلّم المشرف.'; return; }
         if (r.error) { if (msg) msg.textContent = 'حصل خطأ: ' + r.error; return; }
         me = r; refreshMe();
+        if (r.token && db().setMadhab) db().setMadhab(r.token, madhabKey());
         recoveryCode = code;
         toast('تم إنشاء حسابك');
         go('recovery');
@@ -3141,7 +3168,7 @@
       else {
         stagesData = r;
         if (stagesData && Array.isArray(stagesData.subjects)) {
-          stagesData.subjects = stagesData.subjects.filter(function (s) { return !isHiddenSubject(s.subject) && branchAllowed(s.subject); });
+          stagesData.subjects = madhabFirstBy(stagesData.subjects.filter(function (s) { return !isHiddenSubject(s.subject) && branchAllowed(s.subject); }), function (s) { return s.subject; });
         }
       }
       if (!stageSubj) {
@@ -3824,6 +3851,21 @@
     if (act === 'goAdmin') { go('admin'); return; }
     if (act === 'guest') { e.preventDefault(); state.guest = true; save(); go('plan'); toast('كمّل كزائر — الترتيب محتاج حساب'); return; }
     if (act === 'authTab') { authTab = b.getAttribute('data-t'); render(); return; }
+    if (act === 'signMadhab') {
+      state.madhab = b.getAttribute('data-m'); save();
+      var row = b.parentNode;
+      if (row && row.querySelectorAll) [].forEach.call(row.querySelectorAll('[data-act=signMadhab]'), function (x) { x.classList.toggle('on', x.getAttribute('data-m') === madhabKey()); });
+      return;
+    }
+    if (act === 'madhabSet') {
+      var mm = b.getAttribute('data-m');
+      if (!db() || !db().setMadhab || !window.TanwirDB.session) { toast('محتاج حساب عشان نحفظ المذهب'); return; }
+      db().setMadhab(window.TanwirDB.session.token, mm).then(function (r) {
+        if (!r || !r.ok) { toast('مش قادر أحفظ المذهب دلوقتي'); return; }
+        state.madhab = mm; if (me) me.madhab = mm; save(); toast('مذهبك بقى ' + MADHAB_NAME[mm]); render();
+      });
+      return;
+    }
     if (act === 'signBranch') { state.branch = b.getAttribute('data-b'); topicsCache.items = null; stagesData = null; save(); render(); refreshContent(); return; }
     if (act === 'logout') { db().logout(); me = null; board2.rows = null; go('plan'); toast('خرجت من حسابك'); return; }
     if (act === 'claimAdmin') {
