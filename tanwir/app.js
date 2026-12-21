@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '321f8e5b12';
+  var BUILD = '118c4d181f';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1882,8 +1882,17 @@
     for (var i = 0; i < pool.length; i++) {
       var it = pool[i];
       var hay = normAr(it.q + ' ' + (it.c || ''));
+      var hayWords = hay.split(' ');
       var score = 0;
-      for (var j = 0; j < words.length; j++) if (hay.indexOf(words[j]) >= 0) score++;
+      for (var j = 0; j < words.length; j++) {
+        var w = words[j];
+        if (hay.indexOf(w) >= 0) { score += 2; continue; }
+        /* مطابقة جذعية: أول ٤ أو ٥ حروف (اللوغاريتمات ↔ اللوغاريتمية) */
+        var stem = w.length > 5 ? w.slice(0, 5) : w.slice(0, 4);
+        for (var k = 0; k < hayWords.length; k++) {
+          if (hayWords[k].length > 3 && hayWords[k].indexOf(stem) === 0) { score += 1; break; }
+        }
+      }
       if (score > bestScore) { bestScore = score; best = it; }
     }
     if (!best || bestScore < Math.min(2, words.length)) return null;
