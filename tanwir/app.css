@@ -935,3 +935,8 @@ html[data-theme="dark"], body.dark, .dark{
   padding: 6px 12px; border-radius: 999px; color: var(--accent);
   background: color-mix(in srgb, var(--accent) 9%, var(--surface));
 }
+/* لوجو الهيدر: صورة نظيفة بدون ظل ثقيل */
+.mark{filter:none}
+.mark img{display:block;width:42px;height:42px;object-fit:contain}
+.brand{gap:10px;align-items:center}
+@media (max-width:420px){ .mark img{width:38px;height:38px} }
