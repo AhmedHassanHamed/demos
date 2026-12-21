@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '336b2dee73';
+  var BUILD = '46c99a336e';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2689,7 +2689,7 @@
 
   /* ============ router ============ */
   /* ============ المراحل (مسار مقفول يفتح بالتدريج) ============ */
-  var stagesData = null, stagesLoading = false, stageSubj = '';
+  var stagesData = null, stagesLoading = false, stageSubj = '', stageSubjAll = false;
   var stageRun = null, inviteData = null, inviteLoading = false;
 
   function deviceHash() {
@@ -2791,11 +2791,16 @@
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="tiny">كل مرحلة بتفتح لما تخلص اللي قبلها. لو قفلت في مرحلة، دوس «مساعدة» وهتفتحلك شرح وأسئلة أسهل.</p></div>';
 
-    html += '<div class="stage-subj-row">' + g.order.map(function (name) {
+    var shown = stageSubjAll ? g.order : g.order.slice(0, 6);
+    var hiddenCount = g.order.length - shown.length;
+    html += '<div class="stage-subj-row">' + shown.map(function (name) {
       var arr = g.map[name], d = arr.filter(function (s) { return s.state === 'passed'; }).length;
       return '<button type="button" class="chip-btn' + (name === stageSubj ? ' on' : '') + '" data-act="stageSubj" data-s="' + esc(name) + '">' +
-        esc(name) + ' <b>' + d + '/' + arr.length + '</b></button>';
-    }).join('') + '</div>';
+        esc(name) + (isOwnerStages ? '' : ' <b>' + d + '/' + arr.length + '</b>') + '</button>';
+    }).join('') +
+      (hiddenCount > 0 ? '<button type="button" class="chip-btn more" data-act="stageSubjAll">+' + hiddenCount + ' مواد</button>' : '') +
+      (stageSubjAll && g.order.length > 6 ? '<button type="button" class="chip-btn more" data-act="stageSubjAll">أقل</button>' : '') +
+      '</div>';
 
     html += '<div class="stage-path">';
     list.forEach(function (s) {
@@ -2910,7 +2915,8 @@
   }
 
   function stageAct(act, b) {
-    if (act === 'stageSubj') { stageSubj = b.getAttribute('data-s') || stageSubj; render(); return; }
+    if (act === 'stageSubjAll') { stageSubjAll = !stageSubjAll; render(); return; }
+    if (act === 'stageSubj') { stageSubj = b.getAttribute('data-s') || stageSubj; stageSubjAll = false; render(); return; }
     if (act === 'stageBack') { stageRun = null; loadStages(true); render(); return; }
     if (act === 'stageOpen') {
       if (!window.TanwirDB || !me) { toast('سجّل دخول الأول'); return; }
