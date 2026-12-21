@@ -344,10 +344,10 @@
     var html = '<section class="hero">' +
       '<div class="hero-top"><div>' +
       '<p class="hero-date">' + AR_LONG.format(new Date()) + '</p>' +
-      '<h1>' + (planned && doneMin >= planned ? 'خلصت خطة النهاردة' : 'خطة النهاردة') + '</h1>' +
+      '<h1>' + (planned && doneMin >= planned ? 'خلصت هدف النهاردة' : 'خطة النهاردة') + '</h1>' +
       '<p class="hero-sub">' + (planned ? minsLabel(doneMin) + ' من ' + minsLabel(planned) + ' · ' + doneCount + ' من ' + sessions.length + ' ' + ar(sessions.length, 'جلسة', 'جلستين', 'جلسات', 'جلسة') : 'مفيش مواد لسه') + '</p>' +
       '</div>' +
-      '<div class="ring">' + ringSVG(pct) + '<span class="pct">' + pct + '%</span></div>' +
+      '<div class="ring" title="هدف النهاردة: ' + minsLabel(planned) + '">' + ringSVG(pct) + '<span class="pct">' + pct + '%</span></div>' +
       '</div>' +
       '<div class="hero-exams">' +
       (exams.length ? exams.map(function (s) {
@@ -577,7 +577,7 @@
     var q = quiz.list[quiz.i];
     var ans = quiz.answers[quiz.i];
     var sub = quizSubjects().filter(function (s) { return s.id === quiz.sid; })[0] || { name: '', color: COLORS[0] };
-    var pct = Math.round((quiz.i) / quiz.list.length * 100);
+    var pct = Math.round((quiz.i + 1) / quiz.list.length * 100);
     return '<section class="card qcard">' +
       '<div class="qtop"><span class="qmeta">' + esc(sub.name) + ' · ' + esc(q.c) + '</span>' +
       '<span class="qmeta">سؤال ' + (quiz.i + 1) + ' من ' + quiz.list.length + '</span></div>' +
