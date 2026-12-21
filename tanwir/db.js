@@ -247,7 +247,8 @@
       return rpc('tanwir_questions_important', { p_subject: subject || null });
     },
 
-    topics: function (subject) {
+    topics: function (subject, branch) {
+      if (branch) return rpc('tanwir_topics_b', { p_branch: branch, p_subject: subject || null });
       return rpc('tanwir_topics', { p_subject: subject || null });
     },
     subsState: function () {
@@ -265,8 +266,13 @@
     adminSetPlan: function (token, username, plan, days) {
       return rpc('tanwir_admin_set_plan', { p_token: token, p_username: username, p_plan: plan, p_days: days || 30 });
     },
-    content: function (subject) {
+    content: function (subject, branch) {
+      if (branch) return rpc('tanwir_content_b', { p_branch: branch, p_subject: subject || null });
       return rpc('tanwir_content', { p_subject: subject || null });
+    },
+
+    branchMap: function () {
+      return rpc('tanwir_branch_map', {}).catch(function () { return {}; });
     },
 
     log: function (action, target, detail) {
