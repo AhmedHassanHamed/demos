@@ -163,7 +163,21 @@
     topics: function (subject) {
       return rpc('tanwir_topics', { p_subject: subject || null });
     },
-
+    subsState: function () {
+      return rpc('tanwir_subs_state', {});
+    },
+    plans: function () {
+      return rpc('tanwir_plans_get', {});
+    },
+    planMe: function (token) {
+      return rpc('tanwir_plan_me', { p_token: token });
+    },
+    adminSetSubs: function (token, enabled) {
+      return rpc('tanwir_admin_set_subs', { p_token: token, p_enabled: !!enabled });
+    },
+    adminSetPlan: function (token, username, plan, days) {
+      return rpc('tanwir_admin_set_plan', { p_token: token, p_username: username, p_plan: plan, p_days: days || 30 });
+    },
     content: function (subject) {
       return rpc('tanwir_content', { p_subject: subject || null });
     },
