@@ -527,7 +527,9 @@
 
   function allQuestions() {
     var out = BANK.map(function (q, i) { return { id: 'b' + i, s: q.s, c: q.c, q: q.q, o: q.o, a: q.a, w: q.w, seed: true }; });
-    return out.concat(state.custom.map(function (q) { return { id: q.id, s: q.s, c: q.c, q: q.q, o: q.o, a: q.a, w: q.w }; }));
+    out = out.concat(state.custom.map(function (q) { return { id: q.id, s: q.s, c: q.c, q: q.q, o: q.o, a: q.a, w: q.w }; }));
+    /* أسئلة المنهج اللي جاية من السيرفر (المشرف بيضيفها) */
+    return out.concat(remoteQuestions());
   }
   /* مادة السؤال ممكن تكون مربوطة بشعبة: «النحو — أدبي». طالب العلمي مش لازم يشوف أسئلة الأدبي */
   function branchAllowed(name) {
@@ -567,7 +569,7 @@
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>بنك الأسئلة</h2><span class="muted">' + allQuestions().length + ' ' + ar(allQuestions().length, 'سؤال', 'سؤالين', 'أسئلة', 'سؤالًا') + '</span></div>';
     html += '<div class="note" style="margin-top:0;margin-bottom:12px">' +
       '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8.2v.2m0 3.2v4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
-      '<div><b>الأسئلة اللي هنا عيّنة توضيحية</b><span>' + BANK.length + ' سؤال في مادتين، عشان تشوف الشكل والنتيجة. ضيف أسئلة منهجك بنفسك من تحت، وبتتحفظ على جهازك.</span></div></div>';
+      '<div><b>بنك الأسئلة بيتحدّث من المنهج</b><span>الأسئلة اللي هنا من فهرس المنهج الرسمي + عيّنة توضيحية (' + BANK.length + ' سؤال) عشان تشوف الشكل والنتيجة. تقدر تضيف أسئلتك من تحت، وبتتحفظ على جهازك.</span></div></div>';
 
     html += '<div class="stagger" style="display:flex;flex-direction:column;gap:10px">';
     subs.forEach(function (s) {
