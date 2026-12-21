@@ -956,9 +956,9 @@ html[data-theme="dark"], body.dark, .dark{
 @media (max-width:360px){.hero-ring{flex-basis:72px;width:72px;height:72px}.stage-hero-txt span{font-size:1rem}}
 .stage-hero .bar{margin-top:12px}
 .stage-hero .tiny{margin-top:8px}
-.stage-subj-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.stage-subj-row::-webkit-scrollbar{display:none}
-.stage-subj-row .chip-btn{white-space:nowrap;flex:0 0 auto}
+.stage-subj-row{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;padding:2px 0 12px}
+.stage-subj-row .chip-btn{white-space:nowrap;flex:0 0 auto;padding:7px 12px;font-size:.8rem}
+@media (max-width:420px){.stage-subj-row .chip-btn{padding:6px 10px;font-size:.76rem}}
 .stage-subj-row .chip-btn b{font-weight:700;opacity:.85;font-size:.78rem}
 .stage-path{display:flex;flex-direction:column;gap:10px}
 .stage-card{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);box-shadow:var(--sh-1)}
@@ -1055,3 +1055,4 @@ html[data-theme="dark"], body.dark, .dark{
 }
 .owner-chip{background:var(--gold-soft);color:var(--gold);border-color:color-mix(in srgb, var(--gold) 35%, transparent);font-weight:800;cursor:default}
 [hidden]{display:none !important}
+.stage-subj-row .chip-btn.more{background:transparent;border-style:dashed;color:var(--muted);font-weight:700}
