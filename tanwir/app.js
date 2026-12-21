@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '3f8a8d4401';
+  var BUILD = '74d96bf89b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2218,7 +2218,34 @@
       if (!index[key]) { index[key] = { title: key, items: [] }; groups.push(index[key]); }
       index[key].items.push(t);
     });
+    function topicBodyHTML(t) {
+      var defs = t.definitions || [];
+      var qs = t.questions || [];
+      var sum = String(t.summary || '').trim();
+      return '<div class="tbody">' +
+        bodyHTML(sum) +
+        (defs.length ? '<ul class="tdefs">' + defs.map(function (d) {
+          return '<li><b>' + esc(d.term || '') + '</b><span>' + esc(d.text || '') + '</span>' +
+            (d.page ? '<i>ص ' + esc(d.page) + '</i>' : '') + '</li>';
+        }).join('') + '</ul>' : '') +
+        ((t.formulas || []).length ? '<ul class="tdefs tform">' + t.formulas.map(function (f) {
+          return '<li><b>' + esc(f.name || 'قانون') + '</b><span class="fx">' + esc(f.formula || '') + '</span>' +
+            (f.page ? '<i>ص ' + esc(f.page) + '</i>' : '') + '</li>';
+        }).join('') + '</ul>' : '') +
+        (qs.length ? '<p class="tiny">' + qs.length + ' سؤال من الكتاب' + (t.pages ? ' · صفحة ' + esc(t.pages) : '') + '</p>' : '') +
+        '<p class="tiny tsrc">من كتاب المقرر — ' + esc(t.book || '') + (t.pages ? ' — صفحة ' + esc(t.pages) : '') + '</p>' +
+        '</div>';
+    }
+
     groups.forEach(function (g) {
+      var solo = g.items.length === 1 && topicTitle(g.items[0].topic).trim() === String(g.title).trim();
+      if (solo) {
+        var t1 = g.items[0];
+        html += '<details class="topic topic-solo"><summary><b>' + esc(g.title) + '</b>' +
+          (t1.pages ? '<span class="tpage">ص ' + esc(t1.pages) + '</span>' : '') + '</summary>' +
+          topicBodyHTML(t1) + '</details>';
+        return;
+      }
       html += '<details class="tgroup" open><summary><b>' + esc(g.title) + '</b>' +
         '<span class="muted">' + g.items.length + ' موضوع</span></summary>';
       g.items.forEach(function (t) {
@@ -2227,19 +2254,7 @@
         var sum = String(t.summary || '').trim();
         html += '<details class="topic"><summary><b>' + esc(topicTitle(t.topic)) + '</b>' +
           (t.pages ? '<span class="tpage">ص ' + esc(t.pages) + '</span>' : '') + '</summary>' +
-          '<div class="tbody">' +
-          bodyHTML(sum) +
-          (defs.length ? '<ul class="tdefs">' + defs.map(function (d) {
-            return '<li><b>' + esc(d.term || '') + '</b><span>' + esc(d.text || '') + '</span>' +
-              (d.page ? '<i>ص ' + esc(d.page) + '</i>' : '') + '</li>';
-          }).join('') + '</ul>' : '') +
-          ((t.formulas || []).length ? '<ul class="tdefs tform">' + t.formulas.map(function (f) {
-            return '<li><b>' + esc(f.name || 'قانون') + '</b><span class="fx">' + esc(f.formula || '') + '</span>' +
-              (f.page ? '<i>ص ' + esc(f.page) + '</i>' : '') + '</li>';
-          }).join('') + '</ul>' : '') +
-          (qs.length ? '<p class="tiny">' + qs.length + ' سؤال من الكتاب' + (t.pages ? ' · صفحة ' + esc(t.pages) : '') + '</p>' : '') +
-          '<p class="tiny tsrc">من كتاب المقرر — ' + esc(t.book || '') + (t.pages ? ' — صفحة ' + esc(t.pages) : '') + '</p>' +
-          '</div></details>';
+          topicBodyHTML(t) + '</details>';
       });
       html += '</details>';
     });
