@@ -164,9 +164,9 @@
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_stage_start', { p_token: api.session.token, p_subject: subject, p_idx: idx });
     },
-    stageSubmit: function (subject, idx, answers) {
+    stageSubmit: function (subject, idx, answers, essays) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
-      return rpc('tanwir_stage_submit', { p_token: api.session.token, p_subject: subject, p_idx: idx, p_answers: answers || {} });
+      return rpc('tanwir_stage_submit', { p_token: api.session.token, p_subject: subject, p_idx: idx, p_answers: answers || {}, p_essays: essays || {} });
     },
     stageHelp: function (subject, idx) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
