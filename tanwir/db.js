@@ -12,9 +12,12 @@
   var ANON = 'sb_publishable_8pKrfP5xe1DRe-Yz_l9Gug_iFe5DnqH';
   var TIMEOUT = 9000;
 
-  function rpc(name, body) {
+  function rpc(name, body, opt) {
+    /* التسجيل والدخول بيعملوا شغل أكتر على السيرفر — بنستناهم مدة أطول بدل ما نقول «مش قادر أوصل» */
+    var slow = !!(opt && opt.timeout) || /signup|login|reset/i.test(name);
+    var wait = slow ? 30000 : TIMEOUT;
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT) : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, wait) : null;
     return fetch(URL_BASE + '/rest/v1/rpc/' + name, {
       method: 'POST',
       headers: {
