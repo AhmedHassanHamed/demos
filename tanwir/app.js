@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'e9f074790d';
+  var BUILD = '4f7e623eca';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2183,6 +2183,7 @@
   }
 
   function bindAssistant() {
+    bindJumpDown(document.querySelector('.chat'));
     var f = $('#askForm');
     if (f) f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -2983,6 +2984,31 @@
   var chat = { items: [], lastId: 0, open: null, stateKnown: false, stateLoading: false, loading: false, loaded: false, timer: null, err: '', banned: false,
     peer: null, peerDisplay: '', threads: [], threadsLoaded: false, threadsLoading: false, dm: [], dmLast: 0, dmLoaded: false, dmLoading: false };
 
+  /* سهم النزول لآخر الرسايل — يظهر بس لما تكون طالع فوق */
+  var jumpBtn = null;
+  function bindJumpDown(el) {
+    if (jumpBtn && jumpBtn.parentNode) jumpBtn.parentNode.removeChild(jumpBtn);
+    jumpBtn = null;
+    if (!el) return;
+    jumpBtn = document.createElement('button');
+    jumpBtn.type = 'button';
+    jumpBtn.className = 'jump-down';
+    jumpBtn.setAttribute('aria-label', 'انزل لآخر الرسايل');
+    jumpBtn.textContent = '↓';
+    jumpBtn.style.display = 'none';
+    document.body.appendChild(jumpBtn);
+    function upd() {
+      var gap = el.scrollHeight - el.scrollTop - el.clientHeight;
+      jumpBtn.style.display = gap > 160 ? 'flex' : 'none';
+    }
+    el.addEventListener('scroll', upd);
+    jumpBtn.addEventListener('click', function () {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+      setTimeout(upd, 400);
+    });
+    upd();
+  }
+
   function chatRow(m) {
     var staff = me && isStaff(me);
     var mine = me && m.username === me.username;
@@ -3179,7 +3205,8 @@
     var list = document.getElementById('chatList');
     if (list) list.scrollTop = list.scrollHeight;
     var dlist = document.getElementById('dmList');
-    if (dlist) dlist.scrollTop = dlist.scrollHeight;
+    if (dlist) { dlist.scrollTop = dlist.scrollHeight; bindJumpDown(dlist); }
+    else if (list) bindJumpDown(list);
     var df = $('#dmForm');
     if (df) df.addEventListener('submit', function (e) {
       e.preventDefault();
