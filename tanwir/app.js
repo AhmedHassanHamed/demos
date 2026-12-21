@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '4f7e623eca';
+  var BUILD = '50b831e116';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3013,10 +3013,11 @@
     var staff = me && isStaff(me);
     var mine = me && m.username === me.username;
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '">' +
-      avatarHTML({ display_name: m.display_name }, 'av sm') +
+      avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm') +
       '<div class="cm-body"><div class="cm-top"><b>' + esc(m.display_name) + '</b>' + roleBadge(m.role) +
       '<span class="cm-time">' + timeOf(m.created_at) + '</span>' +
-      (staff ? '<button class="cm-del" type="button" data-act="chatDel" data-id="' + m.id + '" aria-label="حذف الرسالة">×</button>' : '') +
+      (staff ? '<button class="cm-del" type="button" data-act="chatDel" data-id="' + m.id + '" aria-label="حذف الرسالة" title="حذف الرسالة">' +
+        '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>' : '') +
       '</div><p>' + esc(m.body) + '</p></div></div>';
   }
 
@@ -3881,6 +3882,14 @@
   }
 
   function go(v) {
+    /* الخروج من الامتحان أو الاختبار أو المرحلة بيمسح الجلسة — من غير أي أثر */
+    if (view !== v) {
+      if (view === 'quiz' && v !== 'quiz') {
+        if (examRun && examRun.timer) { clearInterval(examRun.timer); }
+        examRun = null; quiz = null;
+      }
+      if (view === 'stages' && v !== 'stages') { stageRun = null; }
+    }
     view = v;
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
