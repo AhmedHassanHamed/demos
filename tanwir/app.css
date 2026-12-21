@@ -1084,3 +1084,21 @@ input[type="password"]::placeholder{text-align:right;direction:rtl}
 .bothead{display:flex;align-items:center;gap:8px;margin:0;font-size:1rem}
 .msg.bot .who{background:none;box-shadow:none;width:26px;height:26px}
 .msg.bot .who .botav{width:26px;height:26px}
+
+/* ===== وش المساعد الحي ===== */
+@keyframes botBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes botBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
+@keyframes botSmile{0%,100%{transform:translateY(0)}50%{transform:translateY(.6px)}}
+.botav{animation:botBob 4.2s ease-in-out infinite;transform-origin:50% 50%}
+.botav .eyes{transform-origin:20px 19px;animation:botBlink 6s infinite}
+.botav .smile{transform-origin:20px 27px;animation:botSmile 4.2s ease-in-out infinite}
+.botav.thinking{animation:botBob 1.6s ease-in-out infinite}
+.botav.thinking .eyes{animation-duration:1.5s}
+.typing{display:inline-flex;gap:5px;align-items:center;padding:2px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.45;animation:typeDot 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes typeDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:.95;transform:translateY(-3px)}}
+@media (prefers-reduced-motion: reduce){
+  .botav,.botav .eyes,.botav .smile,.typing i{animation:none!important}
+}
