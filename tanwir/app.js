@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '3df73f4d4c';
+  var BUILD = 'af9aa36134';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3312,6 +3312,7 @@
       '<div class="chat-list" id="dmList"' + ((chat.dmLoaded && !(chat.dm || []).length) ? ' style="min-height:0;padding:6px 0"' : '') + '>' +
       (chat.dmLoaded ? (chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة، وقوله مين إنت وبتذاكر إيه.</p>') : '<p class="tiny">بنحمّل الرسايل…</p>') +
       '</div>' +
+      '<div class="typing-line" id="dmTypingLine"></div>' +
       '<form class="chat-form" id="dmForm" autocomplete="off">' +
       '<textarea id="dmInput" rows="1" maxlength="400" placeholder="اكتب رسالة لـ' + esc(peerName) + '…" enterkeyhint="send"></textarea>' +
       '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="dmInput" aria-label="إيموجي">😊</button>' +
@@ -3350,6 +3351,7 @@
     } else if (chat.open !== true && !staff) {
       html += '';
     } else {
+      html += '<div class="typing-line" id="typingLine"></div>';
       html += '<form class="chat-form" id="chatForm" autocomplete="off">' +
         '<textarea id="chatInput" rows="1" maxlength="400" placeholder="اكتب رسالة…" enterkeyhint="send"></textarea>' +
         '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="chatInput" aria-label="إيموجي">😊</button>' +
@@ -3538,7 +3540,28 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && window.TanwirDB && window.TanwirDB.session) loadUnread(); });
       if (chat.peer) { loadDm(chat.dmLast); if (db() && db().dmMark) db().dmMark(chat.peer); }
       else { fetchChat(false); loadThreads(); }
+      paintTyping();
     }, 4000);
+  }
+
+  var typingSentAt = 0;
+  function pingTyping(scope) {
+    var now = Date.now();
+    if (now - typingSentAt < 3000) return;
+    typingSentAt = now;
+    if (db() && db().typingSet) db().typingSet(scope);
+  }
+  function paintTyping() {
+    if (!db() || !db().typingGet || !me) return;
+    var scope = chat.peer ? chat.peer : 'public';
+    var el = document.getElementById(chat.peer ? 'dmTypingLine' : 'typingLine');
+    if (!el) return;
+    db().typingGet(scope).then(function (r) {
+      var names = Array.isArray(r) ? r.filter(function (x) { return x; }) : [];
+      if (!names.length) { el.textContent = ''; el.classList.remove('on'); return; }
+      el.textContent = (names.length === 1 ? names[0] : names.slice(0, 2).join(' و ')) + ' بيكتب…';
+      el.classList.add('on');
+    });
   }
 
   function stopChatPoll() {
@@ -4304,6 +4327,10 @@
   /* ============ actions ============ */
   document.addEventListener('input', function (e) {
     var t = e.target;
+    if (t && (t.id === 'chatInput' || t.id === 'dmInput')) {
+      if (t.value) pingTyping(t.id === 'dmInput' ? (chat.peer || 'public') : 'public');
+      return;
+    }
     if (!t || !t.getAttribute || !t.getAttribute('data-essay')) return;
     if (!stageRun) return;
     stageRun.essays[t.getAttribute('data-essay')] = t.value;
