@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'fbd6477aee';
+  var BUILD = '8b817c9d1b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -220,11 +220,26 @@
 
   /* ============ progress ============ */
   function xpFloor(l) { return 80 * (l - 1) * l / 2; }
+  /* عتبات المستويات على السيرفر (tanwir_level) — الرقم اللي بيظهر لازم يطابق الترتيب */
+  var LEVEL_FLOOR = [0, 100, 250, 500, 900, 1400, 2000, 2800, 3800, 5000];
+  function levelFromPoints(p) {
+    p = Math.max(0, p || 0);
+    var l = 1;
+    for (var i = 1; i < LEVEL_FLOOR.length; i++) if (p >= LEVEL_FLOOR[i]) l = i + 1;
+    return l;
+  }
+  /* النقاط المعروضة: من السيرفر لو فيه حساب مسجّل، وإلا نقاط الزائر المحلية */
+  function myPoints() { return (me && me.total != null) ? (Number(me.total) || 0) : (state.xp || 0); }
   function levelInfo() {
+    if (me) {
+      var pts = myPoints(), lv = levelFromPoints(pts);
+      var lo = LEVEL_FLOOR[lv - 1], hi = (LEVEL_FLOOR[lv] != null ? LEVEL_FLOOR[lv] : LEVEL_FLOOR[LEVEL_FLOOR.length - 1]);
+      return { level: lv, pct: hi > lo ? Math.max(0, Math.min(100, Math.round((pts - lo) / (hi - lo) * 100))) : 100, next: hi, points: pts };
+    }
     var l = 1;
     while (state.xp >= xpFloor(l + 1) && l < 99) l++;
     var cur = xpFloor(l), next = xpFloor(l + 1);
-    return { level: l, pct: next > cur ? Math.round((state.xp - cur) / (next - cur) * 100) : 100, next: next };
+    return { level: l, pct: next > cur ? Math.round((state.xp - cur) / (next - cur) * 100) : 100, next: next, points: state.xp || 0 };
   }
   function addXp(n) {
     state.xp = Math.max(0, (state.xp || 0) + n);
@@ -260,7 +275,7 @@
     $('#streakNum').textContent = s.last === todayStr() ? (s.count || 0) : (s.last === addDays(todayStr(), -1) ? (s.count || 0) : 0);
     var li = levelInfo();
     $('#levelNum').textContent = li.level;
-    $('#levelChip').title = 'مستوى ' + li.level + ' · ' + state.xp + ' نقطة';
+    $('#levelChip').title = 'مستوى ' + li.level + ' · ' + (li.points || 0) + ' نقطة';
     if (pulse) {
       $('#streakChip').classList.remove('pulse');
       $('#levelChip').classList.remove('pulse');
@@ -1863,7 +1878,7 @@
   }
 
   function rankAnswer() {
-    var pts = (me && me.points_total) || 0;
+    var pts = myPoints();
     var txt = me
       ? 'نقاطك ' + pts + '. الترتيب فيه لوحة أسبوعية ولوحة كل الوقت — كل إجابة صح في اختبار بتزود نقاطك، والزائر مش بيدخل الترتيب.'
       : 'الترتيب محتاج حساب: سجّل من البروفايل، وبعدها نقاطك بتتجمع من الاختبارات وتظهر في اللوحة الأسبوعية ولوحة كل الوقت.';
@@ -3816,8 +3831,9 @@
     var html = '<section class="card result">' +
       '<div class="score-ring">' + ringSVG(res.pct, 132, 10) + '<div class="val"><b>' + res.correct + '/' + res.total + '</b><span>' + res.pct + '%</span></div></div>' +
       '<h2>' + (res.passed ? (res.first_pass ? 'المرحلة اتفتحت! 🎉' : 'عدّيتها تاني') : 'لسه محتاج جولة كمان') + '</h2>' +
-      '<p class="sub">' + esc(r.subject) + ' · ' + esc(r.title) +
-      (res.points ? ' · +' + res.points + ' نقطة' : '') + '</p>';
+      '<p class="sub">' + esc(r.subject) + ' · ' + esc(r.title) + '</p>' +
+      '<p class="pts-line">' + (res.points ? '+' + res.points + ' نقطة' : (res.passed ? 'المرحلة دي كانت متسجلة قبل كده — مفيش نقاط جديدة' : 'مفيش نقاط — لازم تعدّي المرحلة')) +
+      (res.points_total != null ? ' · إجمالي نقاطك ' + res.points_total : '') + '</p>';
 
     if (res.passed) {
       html += '<div class="note"><div><b>المرحلة اللي بعدها</b><span>' +
@@ -3940,8 +3956,17 @@
     window.TanwirDB.stageSubmit(r.subject, r.idx, r.answers).then(function (res) {
       if (!res || res.offline || res.error) { toast('مش قادر أسلّم دلوقتي'); return; }
       r.res = res;
-      if (me && res.points_total != null) me.total = res.points_total;
+      if (me && res.points_total != null) { me.total = res.points_total; me.level = levelFromPoints(me.total); }
       if (res.passed) { addXp(0); }
+      if (me) {
+        /* من غير ده المسار والنقاط والترتيب كانوا بيفضلوا على حالتهم القديمة */
+        stagesData = null; loadStages(true);
+        gam.stats = null; loadGam(true);
+        board2.rows = null; loadBoard2();
+        refreshMe();
+      }
+      if (res.points) toast('+' + res.points + ' نقطة · إجمالي ' + (res.points_total || 0));
+      else if (res.passed && res.points_total != null) toast('إجمالي ' + res.points_total + ' نقطة');
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
