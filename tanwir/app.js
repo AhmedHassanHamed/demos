@@ -2,6 +2,9 @@
 (function () {
   'use strict';
 
+  /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
+  var BUILD = 'd6e84742da';
+
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -1019,7 +1022,25 @@
     var subs = state.subjects || [];
     function withCh(s) { var c = CUR.find(s.id); return (c && c.chapters && c.chapters.length) ? c : null; }
     var picked = filter !== 'all' ? subs.filter(function (s) { return s.id === filter; }) : subs;
-    var cards = picked.map(function (s) { return { s: s, c: withCh(s) }; }).filter(function (x) { return x.c; });
+    function chaptersFromTopics(s) {
+      var items = (topicsCache.items || []).filter(function (t) { return t.subject === s.name; });
+      if (!items.length) return null;
+      var order = [], map = {};
+      items.forEach(function (t) {
+        var k = t.chapter || 'موضوعات';
+        if (!map[k]) { map[k] = { n: order.length + 1, title: k, lessons: [] }; order.push(map[k]); }
+        map[k].lessons.push(topicTitle(t.topic));
+      });
+      return order;
+    }
+    var cards = picked.map(function (s) {
+      var c = withCh(s);
+      if (!c) {
+        var chs = chaptersFromTopics(s);
+        if (chs) c = { id: s.id, name: s.name, chapters: chs };
+      }
+      return { s: s, c: c };
+    }).filter(function (x) { return x.c; });
     if (!cards.length) {
       if (filter !== 'all') return '';
       return '<div class="note idx-note"><div><b>الفهرس قيد المراجعة</b><span>هنكتب أبواب ودروس كل كتاب من فهرس الكتاب الرسمي نفسه، مش تخمين. لحد ساعتها بتضيف الملخصات والأسئلة بإيدك.</span></div></div>';
@@ -1049,6 +1070,7 @@
         }).join('') + '</div>';
     }
 
+    if (topicsCache.items === null && !topicsCache.loading) loadTopics(matFilter);
     html += indexHTML(matFilter);
     html += topicsHTML(matFilter);
     if (!list.length) {
@@ -2774,6 +2796,29 @@
     st.textContent = lines.join('\n');
     document.head.appendChild(st);
   })();
+
+  /* ============ كشف النسخة الجديدة (كاش) ============ */
+  (function checkBuild() {
+    if (BUILD === 'dev' || !window.fetch) return;
+    try {
+      var last = sessionStorage.getItem('tanwir.buildCheck');
+      var now = Date.now();
+      if (last && now - parseInt(last, 10) < 60000) return;
+      sessionStorage.setItem('tanwir.buildCheck', String(now));
+    } catch (e) {}
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.v || j.v === BUILD) return;
+        try {
+          if (sessionStorage.getItem('tanwir.reloaded') === j.v) return;
+          sessionStorage.setItem('tanwir.reloaded', j.v);
+        } catch (e) {}
+        location.reload();
+      })
+      .catch(function () {});
+  })();
+
   document.getElementById('profileBtn').addEventListener('click', function () { go('profile'); });
 
 })();
