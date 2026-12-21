@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '3919d3cad2';
+  var BUILD = '1536e04b9a';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -660,10 +660,11 @@
   var quiz = null; /* {sid, chapter, list, i, answers[]} */
 
   function allQuestions() {
-    var out = BANK.map(function (q, i) { return { id: 'b' + i, s: q.s, c: q.c, q: q.q, o: q.o, a: q.a, w: q.w, seed: true }; });
+    var remote = remoteQuestions();
+    /* عيّنة البنك التوضيحية بتظهر بس لو مفيش محتوى حقيقي على السيرفر */
+    var out = remote.length ? [] : BANK.map(function (q, i) { return { id: 'b' + i, s: q.s, c: q.c, q: q.q, o: q.o, a: q.a, w: q.w, seed: true }; });
     out = out.concat(state.custom.map(function (q) { return { id: q.id, s: q.s, c: q.c, q: q.q, o: q.o, a: q.a, w: q.w }; }));
-    /* أسئلة المنهج اللي جاية من السيرفر (المشرف بيضيفها) */
-    return out.concat(remoteQuestions());
+    return out.concat(remote);
   }
   /* مادة السؤال ممكن تكون مربوطة بشعبة: «النحو — أدبي». طالب العلمي مش لازم يشوف أسئلة الأدبي */
   function branchAllowed(name) {
