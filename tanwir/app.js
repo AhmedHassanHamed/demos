@@ -604,7 +604,7 @@
       var n = (e.questions || []).length;
       html += '<div class="card subj-card"><h3><i style="--c:' + COLORS[0] + '"></i>' + esc(e.subject) +
         '<span class="muted" style="font-weight:500;font-size:.76rem">' + esc(e.year) + '</span></h3>' +
-        '<p class="tiny">' + n + ' سؤال · ' + (e.duration || 60) + ' دقيقة' + (e.marks ? ' · الدرجة من ' + e.marks : '') + '</p>' +
+        '<p class="tiny">' + n + ' سؤال · ' + (e.duration || 60) + ' دقيقة' + (examTrainable(e) ? ' · <b>تدريبي (من غير تصحيح آلي)</b>' : (e.marks ? ' · الدرجة من ' + e.marks : '')) + '</p>' +
         '<div class="row"><button class="btn sm primary" type="button" data-act="startExam" data-id="' + esc(e.id) + '">ابدأ الامتحان</button></div></div>';
     });
     html += '</div>';
@@ -619,6 +619,10 @@
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  function isChoice(q) { return q && q.o && q.o.length >= 2; }
+  function isGraded(q) { return isChoice(q) && typeof q.a === 'number' && q.a >= 0; }
+  function examTrainable(e) { return (e.questions || []).every(function (q) { return !isGraded(q); }); }
+
   function examRunHTML() {
     var e = examRun.exam, q = e.questions[examRun.i], ans = examRun.answers[examRun.i];
     var pct = Math.round((examRun.i + 1) / e.questions.length * 100);
@@ -628,11 +632,15 @@
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<div class="qtop" style="margin-top:8px"><span class="qmeta">سؤال ' + (examRun.i + 1) + ' من ' + e.questions.length + '</span>' +
       '<span class="qmeta">' + (e.marks ? 'الدرجة ' + e.marks : '') + '</span></div>' +
-      '<p class="qtext">' + esc(q.q) + '</p>' +
-      '<div class="opts">' + q.o.map(function (o, i) {
-        return '<button class="opt" type="button" data-act="examPick" data-i="' + i + '" aria-pressed="' + (ans === i) + '">' +
-          '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span>' + esc(o) + '</span></button>';
-      }).join('') + '</div>' +
+      '<p class="qtext">' + esc(q.q || q.text) + '</p>' +
+      (isChoice(q)
+        ? '<div class="opts">' + q.o.map(function (o, i) {
+            return '<button class="opt" type="button" data-act="examPick" data-i="' + i + '" aria-pressed="' + (ans === i) + '">' +
+              '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span>' + esc(o) + '</span></button>';
+          }).join('') + '</div>'
+        : '<div class="field"><label for="examEssay">إجابتك</label>' +
+          '<textarea id="examEssay" rows="6" placeholder="اكتب إجابتك هنا…">' + esc(typeof ans === 'string' ? ans : '') + '</textarea>' +
+          '<p class="tiny">' + (isGraded(q) ? '' : 'السؤال ده مقالي ومفيش إجابة نموذجية منشورة، فهيتسلم من غير تصحيح آلي.') + '</p></div>') +
       '<div class="row" style="margin-top:14px">' +
       (examRun.i > 0 ? '<button class="btn ghost sm" type="button" data-act="examPrev">السابق</button>' : '') +
       (examRun.i < e.questions.length - 1
@@ -643,19 +651,33 @@
   }
 
   function examResultHTML() {
-    var e = examRun ? examRun.exam : examRes.exam;
+    var e = examRes.exam;
     var r = examRes;
-    var pct = Math.round(r.correct / r.total * 100);
+    if (r.training) {
+      var htmlT = '<section class="card result"><h2>اتسلّم الامتحان</h2>' +
+        '<p class="sub">' + esc(e.subject) + ' · ' + esc(e.year) + ' · جاوبت ' + r.answered + ' من ' + e.questions.length + '</p></section>' +
+        '<div class="note" style="margin-top:12px"><div><b>الإجابة النموذجية مش منشورة</b><span>الورقة دي اتنشرت من غير نموذج إجابة رسمي، فمفيش تصحيح آلي ولا نقاط. راجع إجاباتك تحت، وقارنها بكتابك أو مع مدرسك.</span></div></div>';
+      htmlT += '<div class="stagger" style="display:flex;flex-direction:column;gap:10px;margin-top:14px">';
+      e.questions.forEach(function (q, i) {
+        var a = r.answers[i];
+        htmlT += '<div class="card"><p class="tiny" style="margin-bottom:6px">سؤال ' + (i + 1) + (q.n ? ' · ' + esc(q.n) : '') + '</p>' +
+          '<b style="font-size:.92rem">' + esc(q.q || q.text) + '</b>' +
+          '<p class="tiny" style="margin-top:8px">إجابتك: ' + (a === null || a === undefined || a === '' ? '—' : (isChoice(q) ? esc(q.o[a]) : esc(String(a)))) + '</p></div>';
+      });
+      htmlT += '</div><div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-act="quizTab" data-t="exams">رجوع للامتحانات</button></div>';
+      return '<section class="block" style="margin-top:6px">' + htmlT + footerHTML() + '</section>';
+    }
+    var pct = r.graded ? Math.round(r.correct / r.graded * 100) : 0;
     var html = '<section class="card result">' +
       '<div class="ring" style="margin:0 auto"><svg viewBox="0 0 100 100" width="96" height="96"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (264 * pct / 100) + ' 264"/></svg><b>' + pct + '%</b></div>' +
-      '<h2>' + r.correct + ' من ' + r.total + '</h2>' +
+      '<h2>' + r.correct + ' من ' + r.graded + '</h2>' +
       '<p class="sub">' + esc(e.subject) + ' · ' + esc(e.year) + ' · +' + r.xp + ' نقطة</p></section>';
     html += '<div class="stagger" style="display:flex;flex-direction:column;gap:10px;margin-top:14px">';
     e.questions.forEach(function (q, i) {
-      var ok = r.answers[i] === q.a;
-      html += '<div class="card"><p class="tiny" style="margin-bottom:6px">' + (ok ? '✔ صح' : '✕ غلط') + ' · سؤال ' + (i + 1) + '</p>' +
-        '<b style="font-size:.92rem">' + esc(q.q) + '</b>' +
-        '<p class="tiny" style="margin-top:8px">إجابتك: ' + esc(q.o[r.answers[i]] || '—') + '</p>' +
+      var ok = isGraded(q) && r.answers[i] === q.a;
+      html += '<div class="card"><p class="tiny" style="margin-bottom:6px">' + (!isGraded(q) ? '— مش متصحح' : (ok ? '✔ صح' : '✕ غلط')) + ' · سؤال ' + (i + 1) + '</p>' +
+        '<b style="font-size:.92rem">' + esc(q.q || q.text) + '</b>' +
+        '<p class="tiny" style="margin-top:8px">إجابتك: ' + esc(isChoice(q) ? (q.o[r.answers[i]] || '—') : (r.answers[i] || '—')) + '</p>' +
         (!ok ? '<p class="tiny">الصح: ' + esc(q.o[q.a]) + '</p>' : '') +
         (q.why ? '<p class="tiny" style="margin-top:6px">' + esc(q.why) + '</p>' : '') + '</div>';
     });
@@ -686,15 +708,25 @@
     render();
   }
 
+  function saveEssay() {
+    var ta = $('#examEssay');
+    if (ta && examRun) examRun.answers[examRun.i] = ta.value;
+  }
+
   function submitExam(auto) {
     if (!examRun) return;
+    saveEssay();
     stopExamTimer();
-    var e = examRun.exam, correct = 0, xp = 0;
-    e.questions.forEach(function (q, i) { if (examRun.answers[i] === q.a) correct++; });
-    xp = correct * 12;
-    examRes = { correct: correct, total: e.questions.length, answers: examRun.answers.slice(), xp: xp, exam: e };
-    if (me && window.TanwirDB) {
-      window.TanwirDB.submit(e.subject, 'امتحان ' + e.year, e.questions.length, correct).then(function () {});
+    var e = examRun.exam, correct = 0, graded = 0, answered = 0;
+    e.questions.forEach(function (q, i) {
+      var a = examRun.answers[i];
+      if (a !== null && a !== undefined && a !== '') answered++;
+      if (isGraded(q)) { graded++; if (a === q.a) correct++; }
+    });
+    var xp = graded ? correct * 12 : 0;
+    examRes = { correct: correct, total: graded, graded: graded, answered: answered, answers: examRun.answers.slice(), xp: xp, exam: e, training: graded === 0 };
+    if (me && window.TanwirDB && graded) {
+      window.TanwirDB.submit(e.subject, 'امتحان ' + e.year, graded, correct).then(function () {});
     }
     examRun = null;
     if (auto) toast('خلص الوقت — اتسلّم الامتحان');
@@ -2053,8 +2085,8 @@
     if (act === 'quizTab') { quizTab = b.getAttribute('data-t') || 'bank'; examRun = null; examRes = null; stopExamTimer(); render(); return; }
     if (act === 'startExam') { startExam(b.getAttribute('data-id')); return; }
     if (act === 'examPick') { examRun.answers[examRun.i] = parseInt(b.getAttribute('data-i'), 10); render(); return; }
-    if (act === 'examNext') { if (examRun.i < examRun.exam.questions.length - 1) { examRun.i++; render(); } return; }
-    if (act === 'examPrev') { if (examRun.i > 0) { examRun.i--; render(); } return; }
+    if (act === 'examNext') { saveEssay(); if (examRun.i < examRun.exam.questions.length - 1) { examRun.i++; render(); } return; }
+    if (act === 'examPrev') { saveEssay(); if (examRun.i > 0) { examRun.i--; render(); } return; }
     if (act === 'examSubmit') { submitExam(false); return; }
     if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { stopExamTimer(); examRun = null; render(); } return; }
     if (act === 'startQuiz') { startQuiz(b.getAttribute('data-sid'), b.getAttribute('data-ch') || '', null); return; }
