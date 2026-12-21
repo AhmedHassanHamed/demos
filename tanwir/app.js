@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'd96b282745';
+  var BUILD = '7904615864';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3332,6 +3332,7 @@
       if (!txt) return;
       if (/\d{9,}/.test(txt.replace(/[\s-]/g, ''))) { toast('ممنوع تنشر أرقام تليفون في الشات'); return; }
       inp.value = '';
+      inp.style.height = 'auto';
       db().dmSend(chat.peer, txt).then(function (r) {
         if (!r || r.offline) { toast('مش قادر أبعت دلوقتي'); inp.value = txt; return; }
         if (r.error === 'slow') { toast('استنى شوية — الحد ٣٠ رسالة في الساعة'); inp.value = txt; return; }
@@ -3349,6 +3350,7 @@
       if (!txt) return;
       if (/\d{9,}/.test(txt.replace(/[\s-]/g, ''))) { toast('ممنوع تنشر أرقام تليفون في الشات'); return; }
       inp.value = '';
+      inp.style.height = 'auto';
       db().chatSend(txt).then(function (r) {
         if (!r || r.offline) { toast('مش قادر أبعت دلوقتي'); inp.value = txt; return; }
         if (r.error === 'banned') { chat.banned = true; toast('إنت موقوف من الشات'); render(); return; }
@@ -3374,6 +3376,7 @@
       inp.addEventListener('change', function () {
         var f = inp.files && inp.files[0];
         inp.value = '';
+        inp.style.height = 'auto';
         if (f) onAvatarFile(f);
       });
       document.body.appendChild(inp);
@@ -4463,7 +4466,7 @@
     '.cm-time{font-variant-numeric:tabular-nums;margin-inline-start:auto}',
     '.cm-body p{margin:3px 0 0;font-size:.9rem;line-height:1.65;word-break:break-word}',
     '.cm-del{border:0;background:none;color:var(--muted);font-size:1.05rem;line-height:1;cursor:pointer;padding:0 2px}',
-    '.chat-form{position:sticky;bottom:6px;display:flex;gap:8px;margin-top:12px;z-index:2}',
+    '.chat-form{position:sticky;bottom:6px;display:flex;align-items:flex-end;gap:8px;margin-top:12px;z-index:2}',
     '.chat-form input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;font-size:.92rem;color:var(--ink)}',
       ];
       var st = document.createElement('style');
