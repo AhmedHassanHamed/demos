@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '7904615864';
+  var BUILD = '1f7ef1075a';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3304,6 +3304,7 @@
       if (!ta || ta.__bound) return;
       ta.__bound = true;
       var grow = function () {
+        if (!ta.value) { ta.style.height = ''; return; }
         ta.style.height = 'auto';
         ta.style.height = Math.min(ta.scrollHeight, 132) + 'px';
       };
@@ -3332,7 +3333,7 @@
       if (!txt) return;
       if (/\d{9,}/.test(txt.replace(/[\s-]/g, ''))) { toast('ممنوع تنشر أرقام تليفون في الشات'); return; }
       inp.value = '';
-      inp.style.height = 'auto';
+      inp.style.height = '';
       db().dmSend(chat.peer, txt).then(function (r) {
         if (!r || r.offline) { toast('مش قادر أبعت دلوقتي'); inp.value = txt; return; }
         if (r.error === 'slow') { toast('استنى شوية — الحد ٣٠ رسالة في الساعة'); inp.value = txt; return; }
@@ -3350,7 +3351,7 @@
       if (!txt) return;
       if (/\d{9,}/.test(txt.replace(/[\s-]/g, ''))) { toast('ممنوع تنشر أرقام تليفون في الشات'); return; }
       inp.value = '';
-      inp.style.height = 'auto';
+      inp.style.height = '';
       db().chatSend(txt).then(function (r) {
         if (!r || r.offline) { toast('مش قادر أبعت دلوقتي'); inp.value = txt; return; }
         if (r.error === 'banned') { chat.banned = true; toast('إنت موقوف من الشات'); render(); return; }
@@ -3376,7 +3377,7 @@
       inp.addEventListener('change', function () {
         var f = inp.files && inp.files[0];
         inp.value = '';
-        inp.style.height = 'auto';
+        inp.style.height = '';
         if (f) onAvatarFile(f);
       });
       document.body.appendChild(inp);
