@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '9d027666ce';
+  var BUILD = 'fbd6477aee';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2401,6 +2401,7 @@
     if (!subs.loaded) loadSubs();
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>حسابك</h2>' +
       '<span class="muted">' + (me ? '@' + esc(me.username) : 'زائر') + '</span></div>';
+    html += installCardHTML();
 
     if (me) {
       var b = badgeOf(me.joined, me.total);
@@ -2430,7 +2431,6 @@
         html += '<div class="note"><div><b>' + (isOwner(me) ? 'أنت مالك الموقع' : 'أنت مشرف الموقع') + '</b><span>من لوحة التحكم بتضيف أسئلة وملخصات وامتحانات، وتشوف الطلبة والإحصائيات.</span></div></div>';
       } else {
       }
-      html += installCardHTML();
       html += '<div class="note"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3 4 6.5v5c0 5 3.4 8.4 8 9.5 4.6-1.1 8-4.5 8-9.5v-5L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' +
         '<div><b>حسابك محفوظ على السيرفر</b><span>نقاطك وترتيبك بيظهروا على أي جهاز تدخل منه. اسم المستخدم وكلمة السر بس — مفيش إيميل ولا بيانات شخصية.</span></div></div>';
     } else {
