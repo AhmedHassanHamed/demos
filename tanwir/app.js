@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '8f3f8fd47f';
+  var BUILD = '321f8e5b12';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1946,21 +1946,24 @@
   }
 
   /* ===== وش المساعد: SVG خفيف على هوية المنصة ===== */
-  function botAvatar(size) {
+  function botAvatar(size, thinking) {
     var s = size || 26;
-    return '<svg class="botav" viewBox="0 0 40 40" width="' + s + '" height="' + s + '" aria-hidden="true" focusable="false">' +
+    return '<svg class="botav' + (thinking ? ' thinking' : '') + '" viewBox="0 0 40 40" width="' + s + '" height="' + s + '" aria-hidden="true" focusable="false">' +
       '<circle cx="20" cy="20" r="19" fill="#6E1F2E"/>' +
       '<circle cx="20" cy="20" r="18.1" fill="none" stroke="#C9A227" stroke-width="1.2" opacity=".75"/>' +
+      '<g class="eyes">' +
       '<ellipse cx="14.6" cy="18.4" rx="3.2" ry="3.9" fill="#F3D27A"/>' +
       '<ellipse cx="25.4" cy="18.4" rx="3.2" ry="3.9" fill="#F3D27A"/>' +
       '<circle cx="15.1" cy="19.1" r="1.35" fill="#2A0E16"/>' +
       '<circle cx="25.9" cy="19.1" r="1.35" fill="#2A0E16"/>' +
-      '<path d="M15.2 26.6c1.7 1.9 8 1.9 9.6 0" stroke="#E9C86A" stroke-width="1.7" fill="none" stroke-linecap="round"/>' +
+      '</g>' +
+      '<path class="smile" d="M15.2 26.6c1.7 1.9 8 1.9 9.6 0" stroke="#E9C86A" stroke-width="1.7" fill="none" stroke-linecap="round"/>' +
       '<path d="M31.8 7.6l1.05 2.7 2.7 1.05-2.7 1.05-1.05 2.7-1.05-2.7-2.7-1.05 2.7-1.05z" fill="#E9C86A"/>' +
       '</svg>';
   }
 
   function assistantHTML() {
+    if (me) loadAsstHistory();
     if (!chat.length) {
       chat = [{
         who: 'bot',
@@ -1972,8 +1975,8 @@
     html += '<div class="chat">' + chat.map(function (m) {
       var bot = m.who !== 'me';
       return '<div class="msg ' + (bot ? 'bot' : 'me') + '">' +
-        (bot ? '<span class="who" aria-hidden="true">' + botAvatar(26) + '</span>' : '') +
-        '<div class="bubble">' + esc(m.text).replace(/\n/g, '<br>') +
+        (bot ? '<span class="who" aria-hidden="true">' + botAvatar(26, m.typing) + '</span>' : '') +
+        '<div class="bubble">' + (m.typing ? '<span class="typing"><i></i><i></i><i></i></span>' : esc(m.text).replace(/\n/g, '<br>')) +
         (m.link ? '<a class="mlink" href="' + esc(m.link) + '" target="_blank" rel="noopener">افتح اللينك</a>' : '') + '</div>' +
         (m.chips && m.chips.length ? '<div class="mchips">' + m.chips.map(chipHTML).join('') + '</div>' : '') +
         '</div>';
@@ -1986,11 +1989,55 @@
 
   function ask(q) {
     if (!q || !q.trim()) return;
-    chat.push({ who: 'me', text: q.trim() });
-    var a = assistAnswer(q);
-    chat.push({ who: 'bot', text: a.text, chips: a.chips, link: a.link });
+    var text = q.trim();
+    chat.push({ who: 'me', text: text });
+    chat.push({ who: 'bot', typing: true, text: '' });
     render();
     setTimeout(function () { var box = $('.chat'); if (box) box.scrollTop = box.scrollHeight; }, 30);
+    saveAsst('user', text);
+
+    function finish(a) {
+      for (var i = chat.length - 1; i >= 0; i--) if (chat[i].typing) { chat.splice(i, 1); break; }
+      chat.push({ who: 'bot', text: a.text, chips: a.chips, link: a.link });
+      saveAsst('bot', a.text);
+      render();
+      setTimeout(function () { var box = $('.chat'); if (box) box.scrollTop = box.scrollHeight; }, 30);
+    }
+    function local() { return assistAnswer(text); }
+
+    if (window.TanwirDB && me && window.TanwirDB.ai) {
+      window.TanwirDB.ai(text, asstContext()).then(function (r) {
+        if (r && r.ok && r.text) { finish({ text: r.text }); return; }
+        var a = local();
+        if (r && r.error === 'limit') a = { text: 'وصلت لحد رسايل المساعد النهاردة (٣٠ رسالة). مش مشكلة — هرد عليك من محتوى المنصة:\n' + a.text, chips: a.chips };
+        finish(a);
+      });
+    } else {
+      setTimeout(function () { finish(local()); }, 350);
+    }
+  }
+
+  function asstContext() {
+    var parts = [];
+    if (state.branch) parts.push(state.branch === 'arts' ? 'الشعبة: أدبي' : 'الشعبة: علمي');
+    var subs = (state.subjects || []).map(function (s) { return s.name; });
+    if (subs.length) parts.push('مواد الطالب: ' + subs.slice(0, 6).join('، '));
+    if (me && me.display) parts.push('اسم الطالب: ' + me.display);
+    return parts.join(' | ').slice(0, 400);
+  }
+
+  var asstLoaded = false;
+  function saveAsst(role, body) {
+    try { if (window.TanwirDB && me && window.TanwirDB.asstAdd) window.TanwirDB.asstAdd(role, body); } catch (e) {}
+  }
+  function loadAsstHistory() {
+    if (asstLoaded || !window.TanwirDB || !me || !window.TanwirDB.asstList) return;
+    asstLoaded = true;
+    window.TanwirDB.asstList(50).then(function (rows) {
+      if (!Array.isArray(rows) || !rows.length) return;
+      chat = rows.map(function (r) { return { who: r.role === 'user' ? 'me' : 'bot', text: r.body }; });
+      if (view === 'assistant') render();
+    }).catch(function () {});
   }
 
   function bindAssistant() {
