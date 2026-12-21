@@ -314,6 +314,12 @@
       return rpc('tanwir_set_madhab', { p_token: token || '', p_madhab: m || 'hanafi' });
     },
 
+    /* آخر دخول للطالب — بيتحدث مرة كل جلسة عشان لوحة المالك تعرف مين نشط */
+    seen: function () {
+      if (!api.session || !api.session.token) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_seen', { p_token: api.session.token }).catch(function () { return { offline: true }; });
+    },
+
     ai: function (message, context, meta) {
       if (!api.session || !api.session.token) return Promise.resolve({ error: 'guest' });
       var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
