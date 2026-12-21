@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '5627253a3b';
+  var BUILD = '49c14eac86';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2238,6 +2238,7 @@
       if (r && !r.offline && !r.error) {
         me = r;
         if (!me.role) me.role = me.admin ? ROLES.ADMIN : ROLES.STUDENT;
+        if (db().seen) db().seen();
         /* المذهب محفوظ في الحساب — بنجيبه عشان يفضل مع الطالب على أي جهاز */
         if (db().getMadhab) db().getMadhab().then(function (m) {
           if (m && MADHAB_NAME[m] && m !== state.madhab) { state.madhab = m; save(); render(); }
@@ -2294,6 +2295,30 @@
     if (days < 14) return { k: 'new', t: 'عضو جديد' };
     return { k: 'active', t: 'عضو نشيط' };
   }
+  /* وصف فرع/مذهب الطالب في لوحة المالك — أي قيمة غريبة بتظهر واضحة مش بتتكسر */
+  var BRANCH_LABEL = { science: 'علمي', arts: 'أدبي' };
+  function branchLabel(b) { return BRANCH_LABEL[b] || 'فرع غير محدد'; }
+  function madhabLabel(m) { return MADHAB_NAME[m] || 'مذهب غير محدد'; }
+  function agoLabel(iso) {
+    if (!iso) return 'لسه ما دخلش';
+    var t = new Date(iso).getTime();
+    if (isNaN(t)) return 'غير معروف';
+    var mins = Math.floor((Date.now() - t) / 60000);
+    if (mins < 0) mins = 0;
+    if (mins < 2) return 'دلوقتي';
+    if (mins < 60) return 'من ' + mins + ' دقيقة';
+    var h = Math.floor(mins / 60);
+    if (h < 24) return 'من ' + h + ' ساعة';
+    var d = Math.floor(h / 24);
+    if (d === 1) return 'امبارح';
+    if (d < 30) return 'من ' + d + ' يوم';
+    return arDate(String(iso).slice(0, 10)) || 'قديم';
+  }
+  function joinedLabel(iso) {
+    var d = arDate(String(iso || '').slice(0, 10));
+    return d || 'غير معروف';
+  }
+
   function badgeHTML(joined, points, admin, role) {
     var r = role || (admin ? ROLES.ADMIN : ROLES.STUDENT);
     if (r === ROLES.OWNER) return roleBadge(r);
@@ -2685,9 +2710,12 @@
         if (isStaff(me) && r !== ROLES.OWNER && (r !== ROLES.ADMIN || isOwner(me))) {
           acts += '<button class="btn sm ghost" type="button" data-act="newPass" data-u="' + esc(u.username) + '">كلمة سر جديدة</button>';
         }
+        var missing = !BRANCH_LABEL[u.branch] || !MADHAB_NAME[u.madhab];
         return '<div class="arow"><span class="arow-av">' + avatarHTML({ display_name: u.display, avatar_url: u.avatar_url }, 'av') + '</span>' +
-          '<b>' + esc(u.display) + (u.banned ? ' <span class="badge ban">موقوف</span>' : '') + '</b>' +
-          '<small>@' + esc(u.username) + ' · ' + (u.branch === 'arts' ? 'أدبي' : 'علمي') + ' · ' + u.points + ' نقطة</small>' +
+          '<b>' + esc(u.display) + (u.banned ? ' <span class="badge ban">موقوف</span>' : '') +
+          (missing ? ' <span class="badge warn2">بيانات ناقصة</span>' : '') + '</b>' +
+          '<small>@' + esc(u.username) + ' · ' + branchLabel(u.branch) + ' · ' + madhabLabel(u.madhab) + ' · ' + u.points + ' نقطة</small>' +
+          '<small class="tiny">سجل: ' + joinedLabel(u.joined) + ' · آخر دخول: ' + agoLabel(u.last_seen) + '</small>' +
           badgeHTML(u.joined, u.points, u.admin, r) +
           (acts ? '<span class="row" style="gap:6px;flex-wrap:wrap">' + acts + '</span>' : '') + '</div>';
       }).join('') + '</div>';
@@ -4473,25 +4501,45 @@
   })();
 
   /* ============ كشف النسخة الجديدة (كاش) ============ */
-  (function checkBuild() {
+  (function versionWatch() {
     if (BUILD === 'dev' || !window.fetch) return;
-    try {
-      var last = sessionStorage.getItem('tanwir.buildCheck');
-      var now = Date.now();
-      if (last && now - parseInt(last, 10) < 60000) return;
-      sessionStorage.setItem('tanwir.buildCheck', String(now));
-    } catch (e) {}
-    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j || !j.v || j.v === BUILD) return;
-        try {
-          if (sessionStorage.getItem('tanwir.reloaded') === j.v) return;
-          sessionStorage.setItem('tanwir.reloaded', j.v);
-        } catch (e) {}
-        location.reload();
-      })
-      .catch(function () {});
+    var reloadedFor = '';
+    try { reloadedFor = sessionStorage.getItem('tanwir.reloaded') || ''; } catch (e) {}
+    function showUpdateBar() {
+      if (document.getElementById('newVerBar')) return;
+      var d = document.createElement('div');
+      d.id = 'newVerBar';
+      d.className = 'newver';
+      d.innerHTML = '<span>فيه نسخة أحدث من المنصة</span>' +
+        '<button type="button" class="btn sm primary" id="newVerGo">حدّث دلوقتي</button>' +
+        '<button type="button" class="btn sm ghost" id="newVerX" aria-label="بعدين">×</button>';
+      document.body.appendChild(d);
+      var go = d.querySelector('#newVerGo'), x = d.querySelector('#newVerX');
+      if (go) go.addEventListener('click', function () { location.reload(); });
+      if (x) x.addEventListener('click', function () { d.remove(); });
+    }
+    function check(atLoad) {
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.v || j.v === BUILD) return;
+          if (atLoad) {
+            /* أول ما الصفحة تفتح مفيش حاجة مستخدم بيفقدها — نحدّث على طول مرة واحدة لكل نسخة */
+            try {
+              if (reloadedFor === j.v) return;
+              sessionStorage.setItem('tanwir.reloaded', j.v);
+            } catch (e) {}
+            location.reload();
+            return;
+          }
+          /* وسط الاستخدام منعملش reload لوحدنا — نقول له يحدّث لما يخلص */
+          showUpdateBar();
+        })
+        .catch(function () {});
+    }
+    check(true);
+    setInterval(function () { if (!document.hidden) check(false); }, 300000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(false); });
   })();
 
   document.getElementById('profileBtn').addEventListener('click', function () { go('profile'); });
