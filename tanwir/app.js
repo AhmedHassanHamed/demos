@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'c8bc101962';
+  var BUILD = '6e7156fbbb';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -265,7 +265,7 @@
 
   /* ============ chrome ============ */
   function paintStats(pulse) {
-    var owner = !!(me && roleOf(me) === ROLES.OWNER);
+    var owner = !!(me && isStaff(me));
     var oc = $('#ownerChip'), sc = $('#streakChip'), lc = $('#levelChip');
     if (oc) oc.hidden = !owner;
     if (sc) sc.hidden = owner;
@@ -1630,9 +1630,9 @@
         '<span>النقاط بتيجي من المراحل: ٣٠ نقطة أول مرة تعدّي مرحلة، و٤٠ لو متوسط، و٥٠ لو صعب. إعادة نفس المرحلة مبتديش نقاط.</span>' +
         '<span>الأسئلة المقالية بتتحسب كإنك جاوبت، والشات عليه حد يومي للنقاط.</span></div>';
     }
-    var owner = !!(me && roleOf(me) === ROLES.OWNER);
+    var owner = !!(me && isStaff(me));
     if (owner) {
-      html += '<div class="note"><div><b>أنت المالك</b><span>الترتيب للطلبة والمشرفين — حسابك مش داخل فيه، ومفيش نقاط أو مستويات بتتحسب لك.</span></div></div>';
+      html += '<div class="note"><div><b>' + (roleOf(me) === ROLES.OWNER ? 'أنت المالك' : 'أنت من فريق المنصة') + '</b><span>الترتيب للطلبة بس — حسابات الفريق والإشراف مش داخلة فيه، ومفيش نقاط أو مستويات بتتحسب لها.</span></div></div>';
     } else if (guest) {
       html += '<div class="note"><div><b>بتشوف الترتيب بس</b><span>سجّل حساب عشان نقاطك تتحسب وتظهر هنا.</span>' +
         '<button class="btn sm primary" type="button" data-act="goProfile" style="margin-top:8px">تسجيل الدخول / حساب جديد</button></div></div>';
@@ -2436,8 +2436,8 @@
         ['hanafi', 'shafii', 'maliki', 'hanbali'].map(function (m) {
           return '<button type="button" class="chip-btn' + (madhabKey() === m ? ' on' : '') + '" data-act="madhabSet" data-m="' + m + '">' + MADHAB_NAME[m] + '</button>';
         }).join('') + '</div><p class="tiny">مذهبك بيظهر الأول في المواد والمراحل، والباقي متاح برضه.</p></div>' +
-        (isOwner(me)
-          ? '<div class="note" style="margin-top:12px"><div><b>حساب المالك</b><span>مفيش نقاط ولا مستويات ولا شارات على حساب المالك. كل الصلاحيات مفتوحة لك من لوحة التحكم.</span></div></div>'
+        (isStaff(me)
+          ? '<div class="note" style="margin-top:12px"><div><b>' + (isOwner(me) ? 'حساب المالك' : 'حساب من فريق المنصة') + '</b><span>مفيش نقاط ولا مستويات ولا شارات على حسابات الفريق والإشراف، ومش بتظهر في الترتيب ولا في إحصائيات الطلبة. كل الصلاحيات مفتوحة من لوحة التحكم.</span></div></div>'
           : '<div class="me-grid">' +
             '<div><b>' + (me.total || 0) + '</b><span>إجمالي النقاط</span></div>' +
             '<div><b>' + (me.week || 0) + '</b><span>هذا الأسبوع</span></div>' +
