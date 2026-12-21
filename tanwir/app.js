@@ -960,9 +960,14 @@
     var today = todayStr();
     var list = sessionsFor(today);
     if (!list.length) return { text: 'مفيش جلسات مسجلة النهاردة — ضيف موادك وتاريخ امتحاناتك من تبويب الخطة الأول.' };
-    var txt = 'خطة النهاردة: ' + list.map(function (s) {
-      var sub = subjectById(s.sid);
-      return (sub ? sub.name : 'مادة') + ' ' + s.minutes + ' دقيقة';
+    var bySub = {}, order = [];
+    list.forEach(function (s) {
+      if (bySub[s.sid] == null) { bySub[s.sid] = 0; order.push(s.sid); }
+      bySub[s.sid] += s.minutes;
+    });
+    var txt = 'خطة النهاردة: ' + order.map(function (sid) {
+      var sub = subjectById(sid);
+      return (sub ? sub.name : 'مادة') + ' ' + minsLabel(bySub[sid]);
     }).join('، ') + '.';
     var exams = state.subjects.filter(function (s) { return s.exam && s.exam >= today; })
       .sort(function (a, b) { return a.exam.localeCompare(b.exam); }).slice(0, 3)
