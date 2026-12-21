@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '518db8422c';
+  var BUILD = 'f1200cfa38';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1152,17 +1152,27 @@
       });
       return order;
     }
-    var cards = picked.map(function (s) {
+    var all = picked.map(function (s) {
       var c = withCh(s);
       if (!c) {
         var chs = chaptersFromTopics(s);
         if (chs) c = { id: s.id, name: s.name, chapters: chs };
       }
       return { s: s, c: c };
-    }).filter(function (x) { return x.c; });
+    });
+    var cards = all.filter(function (x) { return x.c; });
+    var soon = all.filter(function (x) { return !x.c; });
+    function soonHTML() {
+      if (!soon.length) return '';
+      return '<div class="soon-wrap"><div class="soon-head"><b>مواد قريبًا</b><span>' + (soon.length === 1 ? 'مادة واحدة' : soon.length + ' مواد') + '</span></div>' +
+        soon.map(function (x) {
+          return '<div class="soon-card"><b>' + esc(x.s.name) + '</b><span class="soon-pill">قريبًا</span>' +
+            '<small>مفيش كتاب مقرر رسمي للمادة دي، فمش بنخترع محتوى. هنضيفها أول ما يبقى عندنا مصدر رسمي.</small></div>';
+        }).join('') + '</div>';
+    }
     if (!cards.length) {
-      if (filter !== 'all') return '';
-      return '<div class="note idx-note"><div><b>الفهرس قيد المراجعة</b><span>هنكتب أبواب ودروس كل كتاب من فهرس الكتاب الرسمي نفسه، مش تخمين. لحد ساعتها بتضيف الملخصات والأسئلة بإيدك.</span></div></div>';
+      if (filter !== 'all') return soonHTML();
+      return soonHTML() || '<div class="note idx-note"><div><b>الفهرس قيد المراجعة</b><span>هنكتب أبواب ودروس كل كتاب من فهرس الكتاب الرسمي نفسه، مش تخمين. لحد ساعتها بتضيف الملخصات والأسئلة بإيدك.</span></div></div>';
     }
     var nCards = cards.length === 1 ? 'مادة واحدة' : cards.length === 2 ? 'مادتين' : cards.length + ' مواد';
     var html = '<div class="idx"><div class="idx-head"><b>فهرس المنهج</b><span>' + nCards + '</span></div>';
@@ -1173,7 +1183,7 @@
       });
       html += '</ol></details>';
     });
-    return html + '</div>';
+    return html + '</div>' + soonHTML();
   }
 
   function matHTML() {
