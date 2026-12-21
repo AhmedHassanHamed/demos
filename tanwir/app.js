@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '21017d34be';
+  var BUILD = '8da2b05a81';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -439,6 +439,62 @@
     html += settingsHTML();
     html += footerHTML();
     return html;
+  }
+
+  /* ============ الاشتراكات (بنية مقفولة) ============ */
+  var subs = { enabled: false, loaded: false, plans: null, mine: null };
+
+  function loadSubs() {
+    if (!db() || subs.loaded) return;
+    db().subsState().then(function (r) {
+      subs.loaded = true;
+      subs.enabled = !!(r && !r.error && r.enabled);
+      if (!subs.enabled) return;
+      db().plans().then(function (pl) {
+        subs.plans = (!pl || pl.error) ? [] : pl;
+        if (me && api && api.session && api.session.token) {
+          db().planMe(api.session.token).then(function (pm) {
+            subs.mine = (pm && !pm.error) ? pm : null;
+            if (view === 'profile' || view === 'admin') render();
+          });
+        }
+        if (view === 'profile' || view === 'admin') render();
+      });
+    });
+  }
+
+  function planName(id) {
+    var list = subs.plans || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
+    return id === 'free' ? 'مجاني' : id;
+  }
+  function examLimitReached() {
+    if (!subs.enabled || !subs.mine) return false;
+    var f = subs.mine.features || {};
+    var lim = typeof f.exams_per_day === 'number' ? f.exams_per_day : 3;
+    if (lim < 0) return false;
+    var today = new Date().toISOString().slice(0, 10);
+    var c = 0;
+    (state.results || []).forEach(function (r) { if ((r.at || '').slice(0, 10) === today) c++; });
+    return c >= lim;
+  }
+  function plansHTML() {
+    if (!subs.enabled || !subs.plans || !subs.plans.length) return '';
+    var mineId = (subs.mine && subs.mine.plan) || 'free';
+    return '<details class="card" id="plansBox"><summary>الباقات</summary><div class="settings-body">' +
+      '<p class="tiny">الباقات لسه مش مفعّلة للدفع. لو حبيت باقة، كلّم الإدارة وهي بتتفعّل لك يدويًا.</p>' +
+      subs.plans.map(function (p) {
+        var f = p.features || {};
+        var feats = [];
+        if (typeof f.exams_per_day === 'number') feats.push(f.exams_per_day < 0 ? 'امتحانات بلا حد يومي' : f.exams_per_day + ' امتحانات في اليوم');
+        if (f.full_summaries) feats.push('كل الملخصات');
+        if (f.chat) feats.push('الشات');
+        if (f.no_ads) feats.push('من غير إعلانات');
+        return '<div class="plan-row"><b>' + esc(p.name) + '</b>' +
+          '<span class="muted">' + (p.price > 0 ? p.price + ' ' + esc(p.currency || 'EGP') + ' / ' + p.period_days + ' يوم' : 'مجاني') + '</span>' +
+          (mineId === p.id ? '<span class="badge">باقتك الحالية</span>' : '') +
+          (feats.length ? '<small>' + esc(feats.join(' · ')) + '</small>' : '') + '</div>';
+      }).join('') + '</div></details>';
   }
 
   function settingsHTML() {
@@ -972,6 +1028,7 @@
   }
 
   function startQuiz(sid, chapter, onlyIds) {
+    if (examLimitReached()) { toast('وصلت لحد الامتحانات في باقتك النهاردة'); return; }
     var list = qsBySubject(sid).filter(function (q) {
       if (impOnly && !onlyIds && !isImp(q)) return false;
       if (diffFilter !== 'all' && !onlyIds && diffOf(q) !== diffFilter) return false;
@@ -1837,6 +1894,7 @@
   }
 
   function profileHTML() {
+    if (!subs.loaded) loadSubs();
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>حسابك</h2>' +
       '<span class="muted">' + (me ? '@' + esc(me.username) : 'زائر') + '</span></div>';
 
@@ -1898,6 +1956,7 @@
       }
       html += '<p class="tiny" style="text-align:center;margin-top:10px">أو <a href="#" data-act="guest">كمّل كزائر</a> — كل حاجة بتشتغل، بس الترتيب بيحتاج حساب.</p></div>';
     }
+    html += plansHTML();
     html += footerHTML() + '</section>';
     return html;
   }
@@ -1981,7 +2040,8 @@
       '<button type="button" data-act="adminTab" data-t="r" aria-pressed="' + (admin.tab === 'r') + '">التقييمات</button>' +
       '<button type="button" data-act="adminTab" data-t="u" aria-pressed="' + (admin.tab === 'u') + '">الحسابات</button>' +
       '<button type="button" data-act="adminTab" data-t="c" aria-pressed="' + (admin.tab === 'c') + '">الشات</button>' +
-      '<button type="button" data-act="adminTab" data-t="g" aria-pressed="' + (admin.tab === 'g') + '">قواعد المنصة</button></div>';
+      '<button type="button" data-act="adminTab" data-t="g" aria-pressed="' + (admin.tab === 'g') + '">قواعد المنصة</button>' +
+      '<button type="button" data-act="adminTab" data-t="p" aria-pressed="' + (admin.tab === 'p') + '">الاشتراكات</button></div>';
 
     if (admin.tab === 's') {
       if (!admin.stats) {
@@ -2047,6 +2107,27 @@
           badgeHTML(u.joined, u.points, u.admin, r) +
           (acts ? '<span class="row" style="gap:6px;flex-wrap:wrap">' + acts + '</span>' : '') + '</div>';
       }).join('') + '</div>';
+    } else if (admin.tab === 'p') {
+      if (!subs.loaded) loadSubs();
+      html += '<div class="card admin-list"><div class="arow"><b>الاشتراكات</b>' +
+        '<span class="muted">' + (subs.enabled ? 'مفعّلة' : 'مقفولة') + '</span>' +
+        '<button class="btn sm ' + (subs.enabled ? 'danger' : 'primary') + '" type="button" data-act="subsToggle" data-on="' + (subs.enabled ? '0' : '1') + '">' +
+        (subs.enabled ? 'اقفل الاشتراكات' : 'فعّل الاشتراكات') + '</button></div>' +
+        '<p class="tiny">لما تكون مقفولة، مفيش أي أثر للباقات في الموقع (لا زر ولا سعر ولا قفل). لما تتفتح، قسم «الباقات» بيظهر في صفحة الحساب والحدود بتتطبق.</p>' +
+        (subs.plans ? subs.plans.map(function (p) {
+          return '<div class="arow"><b>' + esc(p.name) + '</b><small>' + (p.price > 0 ? p.price + ' ' + esc(p.currency) + ' / ' + p.period_days + ' يوم' : 'مجاني') +
+            ' · ' + esc(JSON.stringify(p.features || {})) + '</small></div>';
+        }).join('') : '') + '</div>';
+      if (admin.users) {
+        html += '<div class="card admin-list"><div class="arow"><b>باقة أي حساب</b><span class="muted">تغيير يدوي، من غير دفع</span></div>' +
+          admin.users.map(function (u) {
+            return '<div class="arow"><b>' + esc(u.display) + '</b><small>@' + esc(u.username) + '</small>' +
+              '<span class="row" style="gap:6px;flex-wrap:wrap">' +
+              ['free', 'plus', 'pro'].map(function (pid) {
+                return '<button class="btn sm ghost" type="button" data-act="setPlan" data-u="' + esc(u.username) + '" data-p="' + pid + '">' + planName(pid) + '</button>';
+              }).join('') + '</span></div>';
+          }).join('') + '</div>';
+      }
     } else if (admin.tab === 'c') {
       if (!admin.chat) {
         db().chatList(0).then(function (r) {
@@ -2747,8 +2828,23 @@
     if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { stopExamTimer(); examRun = null; render(); } return; }
     if (act === 'startQuiz') { startQuiz(b.getAttribute('data-sid'), b.getAttribute('data-ch') || '', null); return; }
     if (act === 'toggleImp') { impOnly = !impOnly; render(); return; }
+    if (act === 'subsToggle') {
+      var on = b.getAttribute('data-on') === '1';
+      db().adminSetSubs(api.session.token, on).then(function (r) {
+        if (r && !r.error) { subs.enabled = on; if (!on) subs.plans = null; toast(on ? 'الاشتراكات اتفعّلت' : 'الاشتراكات اتقفلت'); render(); }
+        else toast('مش قادر أغيّر الحالة');
+      });
+      return;
+    }
+    if (act === 'setPlan') {
+      db().adminSetPlan(api.session.token, b.getAttribute('data-u'), b.getAttribute('data-p'), 30).then(function (r) {
+        toast(r && !r.error ? 'الباقة اتظبطت' : 'مش قادر أظبط الباقة');
+      });
+      return;
+    }
     if (act === 'diffFilter') { diffFilter = b.getAttribute('data-d') || 'all'; render(); return; }
     if (act === 'balancedQuiz') {
+      if (examLimitReached()) { toast('وصلت لحد الامتحانات في باقتك النهاردة'); return; }
       var bl = balancedList(b.getAttribute('data-sid'));
       if (!bl.length) { toast('مفيش أسئلة هنا لسه'); return; }
       quiz = { sid: b.getAttribute('data-sid'), chapter: '', list: bl, i: 0, answers: bl.map(function () { return null; }), done: false, result: null };
