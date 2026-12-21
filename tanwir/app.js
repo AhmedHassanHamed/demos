@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'cc01ddda61';
+  var BUILD = '18c3150ef8';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4038,6 +4038,26 @@
       '<path d="M8.4 8.7h7.2M8.4 11.7h4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
     b.addEventListener('click', function () { go('chat'); });
     stats.insertBefore(b, prof);
+  })();
+
+  /* سجلات أخطاء بسيطة على السيرفر عشان نعرف أي مشكلة عند أي طالب */
+  (function bootErrorLog() {
+    if (window.__errHooked) return;
+    window.__errHooked = true;
+    function send(msg, detail) {
+      try {
+        if (!window.TanwirDB || !window.TanwirDB.logError) return;
+        window.TanwirDB.logError(location.pathname + (location.search ? location.search.slice(0, 40) : ''), String(msg || '').slice(0, 400), String(detail || '').slice(0, 500), String(navigator.userAgent || '').slice(0, 200));
+      } catch (e) {}
+    }
+    window.addEventListener('error', function (e) {
+      if (!e) return;
+      send(e.message || 'error', (e.filename || '') + ':' + (e.lineno || '') + ':' + (e.colno || ''));
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var r = e && e.reason;
+      send('promise: ' + ((r && r.message) || r || ''), (r && r.stack ? String(r.stack).slice(0, 300) : ''));
+    });
   })();
 
   (function bootTopicStyles() {
