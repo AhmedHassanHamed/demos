@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '46c99a336e';
+  var BUILD = '1a9ab58e1a';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -512,7 +512,7 @@
   function settingsHTML() {
     var rows = state.subjects.map(function (s) {
       return '<div class="subj-edit" data-sid="' + s.id + '">' +
-        '<input type="text" value="' + esc(s.name) + '" data-edit-name="' + s.id + '" aria-label="اسم المادة">' +
+        '<input type="text" value="' + esc(s.name) + '" data-edit-name="' + s.id + '" aria-label="اسم المادة" placeholder="اسم المادة">' +
         '<div class="dfield"><input type="date" lang="ar-EG" value="' + esc(s.exam || '') + '" data-edit-date="' + s.id + '" aria-label="تاريخ الامتحان (يوم/شهر/سنة)">' +
         '<span class="decho">' + (s.exam ? arDate(s.exam) : 'يوم / شهر / سنة') + '</span></div>' +
         '<button class="del" type="button" data-act="delSubject" data-id="' + s.id + '" aria-label="حذف المادة">' +
@@ -528,7 +528,7 @@
       '<p class="tiny">من نص ساعة لـ١٢ ساعة، بخطوات نص ساعة. كل ما تزوّد الساعات، الجلسات بتطول.</p></div>' +
       '<div class="field"><span class="label">موادك وامتحاناتك</span>' + (rows || '<p class="tiny">مفيش مواد.</p>') + '</div>' +
       '<form class="srow" id="addSubjForm">' +
-      '<input type="text" id="newSubjName" placeholder="مادة جديدة" aria-label="مادة جديدة">' +
+      '<input type="text" id="newSubjName" placeholder="مثال: الكيمياء" aria-label="مادة جديدة">' +
       '<div class="dfield"><input type="date" id="newSubjDate" lang="ar-EG" aria-label="تاريخ الامتحان (يوم/شهر/سنة)">' +
       '<span class="decho" id="newDateEcho">يوم / شهر / سنة</span></div>' +
       '<button class="del" type="submit" aria-label="إضافة" style="color:var(--accent)">' +
@@ -968,11 +968,11 @@
       '<input type="text" id="qSubj" list="subjList" placeholder="مثال: كيمياء" required>' +
       '<datalist id="subjList">' + subs.map(function (s) { return '<option value="' + esc(s.name) + '">'; }).join('') + '</datalist></div>' +
       '<div class="field"><label for="qChap">الفصل / الوحدة</label><input type="text" id="qChap" list="chapList" placeholder="مثال: الباب الأول" required></div></div>' + chapterDatalist() +
-      '<div class="field"><label for="qText">نص السؤال</label><textarea id="qText" rows="2" required></textarea></div>' +
-      '<div class="grid2"><div class="field"><label for="o1">الاختيار 1</label><input type="text" id="o1" required></div>' +
-      '<div class="field"><label for="o2">الاختيار 2</label><input type="text" id="o2" required></div>' +
-      '<div class="field"><label for="o3">الاختيار 3</label><input type="text" id="o3" required></div>' +
-      '<div class="field"><label for="o4">الاختيار 4</label><input type="text" id="o4" required></div></div>' +
+      '<div class="field"><label for="qText">نص السؤال</label><textarea id="qText" rows="2" placeholder="اكتب السؤال زي ما هو في الكتاب" required></textarea></div>' +
+      '<div class="grid2"><div class="field"><label for="o1">الاختيار 1</label><input type="text" id="o1" placeholder="نص الاختيار الأول" required></div>' +
+      '<div class="field"><label for="o2">الاختيار 2</label><input type="text" id="o2" placeholder="نص الاختيار التاني" required></div>' +
+      '<div class="field"><label for="o3">الاختيار 3</label><input type="text" id="o3" placeholder="نص الاختيار التالت" required></div>' +
+      '<div class="field"><label for="o4">الاختيار 4</label><input type="text" id="o4" placeholder="نص الاختيار الرابع" required></div></div>' +
       '<div class="field"><label for="qCorrect">الإجابة الصحيحة</label><select id="qCorrect"><option value="0">الاختيار 1</option><option value="1">الاختيار 2</option><option value="2">الاختيار 3</option><option value="3">الاختيار 4</option></select></div>' +
       '<div class="field"><label for="qWhy">شرح قصير (اختياري)</label><input type="text" id="qWhy" placeholder="ليه دي الإجابة الصح؟"></div>' +
       '<div class="row"><button class="btn primary" type="submit">احفظ السؤال</button></div>' +
@@ -2043,19 +2043,19 @@
         '</div>';
       if (authTab === 'login') {
         html += '<form id="loginForm" class="auth-form">' +
-          '<div class="field"><label for="lUser">اسم المستخدم</label><input type="text" id="lUser" autocomplete="username" required></div>' +
-          '<div class="field"><label for="lPass">كلمة السر</label><input type="password" id="lPass" autocomplete="current-password" required></div>' +
+          '<div class="field"><label for="lUser">اسم المستخدم</label><input type="text" id="lUser" autocomplete="username" placeholder="مثال: mohamed_99" required></div>' +
+          '<div class="field"><label for="lPass">كلمة السر</label><input type="password" id="lPass" autocomplete="current-password" placeholder="اكتب كلمة السر" required></div>' +
           '<button class="btn primary" type="submit">دخول</button>' +
           '<p class="tiny" id="authMsg"></p></form>';
       } else {
         html += '<form id="signupForm" class="auth-form">' +
-          '<div class="field"><label for="sName">اسمك (زي ما يظهر في الترتيب)</label><input type="text" id="sName" maxlength="32" required></div>' +
-          '<div class="field"><label for="sUser">اسم المستخدم (إنجليزي أو أرقام)</label><input type="text" id="sUser" maxlength="24" pattern="[A-Za-z0-9_.]+" required></div>' +
+          '<div class="field"><label for="sName">اسمك (زي ما يظهر في الترتيب)</label><input type="text" id="sName" maxlength="32" placeholder="مثال: محمد أحمد" required></div>' +
+          '<div class="field"><label for="sUser">اسم المستخدم (إنجليزي أو أرقام)</label><input type="text" id="sUser" maxlength="24" pattern="[A-Za-z0-9_.]+" placeholder="مثال: mohamed_99" required></div>' +
           '<div class="field"><label>الشعبة</label><div class="row">' +
           '<button type="button" class="chip-btn' + (state.branch === 'arts' ? ' on' : '') + '" data-act="signBranch" data-b="arts">أدبي</button>' +
           '<button type="button" class="chip-btn' + (state.branch !== 'arts' ? ' on' : '') + '" data-act="signBranch" data-b="science">علمي</button></div></div>' +
-          '<div class="field"><label for="sPass">كلمة السر (6 حروف/أرقام على الأقل)</label><input type="password" id="sPass" minlength="6" autocomplete="new-password" required></div>' +
-          '<div class="field"><label for="sRef">كود دعوة (اختياري)</label><input type="text" id="sRef" maxlength="12" dir="ltr" placeholder="من صاحبك" value="' + esc(state.refCode || '') + '"></div>' +
+          '<div class="field"><label for="sPass">كلمة السر (6 حروف/أرقام على الأقل)</label><input type="password" id="sPass" minlength="6" autocomplete="new-password" placeholder="٦ حروف أو أرقام على الأقل" required></div>' +
+          '<div class="field"><label for="sRef">كود دعوة (اختياري)</label><input type="text" id="sRef" maxlength="12" dir="ltr" placeholder="مثال: A7K2Q9" value="' + esc(state.refCode || '') + '"></div>' +
           '<button class="btn primary" type="submit">اعمل حساب</button>' +
           '<p class="tiny" id="authMsg"></p></form>';
       }
@@ -2207,7 +2207,7 @@
     } else if (admin.tab === 'g') {
       html += '<form class="card add-form" id="rulesForm">' +
         '<p class="tiny">كل سطر = قاعدة واحدة. اللي بتكتبه هنا بيظهر لكل الزوار والأعضاء في صفحة «قواعد المنصة».</p>' +
-        '<textarea id="rulesText" rows="9">' + esc(rulesList().join('\n')) + '</textarea>' +
+        '<textarea id="rulesText" rows="9" placeholder="كل قاعدة في سطر">' + esc(rulesList().join('\n')) + '</textarea>' +
         '<div class="row"><button class="btn primary" type="submit">احفظ القواعد</button>' +
         '<button class="btn ghost" type="button" data-act="rulesReset">رجّع النص الأصلي</button></div></form>';
     } else if (admin.tab === 'u') {
@@ -2269,21 +2269,21 @@
       }
     } else if (admin.tab === 'm') {
       html += '<form class="card add-form" id="admMat"><div class="grid2">' +
-        '<div class="field"><label for="amSubj">المادة</label><input type="text" id="amSubj" required></div>' +
-        '<div class="field"><label for="amChap">الباب (اختياري)</label><input type="text" id="amChap"></div></div>' +
-        '<div class="field"><label for="amTitle">العنوان</label><input type="text" id="amTitle" required></div>' +
-        '<div class="field"><label for="amUrl">اللينك</label><input type="url" id="amUrl" required></div>' +
+        '<div class="field"><label for="amSubj">المادة</label><input type="text" id="amSubj" placeholder="مثال: الفيزياء" required></div>' +
+        '<div class="field"><label for="amChap">الباب (اختياري)</label><input type="text" id="amChap" placeholder="مثال: الباب الأول"></div></div>' +
+        '<div class="field"><label for="amTitle">العنوان</label><input type="text" id="amTitle" placeholder="مثال: ملخص الباب الأول" required></div>' +
+        '<div class="field"><label for="amUrl">اللينك</label><input type="url" id="amUrl" placeholder="https://…" inputmode="url" required></div>' +
         '<div class="field"><label for="amType">النوع</label><select id="amType"><option value="note">ملخص</option><option value="memo">مذكرة</option><option value="video">فيديو</option><option value="exam">امتحان</option></select></div>' +
         '<button class="btn primary" type="submit">أضف ملخص</button></form>';
     } else {
       html += '<form class="card add-form" id="admQ"><div class="grid2">' +
-        '<div class="field"><label for="aqSubj">المادة</label><input type="text" id="aqSubj" required></div>' +
-        '<div class="field"><label for="aqChap">الباب/الوحدة</label><input type="text" id="aqChap" required></div></div>' +
-        '<div class="field"><label for="aqQ">السؤال</label><textarea id="aqQ" rows="2" required></textarea></div>' +
-        '<div class="grid2"><div class="field"><label>1</label><input type="text" id="aq1" required></div><div class="field"><label>2</label><input type="text" id="aq2" required></div>' +
-        '<div class="field"><label>3</label><input type="text" id="aq3" required></div><div class="field"><label>4</label><input type="text" id="aq4" required></div></div>' +
+        '<div class="field"><label for="aqSubj">المادة</label><input type="text" id="aqSubj" placeholder="مثال: الفيزياء" required></div>' +
+        '<div class="field"><label for="aqChap">الباب/الوحدة</label><input type="text" id="aqChap" placeholder="مثال: الباب الأول" required></div></div>' +
+        '<div class="field"><label for="aqQ">السؤال</label><textarea id="aqQ" rows="2" placeholder="اكتب نص السؤال" required></textarea></div>' +
+        '<div class="grid2"><div class="field"><label>1</label><input type="text" id="aq1" placeholder="الأول" required></div><div class="field"><label>2</label><input type="text" id="aq2" placeholder="التاني" required></div>' +
+        '<div class="field"><label>3</label><input type="text" id="aq3" placeholder="التالت" required></div><div class="field"><label>4</label><input type="text" id="aq4" placeholder="الرابع" required></div></div>' +
         '<div class="field"><label for="aqCorrect">الإجابة الصح</label><select id="aqCorrect"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></div>' +
-        '<div class="field"><label for="aqWhy">شرح قصير</label><input type="text" id="aqWhy"></div>' +
+        '<div class="field"><label for="aqWhy">شرح قصير</label><input type="text" id="aqWhy" placeholder="ليه دي الإجابة الصح؟"></div>' +
         '<button class="btn primary" type="submit">أضف سؤال</button></form>' + bulkHTML('admin');
     }
     html += footerHTML() + '</section>';
