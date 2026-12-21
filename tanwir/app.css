@@ -116,7 +116,7 @@ a{color:var(--accent);text-decoration:none}
 /* ---------- tabbar ---------- */
 .tabbar{
   position:fixed;bottom:0;inset-inline:0;z-index:40;
-  display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:0;
   padding:8px 10px calc(8px + env(safe-area-inset-bottom));
   background:color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter:blur(18px) saturate(140%);
@@ -124,8 +124,8 @@ a{color:var(--accent);text-decoration:none}
 }
 .tab{
   display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:7px 4px;border:0;border-radius:14px;background:transparent;
-  color:var(--muted);font-size:.72rem;font-weight:600;cursor:pointer;
+  padding:7px 2px;border:0;border-radius:12px;background:transparent;
+  color:var(--muted);font-size:.66rem;font-weight:600;cursor:pointer;letter-spacing:-.2px;
   transition:color .2s, background .2s, transform .2s var(--ease);
 }
 .tab svg{opacity:.9}
