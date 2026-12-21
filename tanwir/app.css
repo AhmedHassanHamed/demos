@@ -748,3 +748,24 @@ h2{font-size:1.22rem}
 /* النصوص الطويلة تفضل بخط القراية الواضح */
 .idx,.idx *,.tblock .tbody,.tblock .tbody *,.tblock .tdefs,.tblock .tdefs *,.mat,.mat *,.cm-body,.cm-body *{font-family:var(--font)}
 .idx-sub summary b,.idx-list li b,.idx-lessons span,.idx-head b{font-family:var(--font)}
+
+/* ===== الهيدر الثابت: مفيش نص يتغطى ===== */
+html{scroll-padding-top:96px}
+.block,.tblock,.tgroup,.topic,.idx,.idx-sub,.mat,.me-card,.settings{scroll-margin-top:96px}
+.view{padding-top:6px}
+@media (max-width:520px){ html{scroll-padding-top:88px} .block,.tblock,.tgroup,.topic,.idx,.idx-sub,.mat,.me-card,.settings{scroll-margin-top:88px} }
+
+/* ===== خانة التاريخ بالعربي ===== */
+.dfield{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dfield input[type=date]{width:100%}
+.decho{font-size:.68rem;color:var(--muted);font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+
+/* ===== مسافات عناوين الملخصات ===== */
+.tblock-head{gap:12px}
+.tblock-head b,.tblock-head .muted{white-space:nowrap}
+.tgroup>summary{gap:12px;flex-wrap:wrap}
+.tgroup>summary b{min-width:0;flex:1 1 auto}
+.tgroup>summary .muted{white-space:nowrap;flex:none}
+.topic>summary{gap:10px}
+.topic>summary b{min-width:0}
+.topic>summary .tpage{white-space:nowrap}
