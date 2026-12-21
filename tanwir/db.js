@@ -269,6 +269,15 @@
       return rpc('tanwir_content', { p_subject: subject || null });
     },
 
+    hiddenSubjects: function () {
+      return rpc('tanwir_hidden_list', {});
+    },
+
+    setSubjectHidden: function (subject, hidden) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_set_subject_hidden', { p_token: api.session.token, p_subject: subject, p_hidden: !!hidden });
+    },
+
     claimAdmin: function (code) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_claim_admin', { p_token: api.session.token, p_code: code });
