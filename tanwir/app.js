@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '033101c376';
+  var BUILD = '1c66064a1b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1471,8 +1471,10 @@
     if (board2.error) {
       html += '<div class="note warn"><div><b>الترتيب مش متاح</b><span>' + esc(board2.error) + '</span>' +
         '<button class="btn sm" type="button" data-act="reloadBoard" style="margin-top:8px">جرّب تاني</button></div></div>';
-    } else if (!rows.length) {
+    } else if (!board2.rows) {
       html += '<div class="board-skel">' + new Array(5).join('<span></span>') + '</div>';
+    } else if (!rows.length) {
+      html += '<div class="empty"><b>مفيش طلبة في الترتيب لسه</b><p>أول ما حد يعمل حساب ويحل اختبار، اسمه هيظهر هنا.</p></div>';
     } else {
       html += '<div class="board"><div class="bhead"><span></span><span></span><span>الطالب</span><span>النقاط</span><span>أيام</span></div><div class="stagger">' +
         rows.map(function (r, i) {
@@ -1497,7 +1499,7 @@
       html += badgesHTML();
       html += storeHTML();
     }
-    html += '<div class="note"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' +
+    if (!owner) html += '<div class="note"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' +
       '<div><b>إزاي بتجمع نقاط</b><span>٤ نقاط لكل إجابة صح + ٨ لإكمال الاختبار، +٣٠ لفتح مرحلة جديدة، +٥٠ لكل صاحب يدخل من لينكك ويتأكد. كل الحساب على السيرفر.</span></div></div>' +
       footerHTML() + '</section>';
     return html;
@@ -2779,7 +2781,7 @@
     if (stagesData && stagesData.owner) {
       html += '<div class="note"><div><b>أنت المالك</b><span>كل المراحل مفتوحة لك من غير أي شرط أو قفل — الشرط بيتطبق على الطلبة والمشرفين بس.</span></div></div>';
     }
-    html += '<div class="card stage-hero">' +
+    if (!(stagesData && stagesData.owner)) html += '<div class="card stage-hero">' +
       '<div class="stage-hero-top">' +
       '<span class="hero-ring">' + ringSVG(pct, 92, 8) + '<span class="val">' + pct + '%</span></span>' +
       '<div class="stage-hero-txt"><b>تقدمك في المسار</b>' +
