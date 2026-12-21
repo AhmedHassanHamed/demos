@@ -12,13 +12,9 @@
 (function () {
   'use strict';
 
-  /* الشمعة/الشعاع: قاعدة ذهبية + لهب ذهبي بقلب كريمي، جوه مربع كحلي */
+  /* «أ» — النجمة الثمانية: تيلي كحلي متدرّج ونجمة ذهبية بحدّ داخلي ونقطة نور */
   var MARK =
-    '<rect x="0.9" y="0.9" width="62.2" height="62.2" rx="17" fill="#1B2550" stroke="#E0B45F" stroke-opacity=".38" stroke-width="1.8"/>' +
-    '<path d="M32 12.5c4.7 6.6 9.5 10.3 9.5 17.9a9.5 9.5 0 1 1-19 0c0-7.6 4.8-11.3 9.5-17.9Z" fill="#E0B45F"/>' +
-    '<path d="M32 25.4c2.3 3.2 4.6 5 4.6 8.6a4.6 4.6 0 1 1-9.2 0c0-3.6 2.3-5.4 4.6-8.6Z" fill="#FBEFD2"/>' +
-    '<path d="M21 45.6h22" stroke="#E0B45F" stroke-width="2.6" stroke-linecap="round" opacity=".92"/>' +
-    '<path d="M32 49.7v3.3M26 48.7l-1.9 2.7M38 48.7l1.9 2.7" stroke="#E0B45F" stroke-width="1.7" stroke-linecap="round" opacity=".5"/>';
+    '<defs><linearGradient id="twGold" x1=".15" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FBEBC4"/><stop offset=".38" stop-color="#E5BC6C"/><stop offset=".68" stop-color="#C99A43"/><stop offset="1" stop-color="#9E7222"/></linearGradient><linearGradient id="twTile" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#26326B"/><stop offset=".5" stop-color="#1B2550"/><stop offset="1" stop-color="#111834"/></linearGradient><linearGradient id="twSheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".10"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient><radialGradient id="twGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FBEBC4" stop-opacity=".5"/><stop offset=".5" stop-color="#E5BC6C" stop-opacity=".14"/><stop offset="1" stop-color="#E5BC6C" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="15.5" fill="url(#twTile)"/><circle cx="32" cy="32" r="21" fill="url(#twGlow)"/><polygon points="32.00 8.40 37.42 18.92 48.69 15.31 45.08 26.58 55.60 32.00 45.08 37.42 48.69 48.69 37.42 45.08 32.00 55.60 26.58 45.08 15.31 48.69 18.92 37.42 8.40 32.00 18.92 26.58 15.31 15.31 26.58 18.92" fill="url(#twGold)"/><polygon points="32.00 17.40 35.35 23.91 42.32 21.68 40.09 28.65 46.60 32.00 40.09 35.35 42.32 42.32 35.35 40.09 32.00 46.60 28.65 40.09 21.68 42.32 23.91 35.35 17.40 32.00 23.91 28.65 21.68 21.68 28.65 23.91" fill="none" stroke="#FFF8E8" stroke-opacity=".22" stroke-width=".65"/><circle cx="32" cy="32" r="2.6" fill="#16204A"/><rect width="64" height="30" rx="15.5" fill="url(#twSheen)"/>';
 
   var BRAND = {
     name: 'تنوير',
