@@ -220,6 +220,65 @@
     deleteMaterial: function (id) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_admin_delete_material', { p_token: api.session.token, p_id: id });
+    },
+
+    /* ---------- صور الحسابات ---------- */
+    uploadAvatar: function (blob, path) {
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+      return fetch(URL_BASE + '/storage/v1/object/tanwir-avatars/' + path, {
+        method: 'POST',
+        headers: {
+          'apikey': ANON,
+          'Authorization': 'Bearer ' + ANON,
+          'Content-Type': blob.type || 'image/webp',
+          'cache-control': 'public, max-age=31536000'
+        },
+        body: blob,
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (timer) clearTimeout(timer);
+        if (!r.ok) return r.text().then(function (t) { throw new Error('upload ' + r.status + ' ' + t.slice(0, 100)); });
+        return { url: URL_BASE + '/storage/v1/object/public/tanwir-avatars/' + path };
+      }).catch(function (err) {
+        if (timer) clearTimeout(timer);
+        return { error: String(err && err.message || err) };
+      });
+    },
+
+    setAvatar: function (url) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_set_avatar', { p_token: api.session.token, p_url: url });
+    },
+
+    clearAvatar: function (username) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_clear_avatar', { p_token: api.session.token, p_username: username });
+    },
+
+    /* ---------- الشات ---------- */
+    chatState: function () { return rpc('tanwir_chat_open', {}); },
+
+    chatList: function (since) { return rpc('tanwir_chat_list', { p_since: since || 0 }); },
+
+    chatSend: function (body) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_chat_send', { p_token: api.session.token, p_body: body });
+    },
+
+    chatDelete: function (id) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_chat_delete', { p_token: api.session.token, p_id: id });
+    },
+
+    chatToggle: function (open) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_chat_toggle', { p_token: api.session.token, p_open: !!open });
+    },
+
+    banUser: function (username, ban) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_ban', { p_token: api.session.token, p_username: username, p_ban: !!ban });
     }
   };
 
