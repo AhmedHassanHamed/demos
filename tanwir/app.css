@@ -1147,3 +1147,5 @@ input.date-one:invalid{color:var(--muted)}
 .badge.warn2{background:#FFF1D6;color:#8A5A00;border:1px solid #E9CF95}
 /* مربع رسالة متعدد السطور */
 .chat-form textarea{flex:1;min-width:0;height:44px;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font:inherit;font-size:.92rem;color:var(--ink);resize:none;line-height:1.5;max-height:132px;overflow-y:auto}
+/* شارة الرسايل الجديدة جنب اسم الشات العام */
+.ubadge-inline{background:#B3261E;color:#fff;border-radius:9px;padding:1px 7px;font-size:11px;font-weight:700;line-height:1.5;margin-inline-start:6px}
