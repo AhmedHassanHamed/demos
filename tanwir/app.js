@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '478bff73ec';
+  var BUILD = '6228dd1f92';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -863,10 +863,17 @@
       '</div>';
   }
 
+  function impVisible() {
+    return (importantCache.items || []).filter(function (r) {
+      var s = String((r && (r.subject || r.s)) || '').trim();
+      if (!s) return true;
+      return branchAllowed(s) && !isHiddenSubject(s);
+    });
+  }
   function impCardHTML() {
     if (quiz || examRun || examRes) return '';
     if (importantCache.items === null && !importantCache.loading) loadImportant();
-    var impN = importantCache.items ? importantCache.items.length : 0;
+    var impN = impVisible().length;
     if (!impN) return '';
     return '<div class="card imp-card"><div class="imp-top"><b>الأسئلة المهمة</b><span class="muted">' + impN + ' سؤال</span></div>' +
       '<p class="tiny">الأسئلة اللي الكتاب أوضح إنها أساسية في الباب — مراجعة سريعة قبل الامتحان.</p>' +
@@ -1699,6 +1706,13 @@
   function curriculumSubject(sid) {
     return (window.CURRICULUM && window.CURRICULUM.find) ? window.CURRICULUM.find(sid) : null;
   }
+  /* اقتراحات نورو ما تعرضش مادة مش في شعبة الطالب */
+  function chipAllowed(c) {
+    var t = typeof c === 'string' ? c : ((c && c.t) || '');
+    var map = window.__branchMap || {};
+    for (var name in map) { if (!branchAllowed(name) && t.indexOf(name) >= 0) return false; }
+    return true;
+  }
   function subjectFromText(q) {
     var keys = Object.keys(SUBJ_ALIAS);
     for (var i = 0; i < keys.length; i++) {
@@ -2102,7 +2116,10 @@
         (bot ? '<span class="who" aria-hidden="true">' + botAvatar(26, m.typing) + '</span>' : '') +
         '<div class="bubble">' + (m.typing ? '<span class="typing"><i></i><i></i><i></i></span>' : botText(m.text)) +
         (m.link ? '<a class="mlink" href="' + esc(m.link) + '" target="_blank" rel="noopener">افتح اللينك</a>' : '') + '</div>' +
-        (m.chips && m.chips.length ? '<div class="mchips">' + m.chips.map(chipHTML).join('') + '</div>' : '') +
+        (function () {
+          var cs = (m.chips || []).filter(chipAllowed);
+          return cs.length ? '<div class="mchips">' + cs.map(chipHTML).join('') + '</div>' : '';
+        })() +
         '</div>';
     }).join('') + '</div>';
     html += '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد"><button class="btn primary" type="submit" aria-label="اسأل">اسأل</button></form>';
@@ -2815,7 +2832,7 @@
   }
 
   function startImportant() {
-    var rows = importantCache.items || [];
+    var rows = impVisible();
     if (!rows.length) { toast('مفيش أسئلة مهمة لسه'); return; }
     var first = rows[0].subject || '';
     var sid = '';
