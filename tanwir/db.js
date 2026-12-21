@@ -305,6 +305,11 @@
       return rpc('tanwir_log_error', { p_page: page || '', p_message: message || '', p_detail: detail || '', p_ua: ua || '', p_token: tok }).catch(function () { return { offline: true }; });
     },
 
+    getMadhab: function () {
+      if (!api.session || !api.session.token) return Promise.resolve('');
+      return rpc('tanwir_get_madhab', { p_token: api.session.token });
+    },
+
     setMadhab: function (token, m) {
       return rpc('tanwir_set_madhab', { p_token: token || '', p_madhab: m || 'hanafi' });
     },
