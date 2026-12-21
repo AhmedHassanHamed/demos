@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'cf5bd9b2bd';
+  var BUILD = '8f3f8fd47f';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1853,6 +1853,53 @@
   }
 
   var RUDE = ['غبي', 'غبيه', 'احمق', 'حمار', 'كلب', 'خرا', 'زفت', 'تفو', 'قذر', 'حقير', 'عبيط', 'اهبل', 'بضان', 'شرموط', 'كسمك', 'يلعن'];
+  function greetAnswer() {
+    var h = new Date().getHours();
+    var when = h < 12 ? 'صباح الخير' : (h < 18 ? 'نهارك سعيد' : 'مساء الخير');
+    return {
+      text: when + ' يا بطل 👋\nأنا مساعد تنوير، معاك خطوة بخطوة: أشرحلك أي حاجة في المنهج من بنك الأسئلة والفهرس، أرتّبلك مذاكرتك، وأختبرك وأقولك إيه اللي محتاج مراجعة.\nإيه اللي مضايقك النهاردة؟',
+      chips: ['خطتي النهاردة', 'اشرحلي البلاغة', 'اختبرني في الفيزياء', 'فهرس المنهج']
+    };
+  }
+
+  function encourageAnswer() {
+    var msgs = [
+      'طبيعي تحس إنك مش قادر، كلنا بنوصل للنقطة دي. اللي بيفرق إنك تكمل نص ساعة كمان، مش يوم كامل.',
+      'متقلقش، المذاكرة مش ماراثون. خد ١٠ دقايق بريك، وبعدين نبدأ بأصغر حاجة في خطتك.',
+      'إنت وصلت لحد كويس أصلاً. خلّينا نعمل حاجة صغيرة دلوقتي ونحس إننا خلّصنا حاجة.'
+    ];
+    var pick = msgs[Math.floor(Math.random() * msgs.length)];
+    return { text: pick + '\nتحب نبدأ بإيه؟', chips: ['خطتي النهاردة', 'أضعف مادة عندي', 'اختبرني في الفيزياء'] };
+  }
+
+  /* شرح من بنك الأسئلة: بيدور على أقرب سؤال ويشرح الإجابة والسبب */
+  function explainFromBank(raw) {
+    var q = normAr(raw);
+    var words = tokens(q).filter(function (w) { return w.length > 3; });
+    if (!words.length) return null;
+    var best = null, bestScore = 0;
+    var pool = allQuestions();
+    for (var i = 0; i < pool.length; i++) {
+      var it = pool[i];
+      var hay = normAr(it.q + ' ' + (it.c || ''));
+      var score = 0;
+      for (var j = 0; j < words.length; j++) if (hay.indexOf(words[j]) >= 0) score++;
+      if (score > bestScore) { bestScore = score; best = it; }
+    }
+    if (!best || bestScore < Math.min(2, words.length)) return null;
+    var opts = (best.o || []).map(function (o, idx) { return (idx === best.a ? '✅ ' : '• ') + o; }).join('\n');
+    var lines = ['سؤالك قريب من السؤال ده في ' + (subNameOf(best.s) || 'المنهج') + ':', '«' + best.q + '»'];
+    if (opts) lines.push(opts);
+    if (best.o && best.o[best.a]) lines.push('الإجابة الصح: ' + best.o[best.a] + '.');
+    if (best.w) lines.push('وليه؟ ' + best.w);
+    lines.push('الخطوات: ١) اقرأ السؤال وحدد المطلوب بالظبط. ٢) شوف القاعدة أو القانون اللي بيحكمه. ٣) طبّق خطوة بخطوة. ٤) راجع إجابتك على السؤال تاني.');
+    lines.push('تحب أختبرك في الباب ده؟');
+    return {
+      text: lines.join('\n'),
+      chips: best.s ? [{ t: 'اختبرني في ' + (subNameOf(best.s) || ''), quiz: best.s }] : ['اختبرني']
+    };
+  }
+
   function assistAnswer(raw) {
     var q = normAr(raw);
     if (!q) return { text: 'اكتب سؤالك الأول.' };
@@ -1865,7 +1912,15 @@
     }
     var sid = subjectFromText(q);
 
+    if (hasAny(q, ['ازيك', 'ازايك', 'السلام عليكم', 'صباح الخير', 'مساء الخير', 'هاي', 'اهلا', 'هلا'])) return greetAnswer();
+    if (hasAny(q, ['زهقت', 'مش قادر', 'تعبت', 'مضايق', 'مش فاهم حاجه', 'مش فاهم حاجة', 'محتاج تشجيع', 'محبط', 'يأس', 'مش عارف ابدأ', 'مش عارف ابدا'])) return encourageAnswer();
+
     var concept = conceptAnswer(raw);
+    if (hasAny(q, ['اشرح', 'اشرحي', 'فسر', 'فسرلي', 'يعني ايه', 'يعني إيه', 'شرحلي', 'احل', 'حل المساله', 'حل المسألة', 'خطوات الحل', 'ازاي احل', 'ازاى احل'])) {
+      var ex = explainFromBank(raw);
+      if (ex) return ex;
+      if (concept) return concept;
+    }
     if (concept) return concept;
     if (hasAny(q, ['مساعده', 'بتعمل ايه', 'تقدر تعمل', 'ازاي استخدم', 'ازاى استخدم', 'الموقع ده', 'انت مين'])) return helpAnswer();
     if (hasAny(q, ['اضعف', 'ضعيف', 'محتاج اراجع', 'اراجع ايه'])) return weakestAnswer();
@@ -1890,19 +1945,34 @@
     return '<button type="button" data-act="ask" data-q="' + esc(c.t) + '">' + esc(c.t) + '</button>';
   }
 
+  /* ===== وش المساعد: SVG خفيف على هوية المنصة ===== */
+  function botAvatar(size) {
+    var s = size || 26;
+    return '<svg class="botav" viewBox="0 0 40 40" width="' + s + '" height="' + s + '" aria-hidden="true" focusable="false">' +
+      '<circle cx="20" cy="20" r="19" fill="#6E1F2E"/>' +
+      '<circle cx="20" cy="20" r="18.1" fill="none" stroke="#C9A227" stroke-width="1.2" opacity=".75"/>' +
+      '<ellipse cx="14.6" cy="18.4" rx="3.2" ry="3.9" fill="#F3D27A"/>' +
+      '<ellipse cx="25.4" cy="18.4" rx="3.2" ry="3.9" fill="#F3D27A"/>' +
+      '<circle cx="15.1" cy="19.1" r="1.35" fill="#2A0E16"/>' +
+      '<circle cx="25.9" cy="19.1" r="1.35" fill="#2A0E16"/>' +
+      '<path d="M15.2 26.6c1.7 1.9 8 1.9 9.6 0" stroke="#E9C86A" stroke-width="1.7" fill="none" stroke-linecap="round"/>' +
+      '<path d="M31.8 7.6l1.05 2.7 2.7 1.05-2.7 1.05-1.05 2.7-1.05-2.7-2.7-1.05 2.7-1.05z" fill="#E9C86A"/>' +
+      '</svg>';
+  }
+
   function assistantHTML() {
     if (!chat.length) {
       chat = [{
         who: 'bot',
-        text: 'أهلاً، أنا مساعد تنوير. بجاوب من محتوى الموقع نفسه: خطتك، الملخصات وأبواب المنهج، بنك الأسئلة، والترتيب.',
-        chips: ['خطتي النهاردة', 'الملخصات', 'أسئلة الفيزياء', 'فهرس المنهج']
+        text: 'أهلاً بيك في تنوير 👋\nأنا مساعدك: أشرحلك من المنهج، أرتبلك مذاكرتك، وأختبرك.\nاسألني أي حاجة عن مادة أو باب أو خطة يومك.',
+        chips: ['خطتي النهاردة', 'اشرحلي البلاغة', 'فهرس المنهج', 'اختبرني في الفيزياء']
       }];
     }
-    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>المساعد</h2><span class="muted">من محتوى الموقع</span></div>';
+    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2 class="bothead">' + botAvatar(28) + '<span>المساعد</span></h2><span class="muted">من محتوى الموقع</span></div>';
     html += '<div class="chat">' + chat.map(function (m) {
       var bot = m.who !== 'me';
       return '<div class="msg ' + (bot ? 'bot' : 'me') + '">' +
-        (bot ? '<span class="who" aria-hidden="true">ن</span>' : '') +
+        (bot ? '<span class="who" aria-hidden="true">' + botAvatar(26) + '</span>' : '') +
         '<div class="bubble">' + esc(m.text).replace(/\n/g, '<br>') +
         (m.link ? '<a class="mlink" href="' + esc(m.link) + '" target="_blank" rel="noopener">افتح اللينك</a>' : '') + '</div>' +
         (m.chips && m.chips.length ? '<div class="mchips">' + m.chips.map(chipHTML).join('') + '</div>' : '') +
