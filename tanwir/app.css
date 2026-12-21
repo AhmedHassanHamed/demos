@@ -785,3 +785,8 @@ html{scroll-padding-top:96px}
 .imp-seg button[aria-pressed="true"]::before{content:"★ ";font-size:.9em}
 .chimp{color:#8A6620;font-weight:700;font-size:.72rem}
 .imp-badge{color:#8A6620;font-weight:700}
+.diff-seg button{font-size:.78rem;padding:6px 10px}
+.dchip{display:inline-block;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid currentColor;margin-inline-end:4px}
+.dchip.easy{color:#2F6B4F}
+.dchip.mid{color:#8A6620}
+.dchip.hard{color:#8C3A46}
