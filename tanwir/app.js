@@ -529,12 +529,22 @@
     var out = BANK.map(function (q, i) { return { id: 'b' + i, s: q.s, c: q.c, q: q.q, o: q.o, a: q.a, w: q.w, seed: true }; });
     return out.concat(state.custom.map(function (q) { return { id: q.id, s: q.s, c: q.c, q: q.q, o: q.o, a: q.a, w: q.w }; }));
   }
+  /* مادة السؤال ممكن تكون مربوطة بشعبة: «النحو — أدبي». طالب العلمي مش لازم يشوف أسئلة الأدبي */
+  function branchAllowed(name) {
+    var br = state.branch;
+    if (!br) return true;
+    var s = String(name || '');
+    if (s.indexOf(' — ') < 0) return true;
+    var tail = s.split(' — ').pop().trim();
+    if (tail !== 'علمي' && tail !== 'أدبي') return true;
+    return (br === 'arts' ? 'أدبي' : 'علمي') === tail;
+  }
   function quizSubjects() {
     var out = SUBJECT_KEYS.map(function (k) { return { id: k.id, name: k.name, color: k.color }; });
     state.custom.forEach(function (q) {
       if (!out.some(function (o) { return o.id === q.s; })) out.push({ id: q.s, name: q.sn || q.s, color: COLORS[out.length % COLORS.length] });
     });
-    return out;
+    return out.filter(function (s) { return branchAllowed(s.name); });
   }
   function qsBySubject(sid) { return allQuestions().filter(function (q) { return q.s === sid; }); }
   function chaptersOf(sid) {
@@ -774,7 +784,7 @@
     var nCards = cards.length === 1 ? 'مادة واحدة' : cards.length === 2 ? 'مادتين' : cards.length + ' مواد';
     var html = '<div class="idx"><div class="idx-head"><b>فهرس المنهج</b><span>' + nCards + '</span></div>';
     cards.forEach(function (x) {
-      html += '<details class="idx-sub"' + (cards.length === 1 ? ' open' : '') + '><summary><b>' + esc(x.s.name) + '</b><span class="muted">' + (x.c.chapters.length === 1 ? 'باب واحد' : x.c.chapters.length === 2 ? 'بابين' : x.c.chapters.length + ' أبواب') + '</span></summary><ol class="idx-list">';
+      html += '<details class="idx-sub"' + (cards.length === 1 ? ' open' : '') + '><summary><b>' + esc(x.s.name) + '<span class="muted">' + (x.s.periods ? x.s.periods + ' حصة/أسبوع · ' : '') + (x.c.chapters.length === 1 ? 'باب واحد' : x.c.chapters.length === 2 ? 'بابين' : x.c.chapters.length + ' أبواب') + '</span></summary><ol class="idx-list">';
       x.c.chapters.forEach(function (ch) {
         html += '<li><b>' + esc(ch.title) + '</b>' + (ch.lessons && ch.lessons.length ? '<div class="idx-lessons">' + ch.lessons.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</div>' : '') + '</li>';
       });
@@ -1139,7 +1149,7 @@
   function remoteQuestions() {
     return ((window.__content && window.__content.questions) || []).map(function (q) {
       return { id: q.id, s: q.subject, c: q.chapter, q: q.q, o: q.options, a: q.a, w: q.why, remote: true };
-    });
+    }).filter(function (q) { return branchAllowed(q.s); });
   }
   function subNameOf(sid) {
     var list = quizSubjects();
