@@ -409,6 +409,7 @@ input[type=range]{flex:1;accent-color:var(--accent);height:34px}
 .score-ring .val span{font-size:.7rem;color:var(--muted);font-weight:600}
 .result h2{font-size:1.15rem;letter-spacing:-.2px}
 .result p.sub{color:var(--muted);font-size:.85rem;margin-top:2px}
+.result p.pts-line{margin-top:8px;display:inline-block;padding:6px 14px;border-radius:999px;background:var(--surface-3);color:var(--ink-2);font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums}
 
 .weak{margin-top:18px;text-align:start}
 .weak h3{font-size:.86rem;font-weight:700;margin-bottom:10px;color:var(--ink-2)}
