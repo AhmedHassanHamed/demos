@@ -1146,4 +1146,4 @@ input.date-one:invalid{color:var(--muted)}
 .newver span{flex:1;line-height:1.35}
 .badge.warn2{background:#FFF1D6;color:#8A5A00;border:1px solid #E9CF95}
 /* مربع رسالة متعدد السطور */
-.chat-form textarea{flex:1;min-width:0;height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font:inherit;font-size:.92rem;color:var(--ink);resize:none;line-height:1.5;max-height:132px;overflow-y:auto}
+.chat-form textarea{flex:1;min-width:0;height:44px;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font:inherit;font-size:.92rem;color:var(--ink);resize:none;line-height:1.5;max-height:132px;overflow-y:auto}
