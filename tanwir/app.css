@@ -1149,3 +1149,33 @@ input.date-one:invalid{color:var(--muted)}
 .chat-form textarea{flex:1;min-width:0;height:44px;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font:inherit;font-size:.92rem;color:var(--ink);resize:none;line-height:1.5;max-height:132px;overflow-y:auto}
 /* شارة الرسايل الجديدة جنب اسم الشات العام */
 .ubadge-inline{background:#B3261E;color:#fff;border-radius:9px;padding:1px 7px;font-size:11px;font-weight:700;line-height:1.5;margin-inline-start:6px}
+/* ===== شكل الشات: فقاعات زي واتساب + إيموجي + تعليقات ===== */
+.chat-msg{align-items:flex-end}
+.cm-body{max-width:78%;min-width:0}
+.bubble{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 11px 6px;box-shadow:0 1px 2px rgba(60,30,20,.06)}
+.chat-msg.mine .bubble{background:#E8F5E9;border-color:#CFE8D1;border-radius:14px 14px 4px 14px}
+.bubble-in{display:flex;flex-direction:column;gap:4px}
+.bubble-in p{margin:0;font-size:.9rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.cm-time{font-size:.63rem;color:var(--muted);align-self:flex-end;margin-top:1px}
+.cm-top{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.cm-top b{font-size:.78rem;color:var(--ink-2);font-weight:700}
+.emoji-btn{width:40px;height:44px;flex:0 0 40px;border:1px solid var(--line);background:var(--surface);border-radius:12px;font-size:1.15rem;line-height:1;cursor:pointer}
+.emoji-panel{position:fixed;left:8px;right:8px;z-index:70;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:220px;overflow-y:auto;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(60,30,20,.18)}
+.emoji-panel .em{background:none;border:0;font-size:1.35rem;line-height:1.6;padding:2px 0;cursor:pointer;border-radius:8px}
+.emoji-panel .em:active{background:var(--accent-soft)}
+.react-pick{position:fixed;z-index:75;display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:4px 6px;box-shadow:0 8px 24px rgba(60,30,20,.22)}
+.react-pick button{background:none;border:0;font-size:1.25rem;line-height:1;padding:4px 3px;cursor:pointer}
+.rx-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
+.chat-msg.mine .rx-row{justify-content:flex-start}
+.rx{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:1px 6px;font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
+.rx b{font-size:.68rem;color:var(--muted)}
+.rx.on{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, transparent)}
+.rx-add{border:1px dashed var(--line);background:none;border-radius:12px;padding:1px 6px;font-size:.72rem;color:var(--muted);cursor:pointer}
+.att-img-btn{border:0;background:none;padding:0;cursor:pointer;display:block;margin:-4px -6px 2px}
+.att-img{max-width:100%;border-radius:10px;display:block;max-height:220px;object-fit:cover}
+.att-file{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 9px;cursor:pointer;width:100%;text-align:start}
+.att-ic{font-size:1.2rem}
+.att-meta{display:flex;flex-direction:column;min-width:0}
+.att-meta b{font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+.att-meta small{font-size:.66rem;color:var(--muted)}
