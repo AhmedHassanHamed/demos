@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'a2727b07a9';
+  var BUILD = 'f9610fafad';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2415,15 +2415,6 @@
       if (isStaff(me)) {
         html += '<div class="note"><div><b>' + (isOwner(me) ? 'أنت مالك الموقع' : 'أنت مشرف الموقع') + '</b><span>من لوحة التحكم بتضيف أسئلة وملخصات وامتحانات، وتشوف الطلبة والإحصائيات.</span></div></div>';
       } else {
-        html += '<div class="card admin-claim">' +
-          '<b>كود المشرف</b>' +
-          '<p class="tiny">لو معاك كود من صاحب الموقع، اكتبه هنا واضغط «تفعيل لوحة التحكم». الكود بيتكتب مرة واحدة بس على حسابك.</p>' +
-          '<form id="claimForm" class="claim-form">' +
-          '<div class="field"><label for="adminCode">كود المشرف</label>' +
-          '<input type="text" id="adminCode" placeholder="TANWIR-XXXXXXX" autocomplete="off" spellcheck="false" dir="ltr"></div>' +
-          '<button class="btn primary" type="submit">تفعيل لوحة التحكم</button>' +
-          '</form>' +
-          '<p class="tiny" id="claimMsg"></p></div>';
       }
       html += '<div class="note"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3 4 6.5v5c0 5 3.4 8.4 8 9.5 4.6-1.1 8-4.5 8-9.5v-5L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' +
         '<div><b>حسابك محفوظ على السيرفر</b><span>نقاطك وترتيبك بيظهروا على أي جهاز تدخل منه. اسم المستخدم وكلمة السر بس — مفيش إيميل ولا بيانات شخصية.</span></div></div>';
@@ -2491,23 +2482,6 @@
   }
 
   function bindProfile() {
-    var cf = $('#claimForm');
-    if (cf) cf.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var code = ($('#adminCode').value || '').trim();
-      var msg = $('#claimMsg');
-      if (!code) { if (msg) msg.textContent = 'اكتب الكود الأول.'; return; }
-      if (msg) msg.textContent = 'بيتأكد من الكود…';
-      db().claimAdmin(code).then(function (r) {
-        if (r && r.ok) {
-          toast('بقيت مشرف');
-          refreshMe();
-          go('admin');
-        } else if (msg) {
-          msg.textContent = 'الكود مش مظبوط. اتأكد منه وجرب تاني.';
-        }
-      });
-    });
     var lf = $('#loginForm');
     if (lf) lf.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -4446,15 +4420,6 @@
     }
     if (act === 'signBranch') { state.branch = b.getAttribute('data-b'); topicsCache.items = null; stagesData = null; save(); render(); refreshContent(); return; }
     if (act === 'logout') { db().logout(); me = null; board2.rows = null; go('plan'); toast('خرجت من حسابك'); return; }
-    if (act === 'claimAdmin') {
-      var code = prompt('اكتب كود المشرف اللي جالك من صاحب الموقع:');
-      if (!code) return;
-      db().claimAdmin(code).then(function (r) {
-        if (r && r.ok) { toast('بقيت مشرف'); refreshMe(); go('admin'); }
-        else toast('الكود غلط');
-      });
-      return;
-    }
     if (act === 'setRole') {
       var uname = b.getAttribute('data-u'), rrole = b.getAttribute('data-r');
       db().setRole(uname, rrole).then(function (r) {
