@@ -109,14 +109,69 @@
       return rpc('tanwir_me', { p_token: api.session.token });
     },
 
+    signup2: function (username, password, display, branch, ref, device) {
+      var salt = rand(12);
+      return hash(password, salt).then(function (h) {
+        return rpc('tanwir_signup2', {
+          p_username: username, p_display: display, p_branch: branch, p_hash: h, p_salt: salt,
+          p_ref: ref || null, p_device: device || null
+        });
+      }).then(function (res) {
+        if (res && res.token) { api.session = res; saveSession(res); }
+        return res;
+      });
+    },
+
+    /* ---------- المراحل ---------- */
+    stages: function () {
+      return rpc('tanwir_stages_get', { p_token: (api.session && api.session.token) || null });
+    },
+    stageStart: function (subject, idx) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_stage_start', { p_token: api.session.token, p_subject: subject, p_idx: idx });
+    },
+    stageSubmit: function (subject, idx, answers) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_stage_submit', { p_token: api.session.token, p_subject: subject, p_idx: idx, p_answers: answers || {} });
+    },
+    stageHelp: function (subject, idx) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_stage_help', { p_token: api.session.token, p_subject: subject, p_idx: idx });
+    },
+
+    /* ---------- النقاط والترتيب والمتجر ---------- */
+    myStats: function () {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_my_stats', { p_token: api.session.token });
+    },
+    leaderboard: function (period) {
+      return rpc('tanwir_leaderboard', { p_period: period || 'week' });
+    },
+    rewardsList: function () { return rpc('tanwir_rewards_list', {}); },
+    redeem: function (id) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_redeem', { p_token: api.session.token, p_reward: id });
+    },
+    myRedemptions: function () {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_my_redemptions', { p_token: api.session.token });
+    },
+
+    /* ---------- الدعوات ---------- */
+    invite: function () {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_invite', { p_token: api.session.token });
+    },
+
     board: function (period) {
       return rpc('tanwir_board', { p_period: period || 'week' });
     },
 
-    submit: function (subject, chapter, total, correct) {
+    submit: function (subject, chapter, total, correct, items) {
       if (!api.session || !api.session.token) return Promise.resolve({ guest: true });
       return rpc('tanwir_submit', {
-        p_token: api.session.token, p_subject: subject, p_chapter: chapter, p_total: total, p_correct: correct
+        p_token: api.session.token, p_subject: subject, p_chapter: chapter, p_total: total, p_correct: correct,
+        p_items: items || null
       });
     },
 
