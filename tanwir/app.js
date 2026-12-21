@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '0eb6db82e1';
+  var BUILD = 'b9f57addf8';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2298,6 +2298,15 @@
     }).join('') + '</div>';
   }
 
+  function tempPassword() {
+    var abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+    var out = '';
+    var buf = new Uint32Array(10);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+    for (var i = 0; i < 10; i++) out += abc[(buf[i] || Math.floor(Math.random() * abc.length)) % abc.length];
+    return out;
+  }
+
   function adminHTML() {
     if (!me) return '<section class="block"><div class="empty"><b>محتاج تسجيل دخول</b><p>لوحة المشرف للحساب بتاع أحمد بس.</p><button class="btn primary" type="button" data-act="goProfile" style="margin-top:12px">تسجيل الدخول</button></div></section>';
     if (!admin.loaded) loadAdmin();
@@ -2363,6 +2372,13 @@
         '<div class="row"><button class="btn primary" type="submit">احفظ القواعد</button>' +
         '<button class="btn ghost" type="button" data-act="rulesReset">رجّع النص الأصلي</button></div></form>';
     } else if (admin.tab === 'u') {
+      if (admin.newPass) {
+        html += '<div class="card admin-list"><div class="arow"><b>كلمة سر جديدة لـ ' + esc(admin.newPass.u) + '</b>' +
+          '<small>انسخها وابعتها للطالب. مش هتظهر تاني، والحساب خرج من أي جهاز قديم.</small>' +
+          '<span class="row" style="gap:6px;flex-wrap:wrap"><code style="font-size:1.05rem;letter-spacing:.04em">' + esc(admin.newPass.pass) + '</code>' +
+          '<button class="btn sm primary" type="button" data-act="copyNewPass">انسخ</button>' +
+          '<button class="btn sm ghost" type="button" data-act="dismissNewPass">تمام</button></span></div></div>';
+      }
       html += '<div class="card admin-list">' + (admin.users || []).map(function (u) {
         var r = u.role || (u.admin ? ROLES.ADMIN : ROLES.STUDENT);
         var acts = '';
@@ -2376,6 +2392,9 @@
         }
         if (isStaff(me) && u.avatar_url) {
           acts += '<button class="btn sm ghost" type="button" data-act="clearAvatar" data-u="' + esc(u.username) + '">امسح الصورة</button>';
+        }
+        if (isStaff(me) && r !== ROLES.OWNER && (r !== ROLES.ADMIN || isOwner(me))) {
+          acts += '<button class="btn sm ghost" type="button" data-act="newPass" data-u="' + esc(u.username) + '">كلمة سر جديدة</button>';
         }
         return '<div class="arow"><span class="arow-av">' + avatarHTML({ display_name: u.display, avatar_url: u.avatar_url }, 'av') + '</span>' +
           '<b>' + esc(u.display) + (u.banned ? ' <span class="badge ban">موقوف</span>' : '') + '</b>' +
@@ -3530,6 +3549,34 @@
       });
       return;
     }
+    if (act === 'newPass') {
+      var npUser = b.getAttribute('data-u');
+      if (!npUser) return;
+      var npPass = tempPassword();
+      var npSalt = window.TanwirDB.rand(12);
+      b.disabled = true;
+      window.TanwirDB.hash(npPass, npSalt).then(function (h) {
+        return window.TanwirDB.adminSetPassword(npUser, h, npSalt);
+      }).then(function (r) {
+        if (!r || r.offline) { toast('مش قادر أوصل للسيرفر'); render(); return; }
+        if (r.error === 'not_allowed') { toast('مش من صلاحياتك'); render(); return; }
+        if (r.error === 'is_owner') { toast('كلمة سر المالك مبتتغيرش من هنا'); render(); return; }
+        if (r.error === 'is_admin') { toast('كلمة سر المشرف يغيّرها المالك بس'); render(); return; }
+        if (r.error === 'no_user') { toast('مفيش حساب بالاسم ده'); render(); return; }
+        if (r.error) { toast('حصل خطأ: ' + r.error); render(); return; }
+        admin.newPass = { u: npUser, pass: npPass };
+        toast('اتعملت كلمة سر جديدة');
+        render();
+      });
+      return;
+    }
+    if (act === 'copyNewPass') {
+      if (admin.newPass && navigator.clipboard) {
+        navigator.clipboard.writeText(admin.newPass.pass).then(function () { toast('اتنسخت'); }, function () { toast('انسخها بإيدك'); });
+      }
+      return;
+    }
+    if (act === 'dismissNewPass') { admin.newPass = null; render(); return; }
     if (act === 'goAdmin') { go('admin'); return; }
     if (act === 'guest') { e.preventDefault(); state.guest = true; save(); go('plan'); toast('كمّل كزائر — الترتيب محتاج حساب'); return; }
     if (act === 'authTab') { authTab = b.getAttribute('data-t'); render(); return; }
