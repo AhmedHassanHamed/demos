@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '89dd9da1b6';
+  var BUILD = 'd4a4dd9616';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -728,11 +728,27 @@
   function branchAllowed(name) {
     var br = state.branch;
     if (!br) return true;
-    var s = String(name || '');
-    if (s.indexOf(' — ') < 0) return true;
-    var tail = s.split(' — ').pop().trim();
-    if (tail !== 'علمي' && tail !== 'أدبي') return true;
-    return (br === 'arts' ? 'أدبي' : 'علمي') === tail;
+    var s = String(name || '').trim();
+    var map = window.__branchMap || {};
+    var b = map[s];
+    if (b === 'both') return true;
+    if (b === 'science' || b === 'arts') return b === br;
+    /* احتياطي: لو الاسم نفسه فيه الشعبة */
+    if (s.indexOf(' — ') >= 0) {
+      var tail = s.split(' — ').pop().trim();
+      if (tail === 'علمي' || tail === 'أدبي') return (br === 'arts' ? 'أدبي' : 'علمي') === tail;
+    }
+    return true;
+  }
+
+  function loadBranchMap() {
+    if (!window.TanwirDB || !window.TanwirDB.branchMap) return;
+    window.TanwirDB.branchMap().then(function (m) {
+      if (m && typeof m === 'object') {
+        window.__branchMap = m;
+        if (view === 'quiz' || view === 'stages' || view === 'materials' || view === 'plan') render();
+      }
+    }).catch(function () {});
   }
   function quizSubjects() {
     var out = SUBJECT_KEYS.map(function (k) { return { id: k.id, name: k.name, color: k.color }; });
@@ -2731,7 +2747,7 @@
       window.__content = cached;
       if (view === 'materials' || view === 'assistant' || view === 'admin' || view === 'quiz' || view === 'plan') render();
     }
-    db().content(null).then(function (r) {
+    db().content(null, state.branch || null).then(function (r) {
       if (r && !r.offline && !r.error) {
         window.__content = r;
         writeContentCache(r);
@@ -2814,7 +2830,6 @@
     if (t.length < 12) return '';
     return '<p>' + esc(t) + '</p>';
   }
-
   function subjNameOf(id) {
     var c = (window.CURRICULUM && window.CURRICULUM.find) ? window.CURRICULUM.find(id) : null;
     if (c && c.name) return c.name;
@@ -2829,7 +2844,7 @@
     if (topicsCache.loading && topicsCache.key === key) return;
     topicsCache.key = key;
     topicsCache.loading = true;
-    db().topics(name).then(function (rows) {
+    db().topics(name, state.branch || null).then(function (rows) {
       topicsCache.loading = false;
       if (!rows || rows.offline) { topicsCache.err = 'مش قادر أجيب الملخصات دلوقتي'; topicsCache.items = []; }
       else if (rows.error) { topicsCache.err = 'حصل خطأ في تحميل الملخصات'; topicsCache.items = []; }
@@ -3119,7 +3134,7 @@
       else {
         stagesData = r;
         if (stagesData && Array.isArray(stagesData.subjects)) {
-          stagesData.subjects = stagesData.subjects.filter(function (s) { return !isHiddenSubject(s.subject); });
+          stagesData.subjects = stagesData.subjects.filter(function (s) { return !isHiddenSubject(s.subject) && branchAllowed(s.subject); });
         }
       }
       if (!stageSubj) {
@@ -3702,7 +3717,8 @@
     }
     if (act === 'branch') {
       state.branch = b.getAttribute('data-b');
-      save(); render();
+      topicsCache.items = null; stagesData = null;
+      save(); render(); refreshContent();
       return;
     }
     if (act === 'rules') { go('rules'); return; }
@@ -3801,7 +3817,7 @@
     if (act === 'goAdmin') { go('admin'); return; }
     if (act === 'guest') { e.preventDefault(); state.guest = true; save(); go('plan'); toast('كمّل كزائر — الترتيب محتاج حساب'); return; }
     if (act === 'authTab') { authTab = b.getAttribute('data-t'); render(); return; }
-    if (act === 'signBranch') { state.branch = b.getAttribute('data-b'); save(); render(); return; }
+    if (act === 'signBranch') { state.branch = b.getAttribute('data-b'); topicsCache.items = null; stagesData = null; save(); render(); refreshContent(); return; }
     if (act === 'logout') { db().logout(); me = null; board2.rows = null; go('plan'); toast('خرجت من حسابك'); return; }
     if (act === 'claimAdmin') {
       var code = prompt('اكتب كود المشرف اللي جالك من صاحب الموقع:');
@@ -4060,6 +4076,7 @@
   initDepth();
   refreshContent();
   loadHidden();
+  loadBranchMap();
   (function loadRules() {
     if (!db()) return;
     db().configGet('rules').then(function (r) { if (r && !r.offline && !r.error) window.__rules = r; });
