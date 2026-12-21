@@ -134,6 +134,23 @@
       return rpc('tanwir_admin_stats', { p_token: api.session.token });
     },
 
+    rate: function (subject, materialId, stars, comment) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_rate', {
+        p_token: api.session.token, p_subject: subject, p_material: materialId || null,
+        p_stars: stars, p_comment: comment || ''
+      });
+    },
+
+    ratings: function (subject) {
+      return rpc('tanwir_ratings_get', { p_subject: subject || null });
+    },
+
+    deleteRating: function (id) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_delete_rating', { p_token: api.session.token, p_id: id });
+    },
+
     publicCount: function () {
       return rpc('tanwir_public_count', {});
     },
