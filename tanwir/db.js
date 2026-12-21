@@ -305,14 +305,19 @@
       return rpc('tanwir_log_error', { p_page: page || '', p_message: message || '', p_detail: detail || '', p_ua: ua || '', p_token: tok }).catch(function () { return { offline: true }; });
     },
 
-    ai: function (message, context) {
+    setMadhab: function (token, m) {
+      return rpc('tanwir_set_madhab', { p_token: token || '', p_madhab: m || 'hanafi' });
+    },
+
+    ai: function (message, context, meta) {
       if (!api.session || !api.session.token) return Promise.resolve({ error: 'guest' });
       var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
       return fetch(URL_BASE + '/functions/v1/tanwir_assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': 'Bearer ' + ANON },
-        body: JSON.stringify({ token: api.session.token, message: message, context: context || '' }),
+        body: JSON.stringify({ token: api.session.token, message: message, context: context || '',
+          branch: (meta && meta.branch) || '', madhab: (meta && meta.madhab) || 'hanafi' }),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (r) {
         if (timer) clearTimeout(timer);
