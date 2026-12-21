@@ -1233,3 +1233,7 @@ input.date-one:invalid{color:var(--muted)}
 .essay-box{width:100%;min-height:150px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-family:inherit;font-size:.92rem;line-height:1.9;resize:vertical;box-sizing:border-box}
 .essay-box:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .rev .ra.good b{color:var(--gold)}
+
+/* سطر «بيكتب…» */
+.typing-line{font-size:.72rem;color:var(--muted);min-height:0;padding:0 6px;transition:opacity .2s}
+.typing-line.on{min-height:18px;padding:2px 6px 4px;color:var(--accent);font-weight:600}
