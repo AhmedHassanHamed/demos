@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '50b831e116';
+  var BUILD = '66fbf4c4a6';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3072,7 +3072,7 @@
     var html = '<div class="card" style="margin-bottom:12px"><div class="arow" style="border:0;padding:0 0 8px">' +
       '<button class="btn sm ghost" type="button" data-act="closeDm">رجوع</button>' +
       '<b>' + esc(peerName) + '</b><span class="muted">@' + esc(chat.peer) + '</span></div>' +
-      '<div class="chat-list" id="dmList">' +
+      '<div class="chat-list" id="dmList"' + ((chat.dmLoaded && !(chat.dm || []).length) ? ' style="min-height:0;padding:6px 0"' : '') + '>' +
       (chat.dmLoaded ? (chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة، وقوله مين إنت وبتذاكر إيه.</p>') : '<p class="tiny">بنحمّل الرسايل…</p>') +
       '</div>' +
       '<form class="chat-form" id="dmForm" autocomplete="off">' +
@@ -3094,7 +3094,7 @@
       '<span class="muted">' + (chat.open === null ? '…' : (chat.open ? 'مفتوح للكل' : 'مقفول')) + '</span></div>';
     if (chat.err) html += '<div class="note warn"><div><b>الشات مش متاح</b><span>' + esc(chat.err) + '</span></div></div>';
     if (chat.open === false && !staff) html += '<div class="note"><div><b>الشات مقفول دلوقتي</b><span>الإدارة قفلته مؤقتًا. تقدر تقرا الرسايل القديمة بس.</span></div></div>';
-    html += '<div class="chat-list" id="chatList">' +
+    html += '<div class="chat-list" id="chatList"' + (((chat.items || []).length) ? '' : ' style="min-height:0;padding:6px 0"') + '>' +
       ((chat.items || []).length ? (chat.items || []).map(chatRow).join('') : '<p class="tiny" id="chatEmpty">مفيش رسايل في الشات العام لسه — ابدأ إنت.</p>') +
       '</div>';
     if (chat.banned) {
