@@ -47,7 +47,7 @@
 
   /* ============ storage ============ */
   var KEY = 'muzakara.v1';
-  var COLORS = ['#0E6B54', '#1F6FB2', '#8A5CF6', '#C2410C', '#0F766E', '#B45309', '#9D174D', '#4D7C0F'];
+  var COLORS = ['#3B5BA5', '#B98A38', '#8A5CB8', '#3A85A8', '#C2650F', '#A2597C', '#5E8FA3', '#5B6FBF'];
   var memory = null;
 
   function blank() {
@@ -265,7 +265,7 @@
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     if (typeof window.applyBrand === 'function') window.applyBrand(dark ? 'dark' : 'light');
     var meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.setAttribute('content', dark ? '#101614' : '#2F6E5E');
+    if (meta) meta.setAttribute('content', dark ? '#0A0F1E' : '#1E2A5A');
   }
   /* ============ plan view ============ */
   var draft = [{ id: uid(), name: '', exam: '' }];
