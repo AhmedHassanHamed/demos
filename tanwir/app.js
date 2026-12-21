@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'b9f57addf8';
+  var BUILD = 'cf5bd9b2bd';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1637,8 +1637,7 @@
   function subjectAnswer(sid, name) {
     var mats = (state.materials || []).filter(function (m) { return m.sid === sid; })
       .concat(remoteMaterials().filter(function (m) { return normAr(m.subject) === normAr(name); }));
-    var qs = allQuestions().filter(function (q) { return normAr(subNameOf(q.s)) === normAr(name); })
-      .concat(remoteQuestions().filter(function (q) { return normAr(q.s) === normAr(name); }));
+    var qs = allQuestions().filter(function (q) { return normAr(subNameOf(q.s)) === normAr(name) || normAr(q.s) === normAr(name); });
     var chs = (curriculumSubject(sid) || {}).chapters || [];
     var out = ['مادة ' + name + ': عندنا ' + qs.length + ' سؤال و' + mats.length + ' ملخص/مذكرة.'];
     if (chs.length) out.push('أبوابها: ' + chs.slice(0, 4).map(function (c) { return c.title; }).join(' · '));
@@ -1732,8 +1731,13 @@
 
   function searchPool() {
     var pool = [];
-    allQuestions().forEach(function (x) { pool.push({ kind: 'q', t: x.q + ' ' + (x.c || ''), label: x.q, ref: x }); });
-    remoteQuestions().forEach(function (x) { pool.push({ kind: 'q', t: x.q + ' ' + (x.c || ''), label: x.q, ref: x }); });
+    var seenQ = {};
+    allQuestions().forEach(function (x) {
+      var k = String(x.id || x.q);
+      if (seenQ[k]) return;
+      seenQ[k] = 1;
+      pool.push({ kind: 'q', t: x.q + ' ' + (x.c || ''), label: x.q, ref: x });
+    });
     (state.materials || []).forEach(function (m) { pool.push({ kind: 'm', t: m.title + ' ' + (m.subject || ''), label: m.title, ref: m }); });
     remoteMaterials().forEach(function (m) { pool.push({ kind: 'm', t: m.title + ' ' + (m.subject || ''), label: m.title, ref: m }); });
     if (window.CURRICULUM) {
