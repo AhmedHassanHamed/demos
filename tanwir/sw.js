@@ -1,6 +1,6 @@
 /* تنوير — service worker: يجيب الملفات من الكاش بسرعة، ويحدّث في الخلفية */
-const CACHE = 'tanwir-v1';
-const SHELL = ['./', './index.html', './app.css', './app.js', './db.js', './brand.js', './curriculum.js', './manifest.webmanifest', './logo-192.png', './logo-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
+const CACHE = 'tanwir-v2';
+const SHELL = ['./', './index.html', './app.css', './app.js', './db.js', './brand.js', './curriculum.js', './manifest.webmanifest', './logo-192.png', './logo-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
