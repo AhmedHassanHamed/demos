@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'a8b9331725';
+  var BUILD = 'd38f27c283';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2717,8 +2717,11 @@
         return '<div class="arow"><span class="arow-av">' + avatarHTML({ display_name: u.display, avatar_url: u.avatar_url }, 'av') + '</span>' +
           '<b>' + esc(u.display) + (u.banned ? ' <span class="badge ban">موقوف</span>' : '') +
           (missing ? ' <span class="badge warn2">بيانات ناقصة</span>' : '') + '</b>' +
-          '<small>@' + esc(u.username) + ' · ' + branchLabel(u.branch) + ' · ' + madhabLabel(u.madhab) + ' · ' + u.points + ' نقطة</small>' +
-          '<small class="tiny">سجل: ' + joinedLabel(u.joined) + ' · آخر دخول: ' + agoLabel(u.last_seen) + '</small>' +
+          '<span class="arow-lines">' +
+          '<small class="al-id">@' + esc(u.username) + ' · ' + branchLabel(u.branch) + ' · ' + madhabLabel(u.madhab) + ' · ' + u.points + ' نقطة</small>' +
+          '<small>سجل: ' + joinedLabel(u.joined) + '</small>' +
+          '<small>آخر دخول: ' + agoLabel(u.last_seen) + '</small>' +
+          '</span>' +
           badgeHTML(u.joined, u.points, u.admin, r) +
           (acts ? '<span class="row" style="gap:6px;flex-wrap:wrap">' + acts + '</span>' : '') + '</div>';
       }).join('') + '</div>';
