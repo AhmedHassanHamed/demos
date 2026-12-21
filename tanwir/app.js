@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '87f70773a0';
+  var BUILD = '518db8422c';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2750,8 +2750,11 @@
       '<span class="muted">' + done + ' من ' + total + ' مرحلة</span></div>';
 
     html += '<div class="card stage-hero">' +
-      '<div class="stage-hero-top">' + ringSVG(pct, 92, 8) + '<div class="stage-hero-txt"><b>تقدمك في المسار</b>' +
-      '<span>' + pct + '% خلصت</span><small>' + esc(stageSubj) + ' · ' + subDone + ' من ' + list.length + '</small></div></div>' +
+      '<div class="stage-hero-top">' +
+      '<span class="hero-ring">' + ringSVG(pct, 92, 8) + '<span class="val">' + pct + '%</span></span>' +
+      '<div class="stage-hero-txt"><b>تقدمك في المسار</b>' +
+      '<span>خلصت ' + done + ' من ' + total + ' مرحلة</span>' +
+      '<small>' + esc(stageSubj) + ' · ' + subDone + ' من ' + list.length + ' في المادة دي</small></div></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="tiny">كل مرحلة بتفتح لما تخلص اللي قبلها. لو قفلت في مرحلة، دوس «مساعدة» وهتفتحلك شرح وأسئلة أسهل.</p></div>';
 
