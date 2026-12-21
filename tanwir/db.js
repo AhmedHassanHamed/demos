@@ -269,6 +269,16 @@
       return rpc('tanwir_content', { p_subject: subject || null });
     },
 
+    log: function (action, target, detail) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_log', { p_token: api.session.token, p_action: action || '', p_target: target || '', p_detail: detail || null });
+    },
+
+    adminLog: function (limit) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_log_list', { p_token: api.session.token, p_limit: limit || 100 });
+    },
+
     hiddenSubjects: function () {
       return rpc('tanwir_hidden_list', {});
     },
