@@ -2546,7 +2546,56 @@
     if (!db()) return;
     db().exams().then(function (r) { if (r && !r.offline && !r.error) { window.__exams = r; if (view === 'quiz') render(); } });
   })();
+
+  /* ============ ستايلات الشات والصور + زرار الشات ============ */
+  (function bootChatUI() {
+    if (!document.getElementById('chatStyles')) {
+      var lines = [
+    '/* ===== صور الحسابات ===== */',
+    '.av{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;overflow:hidden;background:var(--surface-3);color:var(--ink-2);font-weight:700;font-size:.88rem;flex:none}',
+    '.av img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.av.sm{width:28px;height:28px;border-radius:9px;font-size:.78rem}',
+    '.big-avatar{overflow:hidden;padding:0}',
+    '.big-avatar img{width:100%;height:100%;object-fit:cover}',
+    '.av-edit{position:relative;border:0;background:none;padding:0;cursor:pointer;flex:none;border-radius:16px}',
+    '.av-badge{position:absolute;inset-inline-start:-2px;bottom:-5px;font-size:.56rem;font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 5px;border:2px solid var(--surface);line-height:1.4}',
+    '.arow-av{flex:none;display:flex}',
+    '.badge.ban{background:color-mix(in srgb,#C0392B 16%,transparent);color:#B23A2E}',
+    '/* ===== شات المنصة ===== */',
+    '.chat-block{padding-bottom:8px}',
+    '.chat-list{display:flex;flex-direction:column;gap:10px;min-height:44vh;max-height:56vh;overflow-y:auto;padding:6px 2px 10px;scroll-behavior:smooth}',
+    '.chat-msg{display:flex;gap:9px;align-items:flex-start}',
+    '.chat-msg.mine{flex-direction:row-reverse}',
+    '.chat-msg .cm-body{background:var(--surface-3);border-radius:14px;padding:8px 11px;max-width:84%;min-width:0}',
+    '.chat-msg.mine .cm-body{background:color-mix(in srgb,var(--accent) 10%,var(--surface-3))}',
+    '.cm-top{display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--muted);flex-wrap:wrap}',
+    '.cm-top b{font-size:.78rem;color:var(--ink)}',
+    '.cm-time{font-variant-numeric:tabular-nums;margin-inline-start:auto}',
+    '.cm-body p{margin:3px 0 0;font-size:.9rem;line-height:1.65;word-break:break-word}',
+    '.cm-del{border:0;background:none;color:var(--muted);font-size:1.05rem;line-height:1;cursor:pointer;padding:0 2px}',
+    '.chat-form{position:sticky;bottom:6px;display:flex;gap:8px;margin-top:12px;z-index:2}',
+    '.chat-form input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;font-size:.92rem;color:var(--ink)}',
+      ];
+      var st = document.createElement('style');
+      st.id = 'chatStyles';
+      st.textContent = lines.join('\n');
+      document.head.appendChild(st);
+    }
+    if (document.getElementById('chatBtn')) return;
+    var stats = document.querySelector('.stats');
+    var prof = document.getElementById('profileBtn');
+    if (!stats || !prof) return;
+    var b = document.createElement('button');
+    b.className = 'icon-btn';
+    b.id = 'chatBtn';
+    b.type = 'button';
+    b.setAttribute('aria-label', 'شات المنصة');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
+      '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-5 4V6.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>' +
+      '<path d="M8.4 8.7h7.2M8.4 11.7h4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+    b.addEventListener('click', function () { go('chat'); });
+    stats.insertBefore(b, prof);
+  })();
   document.getElementById('profileBtn').addEventListener('click', function () { go('profile'); });
-  var chatBtn = document.getElementById('chatBtn');
-  if (chatBtn) chatBtn.addEventListener('click', function () { go('chat'); });
+
 })();
