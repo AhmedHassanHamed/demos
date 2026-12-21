@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '8b817c9d1b';
+  var BUILD = 'd29a25de0a';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1609,6 +1609,8 @@
     });
   }
 
+  function owner2(u) { return !!(u && roleOf(u) === ROLES.OWNER); }
+
   function rankHTML() {
     var guest = !me;
     if (!board2.rows && !board2.loading) loadBoard2();
@@ -1623,6 +1625,11 @@
       '<button type="button" data-period="total" aria-pressed="' + (board2.period === 'total') + '">كل الوقت</button>' +
       '</div>';
 
+    if (!owner2(me)) {
+      html += '<div class="pts-how"><b>إزاي تجيب نقاط</b>' +
+        '<span>النقاط بتيجي من المراحل: ٣٠ نقطة أول مرة تعدّي مرحلة، و٤٠ لو متوسط، و٥٠ لو صعب. إعادة نفس المرحلة مبتديش نقاط.</span>' +
+        '<span>الأسئلة المقالية بتتحسب كإنك جاوبت، والشات عليه حد يومي للنقاط.</span></div>';
+    }
     var owner = !!(me && roleOf(me) === ROLES.OWNER);
     if (owner) {
       html += '<div class="note"><div><b>أنت المالك</b><span>الترتيب للطلبة والمشرفين — حسابك مش داخل فيه، ومفيش نقاط أو مستويات بتتحسب لك.</span></div></div>';
@@ -1667,8 +1674,7 @@
       html += badgesHTML();
       html += storeHTML();
     }
-    if (!owner) html += '<div class="note"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' +
-      '<div><b>إزاي بتجمع نقاط</b><span>٤ نقاط لكل إجابة صح + ٨ لإكمال الاختبار، +٣٠ لفتح مرحلة جديدة، +٥٠ لكل صاحب يدخل من لينكك ويتأكد. كل الحساب على السيرفر.</span></div></div>' +
+    if (!owner) html += '<p class="tiny" style="margin-top:10px">+٥٠ نقطة كمان لكل صاحب يدخل من لينكك ويتأكد. كل الحساب على السيرفر.</p>' +
       footerHTML() + '</section>';
     return html;
   }
@@ -3800,6 +3806,9 @@
     return html;
   }
 
+  function isEssayQ(q) { return !q || !q.options || !q.options.length; }
+  function essayText(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); }
+
   function stageRunHTML() {
     var r = stageRun;
     var q = r.questions[r.i];
@@ -3811,15 +3820,22 @@
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="qtext" dir="auto">' + esc(q.q) + '</p>' +
       (pageLabel(q.page) ? '<p class="tiny qpage">' + esc(pageLabel(q.page)) + '</p>' : '') +
-      '<div class="opts">' + (q.options || []).map(function (o, i) {
-        return '<button class="opt" type="button" data-act="stagePick" data-i="' + i + '" aria-pressed="' + (ans === i) + '" dir="auto">' +
-          '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span>' + esc(o) + '</span></button>';
-      }).join('') + '</div>' +
+      (function () {
+        if (isEssayQ(q)) {
+          return '<div class="essay-wrap"><div class="essay-head"><b>سؤال مقالي</b><span>اكتب إجابتك بنفسك</span></div>' +
+            '<textarea class="essay-box" data-essay="' + q.id + '" dir="auto" rows="6" placeholder="اكتب إجابتك هنا…">' + esc(r.essays[q.id] || '') + '</textarea>' +
+            '<p class="tiny">الإجابة المقالية بتتحسب كإنك جاوبت، وبنوريك الإجابة النموذجية بعد التسليم. مفيش تصحيح آلي بيلغي إجابتك.</p></div>';
+        }
+        return '<div class="opts">' + (q.options || []).map(function (o, i) {
+          return '<button class="opt" type="button" data-act="stagePick" data-i="' + i + '" aria-pressed="' + (ans === i) + '" dir="auto">' +
+            '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span>' + esc(o) + '</span></button>';
+        }).join('') + '</div>';
+      })() +
       '<div class="qnav"><button class="btn ghost sm" type="button" data-act="stagePrev"' + (r.i === 0 ? ' disabled' : '') + '>السابق</button>' +
       '<div class="row"><button class="btn primary sm" type="button" data-act="stageNext">' +
       (r.i === r.questions.length - 1 ? 'سلّم المرحلة' : 'التالي') + '</button></div></div>' +
       (function () {
-        var miss = r.questions.filter(function (x) { return r.answers[x.id] == null; }).length;
+        var miss = r.questions.filter(function (x) { return isEssayQ(x) ? !essayText(r.essays[x.id]) : r.answers[x.id] == null; }).length;
         return miss ? '<p class="tiny missing-line">لسه فيه ' + miss + ' سؤال من غير إجابة — لو دست «سلّم المرحلة» هوديك عليهم</p>' : '';
       })() +
       '</section><p class="tiny" style="text-align:center;margin-top:12px">التصحيح على السيرفر — النتيجة بتتحسب بعد التسليم.</p>';
@@ -3854,6 +3870,16 @@
         }).join('') + '</div>';
     } else if (res.passed) {
       html += '<p class="note" style="justify-content:center">كل الإجابات صح — تمام.</p>';
+    }
+
+    if (res.essay_review && res.essay_review.length) {
+      html += '<div class="review"><h3 style="font-size:.86rem;font-weight:700;margin:18px 0 8px;color:var(--ink-2)">الأسئلة المقالية — راجع إجابتك</h3>' +
+        res.essay_review.map(function (w) {
+          return '<div class="rev"><p class="rq">' + esc(w.q) + '</p>' +
+            '<p class="ra"><b>إجابتك:</b><span>' + esc(w.your || '—') + '</span></p>' +
+            '<p class="ra good"><b>الإجابة النموذجية:</b><span>' + esc(w.model || 'راجع الباب في الكتاب') + '</span></p>' +
+            (w.page ? '<p class="why">ص ' + esc(w.page) + '</p>' : '') + '</div>';
+        }).join('') + '</div>';
     }
 
     html += stageHelpHTML();
@@ -3905,7 +3931,7 @@
         if (r.error === 'locked') { toast('المرحلة دي لسه مقفولة'); return; }
         if (r.error) { toast('مش عارف أفتح المرحلة'); return; }
         stageRun = { subject: r.subject, idx: r.idx, title: r.title, chapter: r.chapter, difficulty: r.difficulty,
-          pass_pct: r.pass_pct, questions: r.questions || [], answers: {}, i: 0, res: null, help: null };
+          pass_pct: r.pass_pct, questions: r.questions || [], answers: {}, essays: {}, i: 0, res: null, help: null };
         go('stages');
       });
       return;
@@ -3918,7 +3944,7 @@
       submitStage();
       return;
     }
-    if (act === 'stageRetry') { stageRun.res = null; stageRun.i = 0; stageRun.answers = {}; stageRun.help = null; render(); return; }
+    if (act === 'stageRetry') { stageRun.res = null; stageRun.i = 0; stageRun.answers = {}; stageRun.essays = {}; stageRun.help = null; render(); return; }
     if (act === 'stageHelp') {
       var rr = stageRun;
       if (rr.help) { rr.help = null; render(); return; }
@@ -3944,7 +3970,9 @@
     var r = stageRun;
     var missIdx = -1, left = 0;
     for (var i = 0; i < r.questions.length; i++) {
-      if (r.answers[r.questions[i].id] == null) { left++; if (missIdx < 0) missIdx = i; }
+      var qq = r.questions[i];
+      var empty = isEssayQ(qq) ? !essayText(r.essays[qq.id]) : (r.answers[qq.id] == null);
+      if (empty) { left++; if (missIdx < 0) missIdx = i; }
     }
     if (missIdx >= 0) {
       r.i = missIdx;
@@ -3953,7 +3981,10 @@
       return;
     }
     toast('بنسلّم ونصحّح…');
-    window.TanwirDB.stageSubmit(r.subject, r.idx, r.answers).then(function (res) {
+    var essays = {};
+    r.questions.forEach(function (q) { if (isEssayQ(q)) { var t = essayText(r.essays[q.id]); if (t) essays[q.id] = t; } });
+    window.TanwirDB.stageSubmit(r.subject, r.idx, r.answers, essays).then(function (res) {
+      if (res && res.error === 'essay_missing') { toast('لسه فيه ' + (res.missing || '') + ' سؤال مقالي من غير إجابة'); render(); return; }
       if (!res || res.offline || res.error) { toast('مش قادر أسلّم دلوقتي'); return; }
       r.res = res;
       if (me && res.points_total != null) { me.total = res.points_total; me.level = levelFromPoints(me.total); }
@@ -4257,6 +4288,13 @@
   }
 
   /* ============ actions ============ */
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute || !t.getAttribute('data-essay')) return;
+    if (!stageRun) return;
+    stageRun.essays[t.getAttribute('data-essay')] = t.value;
+  });
+
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (!t || t.id !== 'chatFile') return;
