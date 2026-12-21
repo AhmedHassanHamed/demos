@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '197e7d152b';
+  var BUILD = '5848ec9e21';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3026,7 +3026,7 @@
   /* ============ شات المنصة ============ */
   var chat = { items: [], lastId: 0, open: null, stateKnown: false, stateLoading: false, loading: false, loaded: false, timer: null, err: '', banned: false,
     peer: null, peerDisplay: '', threads: [], threadsLoaded: false, threadsLoading: false, dm: [], dmLast: 0, dmLoaded: false, dmLoading: false,
-    unread: {}, unreadTotal: 0 };
+    unread: {}, unreadTotal: 0, pubUnread: 0, pubLast: 0 };
 
   /* سهم النزول لآخر الرسايل — يظهر بس لما تكون طالع فوق */
   var jumpBtn = null;
@@ -3097,16 +3097,47 @@
     db().dmUnread().then(function (rows) {
       var map = {}, total = 0;
       (rows || []).forEach(function (r) { if (r && r.peer) { map[r.peer] = r.n || 0; total += r.n || 0; } });
-      chat.unread = map; chat.unreadTotal = total;
+      chat.unread = map; chat.dmUnreadTotal = total;
       paintUnread();
     }).catch(function () {});
+    /* الشات العام: عدد الرسايل اللي بعد آخر رسالة شافها الطالب (محفوظ على السيرفر) */
+    if (db().chatUnread) db().chatUnread().then(function (r) {
+      if (r && typeof r.n === 'number') { chat.pubUnread = r.n; if (r.last_id) chat.pubLast = r.last_id; }
+      paintUnread();
+      if (view === 'chat') paintPubBadge();
+    }).catch(function () {});
+  }
+
+  /* الطالب شايف الشات العام دلوقتي؟ → أي رسالة جديدة تتحسب مقروءة على طول */
+  function chatPublicVisible() {
+    return view === 'chat' && !chat.peer && !document.hidden;
+  }
+
+  function markChatRead() {
+    if (!db() || !db().chatMark || !window.TanwirDB || !window.TanwirDB.session) return;
+    var upto = chat.lastId || 0;
+    if (!upto) return;
+    db().chatMark(upto);
+    chat.pubUnread = 0;
+    paintUnread();
+    paintPubBadge();
+  }
+
+  function paintPubBadge() {
+    var el = document.getElementById('pubUnread');
+    if (!el) return;
+    var n = chat.pubUnread || 0;
+    if (!n) { el.textContent = ''; el.style.display = 'none'; return; }
+    el.style.display = 'inline-block';
+    el.textContent = n > 9 ? '9+' : String(n);
   }
 
   function paintUnread() {
     var btn = document.getElementById('chatBtn');
     if (!btn) return;
     var b = btn.querySelector('.ubadge');
-    if (!chat.unreadTotal) { if (b) b.remove(); return; }
+    var total = (chat.unreadTotal || 0) + (chat.pubUnread || 0);
+    if (!total) { if (b) b.remove(); return; }
     if (!b) {
       b = document.createElement('span');
       b.className = 'ubadge';
@@ -3114,7 +3145,7 @@
       btn.style.position = 'relative';
       btn.appendChild(b);
     }
-    b.textContent = chat.unreadTotal > 9 ? '9+' : String(chat.unreadTotal);
+    b.textContent = total > 9 ? '9+' : String(total);
   }
 
   /* ===== المحادثات الخاصة ===== */
@@ -3179,6 +3210,7 @@
 
   function globalRoomHTML(staff) {
     var html = '<div class="card"><div class="arow" style="border:0;padding:0 0 8px"><b>الشات العام</b>' +
+      '<span id="pubUnread" class="ubadge-inline" style="display:none"></span>' +
       '<span class="muted">' + (chat.open === null ? '…' : (chat.open ? 'مفتوح للكل' : 'مقفول')) + '</span></div>';
     if (chat.err) html += '<div class="note warn"><div><b>الشات مش متاح</b><span>' + esc(chat.err) + '</span></div></div>';
     if (chat.open === false && !staff) html += '<div class="note"><div><b>الشات مقفول دلوقتي</b><span>الإدارة قفلته مؤقتًا. تقدر تقرا الرسايل القديمة بس.</span></div></div>';
@@ -3269,6 +3301,7 @@
       if (view === 'chat') {
         if (first) render();
         else paintChat();
+        if (chatPublicVisible()) markChatRead();
       }
     });
   }
@@ -3288,6 +3321,9 @@
       if (document.hidden) return;
       if (chatTyping()) return;
       loadUnread();
+  /* عدّاد الرسايل الجديدة بيتحدث في الخلفية على أي شاشة، وكل ما الطالب يرجع للتاب */
+  setInterval(function () { if (!document.hidden && window.TanwirDB && window.TanwirDB.session) loadUnread(); }, 25000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && window.TanwirDB && window.TanwirDB.session) loadUnread(); });
       if (chat.peer) { loadDm(chat.dmLast); if (db() && db().dmMark) db().dmMark(chat.peer); }
       else { fetchChat(false); loadThreads(); }
     }, 4000);
@@ -3988,7 +4024,7 @@
     if (view === 'assistant') bindAssistant();
     if (view === 'profile') bindProfile();
     if (view === 'admin') bindAdmin();
-    if (view === 'chat') { bindChat(); }
+    if (view === 'chat') { bindChat(); paintPubBadge(); if (chatPublicVisible() && chat.loaded) markChatRead(); }
     if (view === 'chat') startChatPoll(); else stopChatPoll();
     if (view === 'about' && window.BRAND && window.BRAND.flags && window.BRAND.flags.showStudentCount && window.TanwirDB) {
       window.TanwirDB.publicCount().then(function (r) {
