@@ -1048,3 +1048,8 @@ html[data-theme="dark"], body.dark, .dark{
 .badge-item .bi-icon{display:grid;place-items:center;color:var(--muted);height:22px}
 .badge-item.on .bi-icon{color:var(--gold)}
 .store-item .si-icon{color:var(--gold);display:grid;place-items:center;height:24px}
+
+/* صور الحسابات جوه أي شكل دائري/مربع: تفضل بمقاس الإطار */
+.av img,.av.sm img,.bavatar img,.big-avatar img,.av-edit img,.avatar-btn img{
+  width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;
+}
