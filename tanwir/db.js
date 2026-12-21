@@ -279,6 +279,11 @@
       return rpc('tanwir_admin_log_list', { p_token: api.session.token, p_limit: limit || 100 });
     },
 
+    adminSetPassword: function (username, hash, salt) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_set_password', { p_token: api.session.token, p_username: username, p_hash: hash, p_salt: salt });
+    },
+
     hiddenSubjects: function () {
       return rpc('tanwir_hidden_list', {});
     },
