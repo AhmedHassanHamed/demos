@@ -109,6 +109,38 @@
       return rpc('tanwir_me', { p_token: api.session.token });
     },
 
+    signup3: function (username, password, display, branch, ref, device, code) {
+      var salt = rand(12);
+      /* كود الاسترجاع بيتعمله hash بملح ثابت مربوط باسم المستخدم، عشان السيرفر يقدر يطابقه بعدين */
+      var csalt = 'rec|' + String(username || '').toLowerCase();
+      return Promise.all([hash(password, salt), hash(code || '', csalt)]).then(function (hs) {
+        return rpc('tanwir_signup3', {
+          p_username: username, p_display: display, p_branch: branch, p_hash: hs[0], p_salt: salt,
+          p_ref: ref || null, p_device: device || null, p_rec_hash: hs[1], p_rec_salt: csalt
+        });
+      }).then(function (res) {
+        if (res && res.token) { api.session = res; saveSession(res); }
+        return res;
+      });
+    },
+
+    resetPassword: function (username, code, newPass) {
+      var salt = rand(12);
+      var csalt = 'rec|' + String(username || '').toLowerCase();
+      return Promise.all([hash(newPass, salt), hash(code || '', csalt)]).then(function (hs) {
+        return rpc('tanwir_reset_password', { p_username: username, p_code_hash: hs[1], p_new_hash: hs[0], p_new_salt: salt });
+      }).then(function (res) {
+        if (res && res.token) { api.session = res; saveSession(res); }
+        return res;
+      });
+
+    },
+
+    adminNewRecovery: function (username, codeHash, codeSalt) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_new_recovery', { p_token: api.session.token, p_username: username, p_code_hash: codeHash, p_code_salt: codeSalt });
+    },
+
     signup2: function (username, password, display, branch, ref, device) {
       var salt = rand(12);
       return hash(password, salt).then(function (h) {
