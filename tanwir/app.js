@@ -1629,12 +1629,34 @@
     return db().me().then(function (r) {
       if (r && !r.offline && !r.error) {
         me = r;
+        if (!me.role) me.role = me.admin ? ROLES.ADMIN : ROLES.STUDENT;
+        db().role().then(function (rr) {
+          if (rr && rr.role) {
+            me.role = rr.role;
+            if (view === 'profile' || view === 'rank' || view === 'admin') render();
+          }
+        });
         if (view === 'profile' || view === 'rank' || view === 'admin') render();
       } else if (r && r.offline) {
         me = me || db().session;
       }
       return me;
     });
+  }
+
+  /* الأدوار: مالك > مشرف > عضو. المالك خارج الترتيب تمامًا. */
+  var ROLES = { OWNER: 'owner', ADMIN: 'admin', STUDENT: 'student' };
+  function roleOf(u) {
+    if (!u) return ROLES.STUDENT;
+    if (u.role) return u.role;
+    return u.admin ? ROLES.ADMIN : ROLES.STUDENT;
+  }
+  function isStaff(u) { var r = roleOf(u); return r === ROLES.OWNER || r === ROLES.ADMIN; }
+  function isOwner(u) { return roleOf(u) === ROLES.OWNER; }
+  function roleBadge(role) {
+    if (role === ROLES.OWNER) return '<span class="badge owner">المالك</span>';
+    if (role === ROLES.ADMIN) return '<span class="badge admin">مشرف</span>';
+    return '';
   }
 
   function badgeOf(joined, points) {
@@ -1644,9 +1666,10 @@
     if (days < 14) return { k: 'new', t: 'عضو جديد' };
     return { k: 'active', t: 'عضو نشيط' };
   }
-  function badgeHTML(joined, points, admin) {
+  function badgeHTML(joined, points, admin, role) {
     var b = badgeOf(joined, points);
-    return '<span class="badge ' + b.k + '">' + b.t + '</span>' + (admin ? '<span class="badge admin">مشرف</span>' : '');
+    var r = role || (admin ? ROLES.ADMIN : ROLES.STUDENT);
+    return roleBadge(r) + '<span class="badge ' + b.k + '">' + b.t + '</span>';
   }
 
   function profileHTML() {
@@ -1658,7 +1681,7 @@
       html += '<div class="card me-profile">' +
         '<div class="me-top"><span class="big-avatar">' + esc((me.display || '؟').trim().charAt(0)) + '</span>' +
         '<div class="me-id"><b>' + esc(me.display) + '</b><small>@' + esc(me.username) + ' · ' +
-        (me.branch === 'arts' ? 'أدبي' : 'علمي') + '</small></div>' + badgeHTML(me.joined, me.total, me.admin) + '</div>' +
+        (me.branch === 'arts' ? 'أدبي' : 'علمي') + '</small></div>' + badgeHTML(me.joined, me.total, me.admin, me.role) + '</div>' +
         '<div class="me-grid">' +
         '<div><b>' + (me.total || 0) + '</b><span>إجمالي النقاط</span></div>' +
         '<div><b>' + (me.week || 0) + '</b><span>هذا الأسبوع</span></div>' +
@@ -1666,11 +1689,11 @@
         '</div>' +
         '<p class="tiny">' + (me.joined ? 'معانا من ' + AR_MD.format(new Date(me.joined)) : '') + '</p>' +
         '<div class="row" style="margin-top:12px">' +
-        (me.admin ? '<button class="btn sm primary" type="button" data-act="goAdmin">افتح لوحة التحكم</button>' : '') +
+        (isStaff(me) ? '<button class="btn sm primary" type="button" data-act="goAdmin">افتح لوحة التحكم</button>' : '') +
         '<button class="btn sm danger" type="button" data-act="logout">خروج</button>' +
         '</div></div>';
-      if (me.admin) {
-        html += '<div class="note"><div><b>أنت مشرف الموقع</b><span>من لوحة التحكم بتضيف أسئلة وملخصات وامتحانات، وتشوف الطلبة والإحصائيات.</span></div></div>';
+      if (isStaff(me)) {
+        html += '<div class="note"><div><b>' + (isOwner(me) ? 'أنت مالك الموقع' : 'أنت مشرف الموقع') + '</b><span>من لوحة التحكم بتضيف أسئلة وملخصات وامتحانات، وتشوف الطلبة والإحصائيات.</span></div></div>';
       } else {
         html += '<div class="card admin-claim">' +
           '<b>كود المشرف</b>' +
@@ -1831,8 +1854,16 @@
       }
     } else if (admin.tab === 'u') {
       html += '<div class="card admin-list">' + (admin.users || []).map(function (u) {
+        var r = u.role || (u.admin ? ROLES.ADMIN : ROLES.STUDENT);
         return '<div class="arow"><b>' + esc(u.display) + '</b><small>@' + esc(u.username) + ' · ' + (u.branch === 'arts' ? 'أدبي' : 'علمي') + ' · ' + u.points + ' نقطة</small>' +
-          badgeHTML(u.joined, u.points, u.admin) + '</div>';
+          badgeHTML(u.joined, u.points, u.admin, r) +
+          (isOwner(me) && r !== ROLES.OWNER
+            ? '<span class="row" style="gap:6px">' +
+              (r === ROLES.ADMIN
+                ? '<button class="btn sm ghost" type="button" data-act="setRole" data-u="' + esc(u.username) + '" data-r="student">شيل الإشراف</button>'
+                : '<button class="btn sm" type="button" data-act="setRole" data-u="' + esc(u.username) + '" data-r="admin">خليه مشرف</button>') +
+              '</span>'
+            : '') + '</div>';
       }).join('') + '</div>';
     } else if (admin.tab === 'm') {
       html += '<form class="card add-form" id="admMat"><div class="grid2">' +
@@ -1983,6 +2014,15 @@
       db().claimAdmin(code).then(function (r) {
         if (r && r.ok) { toast('بقيت مشرف'); refreshMe(); go('admin'); }
         else toast('الكود غلط');
+      });
+      return;
+    }
+    if (act === 'setRole') {
+      var uname = b.getAttribute('data-u'), rrole = b.getAttribute('data-r');
+      db().setRole(uname, rrole).then(function (r) {
+        if (!r || r.offline || r.error) { toast('مش قادر أغيّر الدور دلوقتي'); return; }
+        toast(rrole === 'admin' ? 'بقى مشرف' : 'بقى عضو');
+        admin.loaded = false; loadAdmin();
       });
       return;
     }

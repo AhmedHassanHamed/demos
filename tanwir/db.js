@@ -120,6 +120,16 @@
       });
     },
 
+    role: function () {
+      if (!api.session) return Promise.resolve({ role: 'student' });
+      return rpc('tanwir_role', { p_token: api.session.token });
+    },
+
+    setRole: function (username, role) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_set_role', { p_token: api.session.token, p_username: username, p_role: role });
+    },
+
     exams: function () {
       return rpc('tanwir_exams', {});
     },

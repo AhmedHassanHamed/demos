@@ -652,6 +652,7 @@ input[type=range]{flex:1;accent-color:var(--accent);height:34px}
 .badge.new{background:var(--accent-soft);color:var(--accent-ink)}
 .badge.active{background:var(--gold-soft);color:color-mix(in srgb, var(--gold) 80%, var(--ink))}
 .badge.veteran{background:color-mix(in srgb, var(--accent) 18%, transparent);color:var(--accent-ink)}
+.badge.owner{background:linear-gradient(180deg,#F3DFAE,#D9B36A);color:#3A2A08;border-color:#D9B36A;font-weight:700}
 .badge.admin{background:var(--danger-soft);color:var(--danger)}
 .avatar-btn{color:var(--accent)}
 
