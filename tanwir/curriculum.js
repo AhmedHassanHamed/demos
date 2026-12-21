@@ -9,6 +9,9 @@
 (function () {
   'use strict';
 
+  /* باب واحد: رقم الباب، اسمه، والدروس اللي جواه */
+  function CH(n, title, lessons) { return { n: n, title: title, lessons: lessons || [] }; }
+
   function S(id, name, book, group, color) {
     return { id: id, name: name, book: book || '', group: group, color: color, chapters: [], verified: false };
   }
@@ -63,6 +66,38 @@
     return out;
   }
 
+  /* ============================================================
+     جدول الأبواب والدروس - بيتعبي من صور فهرس الكتاب الرسمي
+     ------------------------------------------------------------
+     الشكل:
+       'fiqh': [
+         CH(1, 'باب الطهارة', ['المياه', 'الوضوء', 'الغسل', 'التيمم']),
+         CH(2, 'باب الصلاة', ['الأذان والإقامة', 'شروط الصلاة'])
+       ]
+
+     قواعد:
+     - مفتاح المادة = نفس الـ id بتاعها فوق (fiqh / nahw / physics ...).
+     - رقم الباب واسمه زي ما هما في الفهرس، بدون تعديل.
+     - لو الكتاب مقسوم أجزاء: اكتب الجزء في اسم الباب: 'الجزء الأول - ...'.
+     - أي مادة ما لهاش مدخل هنا تفضل «الفهرس قيد المراجعة» في الموقع.
+     - اسم الباب هنا هو نفسه اللي بيتكتب في خانة «الفصل / الوحدة»
+       وقت إضافة سؤال، عشان الأسئلة تتجمع تحت الباب الصح.
+     ============================================================ */
+  var CHAPTERS = {
+    /* مثال للشكل بس - مش متعبي:
+    'fiqh': [
+      CH(1, 'باب الطهارة', ['المياه', 'الوضوء', 'الغسل', 'التيمم'])
+    ],
+    */
+  };
+
+  function applyChapters(s) {
+    var ch = CHAPTERS[s.id];
+    if (ch && ch.length) { s.chapters = ch; s.verified = true; }
+    return s;
+  }
+  [sharia, arabic, science, arts, common].forEach(function (arr) { arr.forEach(applyChapters); });
+
   window.CURRICULUM = {
     year: '2026 / 2027',
     source: 'بيان قطاع المعاهد الأزهرية (المواد والكتب) — راجع NOTES-curriculum.md',
@@ -77,6 +112,10 @@
     subjects: function (branch) {
       var b = this.branches[branch] || this.branches.science;
       return b.subjects;
+    },
+    chaptersOf: function (id) {
+      var s = this.find(id);
+      return (s && s.chapters) || [];
     },
     find: function (id) {
       var all = this.branches.science.subjects.concat(this.branches.arts.subjects);

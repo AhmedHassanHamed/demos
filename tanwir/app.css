@@ -77,7 +77,7 @@ a{color:var(--accent);text-decoration:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
 ::selection{background:var(--accent-soft);color:var(--accent-ink)}
 
-.app{max-width:780px;margin:0 auto;padding:0 16px 104px;position:relative}
+.app{max-width:780px;margin:0 auto;padding:0 16px 136px;position:relative}
 
 /* ---------- header ---------- */
 .top{
@@ -532,10 +532,31 @@ input[type=range]{flex:1;accent-color:var(--accent);height:34px}
   box-shadow:var(--shadow-lg);max-width:80vw;text-align:center;
 }
 
+/* ---------- فهرس المنهج (أبواب ودروس) ---------- */
+.idx{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);overflow:hidden}
+.idx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.idx-head b{font-size:.9rem}
+.idx-head span{font-size:.74rem;color:var(--muted)}
+.idx-sub{border-bottom:1px solid var(--line)}
+.idx-sub:last-child{border-bottom:0}
+.idx-sub>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;cursor:pointer;font-size:.88rem;list-style:none}
+.idx-sub>summary::-webkit-details-marker{display:none}
+.idx-sub>summary::before{content:'+';color:var(--accent);font-weight:700;margin-inline-end:8px}
+.idx-sub[open]>summary::before{content:'−'}
+.idx-sub>summary b{flex:1}
+.idx-sub .muted{font-size:.72rem}
+.idx-list{margin:0;padding:0 30px 12px 14px;list-style:none}
+.idx-list li{padding:8px 0;border-top:1px dashed var(--line);font-size:.84rem}
+.idx-list li:first-child{border-top:0}
+.idx-lessons{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.idx-lessons span{font-size:.72rem;padding:3px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+.idx-note b{display:block;margin-bottom:3px;color:var(--ink)}
+.idx-note span{font-size:.8rem}
+
 /* ---------- responsive ---------- */
 @media (min-width:760px){
   body{font-size:16.5px}
-  .app{padding:0 24px 56px}
+  .app{padding:0 24px 88px}
   .top{padding:20px 4px 14px}
   .tabbar{
     position:static;top:auto;bottom:auto;inset-inline:auto;

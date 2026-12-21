@@ -257,7 +257,7 @@
     t.innerHTML = '<span>' + esc(msg) + '</span>';
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
   }
   function applyTheme() {
     var pref = state.theme || 'auto';
@@ -281,6 +281,21 @@
       '</svg>';
   }
 
+  function normName(x) {
+    return String(x || '').replace(/[\u064B-\u0652\u0670]/g, '')
+      .replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
+      .replace(/[^\u0621-\u064A0-9a-zA-Z]/g, '').toLowerCase();
+  }
+  function subjectIdFor(name) {
+    var CUR = window.CURRICULUM; if (!CUR) return '';
+    var n = normName(name).replace(/^\u0627\u0644/, ''); if (!n) return '';
+    var all = CUR.branches.science.subjects.concat(CUR.branches.arts.subjects);
+    for (var i = 0; i < all.length; i++) {
+      var cand = normName(all[i].name);
+      if (cand === normName(name) || cand.replace(/^\u0627\u0644/, '') === n) return all[i].id;
+    }
+    return '';
+  }
   function subjectOptions(sel) {
     return state.subjects.map(function (s) {
       return '<option value="' + s.id + '"' + (s.id === sel ? ' selected' : '') + '>' + esc(s.name) + '</option>';
@@ -575,7 +590,7 @@
       '<div class="grid2"><div class="field"><label for="qSubj">المادة</label>' +
       '<input type="text" id="qSubj" list="subjList" placeholder="مثال: كيمياء" required>' +
       '<datalist id="subjList">' + subs.map(function (s) { return '<option value="' + esc(s.name) + '">'; }).join('') + '</datalist></div>' +
-      '<div class="field"><label for="qChap">الفصل / الوحدة</label><input type="text" id="qChap" placeholder="مثال: الباب الأول" required></div></div>' +
+      '<div class="field"><label for="qChap">الفصل / الوحدة</label><input type="text" id="qChap" list="chapList" placeholder="مثال: الباب الأول" required></div></div>' + chapterDatalist() +
       '<div class="field"><label for="qText">نص السؤال</label><textarea id="qText" rows="2" required></textarea></div>' +
       '<div class="grid2"><div class="field"><label for="o1">الاختيار 1</label><input type="text" id="o1" required></div>' +
       '<div class="field"><label for="o2">الاختيار 2</label><input type="text" id="o2" required></div>' +
@@ -736,6 +751,39 @@
   var matFilter = 'all';
   var TYPES = { note: 'ملخص', memo: 'مذكرة', video: 'فيديو', exam: 'امتحان' };
 
+  /* فهرس المنهج: الأبواب والدروس (بيتعبّى من curriculum.js) */
+  function chapterDatalist() {
+    var CUR = window.CURRICULUM; if (!CUR) return '';
+    var seen = {}, names = [];
+    (CUR.branches.science.subjects.concat(CUR.branches.arts.subjects)).forEach(function (s) {
+      (s.chapters || []).forEach(function (ch) { if (ch && ch.title && !seen[ch.title]) { seen[ch.title] = 1; names.push(ch.title); } });
+    });
+    if (!names.length) return '';
+    return '<datalist id="chapList">' + names.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('') + '</datalist>';
+  }
+
+  function indexHTML(filter) {
+    var CUR = window.CURRICULUM; if (!CUR) return '';
+    var subs = state.subjects || [];
+    function withCh(s) { var c = CUR.find(s.id); return (c && c.chapters && c.chapters.length) ? c : null; }
+    var picked = filter !== 'all' ? subs.filter(function (s) { return s.id === filter; }) : subs;
+    var cards = picked.map(function (s) { return { s: s, c: withCh(s) }; }).filter(function (x) { return x.c; });
+    if (!cards.length) {
+      if (filter !== 'all') return '';
+      return '<div class="note idx-note"><div><b>الفهرس قيد المراجعة</b><span>هنكتب أبواب ودروس كل كتاب من فهرس الكتاب الرسمي نفسه، مش تخمين. لحد ساعتها بتضيف الملخصات والأسئلة بإيدك.</span></div></div>';
+    }
+    var nCards = cards.length === 1 ? 'مادة واحدة' : cards.length === 2 ? 'مادتين' : cards.length + ' مواد';
+    var html = '<div class="idx"><div class="idx-head"><b>فهرس المنهج</b><span>' + nCards + '</span></div>';
+    cards.forEach(function (x) {
+      html += '<details class="idx-sub"' + (cards.length === 1 ? ' open' : '') + '><summary><b>' + esc(x.s.name) + '</b><span class="muted">' + (x.c.chapters.length === 1 ? 'باب واحد' : x.c.chapters.length === 2 ? 'بابين' : x.c.chapters.length + ' أبواب') + '</span></summary><ol class="idx-list">';
+      x.c.chapters.forEach(function (ch) {
+        html += '<li><b>' + esc(ch.title) + '</b>' + (ch.lessons && ch.lessons.length ? '<div class="idx-lessons">' + ch.lessons.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</div>' : '') + '</li>';
+      });
+      html += '</ol></details>';
+    });
+    return html + '</div>';
+  }
+
   function matHTML() {
     var list = (state.materials || []).slice().sort(function (a, b) { return b.at - a.at; });
     if (matFilter !== 'all') list = list.filter(function (m) { return m.sid === matFilter; });
@@ -749,6 +797,7 @@
         }).join('') + '</div>';
     }
 
+    html += indexHTML(matFilter);
     if (!list.length) {
       html += '<div class="empty">' +
         '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M6 3.8h7.6L19 9.2v11a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8V5.6A1.8 1.8 0 0 1 6 3.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13.3 3.9v5.4h5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>' +
@@ -1451,14 +1500,17 @@
     if (act === 'build') {
       var rows = draft.filter(function (r) { return r.name.trim() && r.exam; });
       if (!rows.length) { toast('اكتب مادة وتاريخ امتحانها الأول'); return; }
+      var used = {};
       state.subjects = rows.map(function (r, i) {
-        return { id: uid(), name: r.name.trim(), exam: r.exam, color: COLORS[i % COLORS.length] };
+        var nm = r.name.trim();
+        var sid = subjectIdFor(nm) || uid();
+        if (used[sid]) sid = sid + '-' + (++used[sid] + 1); else used[sid] = 1;
+        return { id: sid, name: nm, exam: r.exam, color: COLORS[i % COLORS.length] };
       });
       state.created = todayStr();
       state.activeDays = {};
       state.activeDays[todayStr()] = 1;
       save();
-      toast('خطتك جاهزة');
       render();
       return;
     }
