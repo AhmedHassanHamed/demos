@@ -503,7 +503,7 @@
           'apikey': ANON,
           'Authorization': 'Bearer ' + ANON,
           'Content-Type': blob.type || 'application/octet-stream',
-          'cache-control': 'public, max-age=31536000'
+          'x-upsert': 'true'
         },
         body: blob,
         signal: ctrl ? ctrl.signal : undefined
