@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '66fbf4c4a6';
+  var BUILD = 'cb77bf40c1';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3219,6 +3219,8 @@
       inp.value = '';
       db().dmSend(chat.peer, txt).then(function (r) {
         if (!r || r.offline) { toast('مش قادر أبعت دلوقتي'); inp.value = txt; return; }
+        if (r.error === 'slow') { toast('استنى شوية — الحد ٣٠ رسالة في الساعة'); inp.value = txt; return; }
+        if (r.error === 'no_session') { toast('سجّل دخول تاني عشان تبعت'); return; }
         if (r.error) { toast('الرسالة مبعتتش'); inp.value = txt; return; }
         loadDm(chat.dmLast);
       });
