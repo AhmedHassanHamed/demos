@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '5bd242fcc1';
+  var BUILD = 'a8b9331725';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3403,6 +3403,30 @@
     p.style.left = Math.max(8, Math.min(window.innerWidth - 232, r.left - 30)) + 'px';
   }
 
+  /* تحديث فوري للتعليق في الشاشة من غير ما نستنى السيرفر */
+  function applyReaction(kind, id, emoji) {
+    var arr = kind === 'dm' ? chat.dm : chat.items;
+    var msg = null;
+    (arr || []).forEach(function (m) { if (String(m.id) === String(id)) msg = m; });
+    if (!msg) return;
+    msg.reactions = msg.reactions || [];
+    var mineNow = null;
+    msg.reactions.forEach(function (r) { if (r.mine) mineNow = r; });
+    var same = mineNow && mineNow.e === emoji;
+    if (mineNow) {
+      mineNow.n = (mineNow.n || 1) - 1;
+      mineNow.mine = false;
+      if (mineNow.n <= 0) msg.reactions = msg.reactions.filter(function (r) { return r !== mineNow; });
+    }
+    if (!same) {
+      var t = null;
+      msg.reactions.forEach(function (r) { if (r.e === emoji) t = r; });
+      if (t) { t.n = (t.n || 0) + 1; t.mine = true; }
+      else msg.reactions.push({ e: emoji, n: 1, mine: true });
+    }
+    if (kind === 'dm') paintDm(); else paintChat();
+  }
+
   function paintChat() {
     var list = document.getElementById('chatList');
     if (!list) return;
@@ -4217,9 +4241,10 @@
       var rkind = b.getAttribute('data-kind');
       var remo = b.getAttribute('data-emoji');
       var pk = document.getElementById('reactPick'); if (pk) pk.remove();
+      applyReaction(rkind, rid, remo);
       var call = rkind === 'dm' ? db().dmReact(rid, remo) : db().chatReact(rid, remo);
-      Promise.resolve(call).then(function () {
-        if (rkind === 'dm') loadDm(0); else fetchChat(false);
+      Promise.resolve(call).then(function (r) {
+        if (!r || r.error) { if (rkind === 'dm') loadDm(0); else fetchChat(true); }
       });
       return;
     }
