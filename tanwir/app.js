@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '118c4d181f';
+  var BUILD = 'cc01ddda61';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3175,6 +3175,10 @@
       '<div class="qnav"><button class="btn ghost sm" type="button" data-act="stagePrev"' + (r.i === 0 ? ' disabled' : '') + '>السابق</button>' +
       '<div class="row"><button class="btn primary sm" type="button" data-act="stageNext">' +
       (r.i === r.questions.length - 1 ? 'سلّم المرحلة' : 'التالي') + '</button></div></div>' +
+      (function () {
+        var miss = r.questions.filter(function (x) { return r.answers[x.id] == null; }).length;
+        return miss ? '<p class="tiny missing-line">لسه فيه ' + miss + ' سؤال من غير إجابة — لو دست «سلّم المرحلة» هوديك عليهم</p>' : '';
+      })() +
       '</section><p class="tiny" style="text-align:center;margin-top:12px">التصحيح على السيرفر — النتيجة بتتحسب بعد التسليم.</p>';
     return html;
   }
@@ -3294,8 +3298,16 @@
 
   function submitStage() {
     var r = stageRun;
-    var unanswered = r.questions.filter(function (q) { return r.answers[q.id] == null; }).length;
-    if (unanswered) { toast('فيه ' + unanswered + ' سؤال من غير إجابة'); return; }
+    var missIdx = -1, left = 0;
+    for (var i = 0; i < r.questions.length; i++) {
+      if (r.answers[r.questions[i].id] == null) { left++; if (missIdx < 0) missIdx = i; }
+    }
+    if (missIdx >= 0) {
+      r.i = missIdx;
+      render();
+      toast('فيه ' + left + ' سؤال من غير إجابة — وديتك لأول واحد');
+      return;
+    }
     toast('بنسلّم ونصحّح…');
     window.TanwirDB.stageSubmit(r.subject, r.idx, r.answers).then(function (res) {
       if (!res || res.offline || res.error) { toast('مش قادر أسلّم دلوقتي'); return; }
