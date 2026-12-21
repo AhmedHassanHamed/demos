@@ -747,7 +747,7 @@ window.SEED_IMGS = {
     zero: { label: 'خلص', cls: 'bad' }
   };
   var ORDER_FLOW = ['جديد', 'بيتجهّز', 'اتشحن', 'اتسلّم'];
-  var ORDER_CLS = { 'جديد': 'blue', 'بيتجهّز': 'warn', 'اتشحن': 'grey', 'اتسلّم': 'ok' };
+  var ORDER_CLS = { 'محتاج تأكيد': 'warn', 'جديد': 'blue', 'بيتجهّز': 'warn', 'اتشحن': 'grey', 'اتسلّم': 'ok' };
 
   var state = {
     user: null,
@@ -1531,7 +1531,7 @@ window.SEED_IMGS = {
 
   /* ---------- notifications ---------- */
   function unread() {
-    return state.orders.filter(function (o) { return o.status === 'جديد' && o.seen !== true; }).length;
+    return state.orders.filter(function (o) { return (o.status === 'جديد' || o.status === 'محتاج تأكيد') && o.seen !== true; }).length;
   }
   function updateBell() {
     var n = unread();
@@ -1541,12 +1541,12 @@ window.SEED_IMGS = {
     });
   }
   function openBell() {
-    var list = state.orders.filter(function (o) { return o.status === 'جديد' && o.seen !== true; });
+    var list = state.orders.filter(function (o) { return (o.status === 'جديد' || o.status === 'محتاج تأكيد') && o.seen !== true; });
     $('#bellPanel').innerHTML = '<h4>طلبات جديدة من المتجر</h4>' + (list.length ? list.map(function (o) {
       return '<div class="bell-item" data-act="goOrder" data-id="' + esc(o.id) + '"><div><b>' + esc(o.id) + ' — ' + esc(o.customer) + '</b><span>' + ar(o.items.length) + ' أصناف · ' + money(o.total) + '</span></div></div>';
     }).join('') : '<div class="bell-empty">مفيش إشعارات جديدة</div>');
     $('#bellPanel').classList.remove('hidden');
-    state.orders.forEach(function (o) { if (o.status === 'جديد') o.seen = true; });
+    state.orders.forEach(function (o) { if (o.status === 'جديد' || o.status === 'محتاج تأكيد') o.seen = true; });
     save(); updateBell();
     if (state.view === 'orders') renderOrders();
   }
@@ -1588,9 +1588,10 @@ window.SEED_IMGS = {
     var rows = state.orders.map(function (o) {
       var items = o.items.map(function (it) { return '<div>' + ar(it.qty) + ' × ' + esc(it.name) + '</div>'; }).join('');
       var idx = ORDER_FLOW.indexOf(o.status);
-      var nextLbl = idx > -1 && idx < ORDER_FLOW.length - 1 ? 'نقل لـ ' + ORDER_FLOW[idx + 1] : '';
+      var nextSt = o.status === 'محتاج تأكيد' ? ORDER_FLOW[0] : (idx > -1 && idx < ORDER_FLOW.length - 1 ? ORDER_FLOW[idx + 1] : '');
+      var nextLbl = nextSt ? 'نقل لـ ' + nextSt : '';
       var prevLbl = idx > 0 ? 'رجّع لـ ' + ORDER_FLOW[idx - 1] : '';
-      return '<tr' + (o.status === 'جديد' ? ' class="is-new"' : '') + '>' +
+      return '<tr' + ((o.status === 'جديد' || o.status === 'محتاج تأكيد') ? ' class="is-new"' : '') + '>' +
         '<td data-l="رقم الطلب"><span class="num" style="font-size:12.5px">' + esc(o.id) + '</span></td>' +
         '<td data-l="العميل"><div class="prod-n" style="font-size:12.5px">' + esc(o.customer) + '</div>' +
           '<div class="prod-b" dir="ltr" style="text-align:right">' + esc(o.phone) + '</div></td>' +
@@ -2121,6 +2122,12 @@ window.SEED_IMGS = {
     else if (act === 'advance') {
       var o = state.orders.filter(function (x) { return x.id === id; })[0];
       if (o) {
+        if (o.status === 'محتاج تأكيد') {
+          o.status = ORDER_FLOW[0];
+          save(); renderOrders(); updateBell();
+          toast('الطلب ' + o.id + ' بقى: ' + o.status);
+          return;
+        }
         var i = ORDER_FLOW.indexOf(o.status);
         if (i > -1 && i < ORDER_FLOW.length - 1) {
           o.status = ORDER_FLOW[i + 1];
