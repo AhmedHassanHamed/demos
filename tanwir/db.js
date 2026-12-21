@@ -449,6 +449,14 @@
       if (!api.session) return Promise.resolve([]);
       return rpc('tanwir_dm_thread', { p_token: api.session.token, p_peer: peer, p_since: since || 0 });
     },
+    dmUnread: function () {
+      if (!api.session) return Promise.resolve([]);
+      return rpc('tanwir_dm_unread', { p_token: api.session.token });
+    },
+    dmMark: function (peer) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_dm_mark', { p_token: api.session.token, p_peer: peer });
+    },
     dmSend: function (peer, body) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_dm_send', { p_token: api.session.token, p_to: peer, p_body: body });
