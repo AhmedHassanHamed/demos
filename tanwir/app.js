@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '0b00ca14e4';
+  var BUILD = 'e9f074790d';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2694,6 +2694,7 @@
           admin.users.map(function (u) {
             return '<div class="arow"><b>' + esc(u.display) + '</b><small>@' + esc(u.username) + '</small>' +
               '<span class="row" style="gap:6px;flex-wrap:wrap">' +
+              (u.username !== (me && me.username) ? '<button class="btn sm ghost" type="button" data-act="openDm" data-u="' + esc(u.username) + '">محادثة</button>' : '') +
               ['free', 'plus', 'pro'].map(function (pid) {
                 return '<button class="btn sm ghost" type="button" data-act="setPlan" data-u="' + esc(u.username) + '" data-p="' + pid + '">' + planName(pid) + '</button>';
               }).join('') + '</span></div>';
@@ -2979,7 +2980,8 @@
   }
 
   /* ============ شات المنصة ============ */
-  var chat = { items: [], lastId: 0, open: null, stateKnown: false, stateLoading: false, loading: false, loaded: false, timer: null, err: '', banned: false };
+  var chat = { items: [], lastId: 0, open: null, stateKnown: false, stateLoading: false, loading: false, loaded: false, timer: null, err: '', banned: false,
+    peer: null, peerDisplay: '', threads: [], threadsLoaded: false, threadsLoading: false, dm: [], dmLast: 0, dmLoaded: false, dmLoading: false };
 
   function chatRow(m) {
     var staff = me && isStaff(me);
@@ -2993,19 +2995,82 @@
   }
 
   function chatHTML() {
-    if (!chat.loaded && !chat.loading) fetchChat(true);
     var staff = me && isStaff(me);
     var html = '<section class="block chat-block" style="margin-top:6px"><div class="block-head"><h2>شات المنصة</h2>' +
-      '<span class="muted">' + (chat.open === null ? '…' : (chat.open ? 'مفتوح' : 'مقفول')) + '</span></div>';
+      '<span class="muted">' + (chat.peer ? 'محادثة خاصة' : (chat.open === null ? '…' : (chat.open ? 'مفتوح' : 'مقفول'))) + '</span></div>';
+    if (!me) {
+      return html + '<div class="note"><div><b>الشات للأعضاء</b><span>سجّل دخول عشان تشارك في الشات.</span>' +
+        '<button class="btn sm primary" type="button" data-act="goProfile" style="margin-top:8px">تسجيل الدخول</button></div></div>' +
+        footerHTML() + '</section>';
+    }
+    if (chat.peer) return html + dmThreadHTML() + footerHTML() + '</section>';
+    html += dmListHTML(staff);
+    html += globalRoomHTML(staff);
+    return html + footerHTML() + '</section>';
+  }
+
+  /* ===== المحادثات الخاصة ===== */
+  function dmListHTML(staff) {
+    if (!chat.threadsLoaded && !chat.threadsLoading) loadThreads();
+    var html = '<div class="card" style="margin-bottom:12px"><div class="arow" style="border:0;padding:0 0 8px">' +
+      '<b>المحادثات</b><span class="muted">' + ((chat.threads || []).length ? (chat.threads.length + ' محادثة') : '') + '</span></div>';
+    if (!chat.threadsLoaded) {
+      html += '<p class="tiny">بنحمّل المحادثات…</p></div>';
+    } else if (!(chat.threads || []).length) {
+      html += '<p class="tiny" style="padding:6px 0">لسه مفيش محادثات — أول ما زمايلك يسجلوا هيظهروا هنا.</p></div>';
+    } else {
+      html += (chat.threads || []).map(function (t) {
+        return '<button class="arow" type="button" data-act="openDm" data-u="' + esc(t.peer) + '" style="width:100%;text-align:right;background:none;border:0;border-top:1px solid rgba(0,0,0,.06);padding:10px 0;cursor:pointer">' +
+          '<b>' + esc(t.display || t.peer) + '</b><small>' + esc(String(t.last || '').slice(0, 60)) + '</small>' +
+          '<span class="muted">' + timeOf(t.at) + '</span></button>';
+      }).join('') + '</div>';
+    }
+    if (staff) {
+      var others = (admin.users || []).filter(function (u) { return u.username !== me.username; });
+      html += '<div class="card" style="margin-bottom:12px"><div class="arow" style="border:0;padding:0 0 8px"><b>ابدأ محادثة</b>' +
+        '<span class="muted">' + (others.length ? others.length + ' طالب' : '') + '</span></div>';
+      if (!admin.loaded) { loadAdmin(); html += '<p class="tiny">بنحمّل الحسابات…</p>'; }
+      else if (!others.length) html += '<p class="tiny">مفيش طلبة مسجلين لسه.</p>';
+      else html += '<div class="row" style="flex-wrap:wrap;gap:6px">' + others.map(function (u) {
+        return '<button class="chip-btn" type="button" data-act="openDm" data-u="' + esc(u.username) + '">' + esc(u.display || u.username) + '</button>';
+      }).join('') + '</div>';
+      html += '</div>';
+    }
+    return html;
+  }
+
+  function dmThreadHTML() {
+    if (!chat.dmLoaded && !chat.dmLoading) loadDm(0);
+    var peerName = chat.peerDisplay || chat.peer;
+    var html = '<div class="card" style="margin-bottom:12px"><div class="arow" style="border:0;padding:0 0 8px">' +
+      '<button class="btn sm ghost" type="button" data-act="closeDm">رجوع</button>' +
+      '<b>' + esc(peerName) + '</b><span class="muted">@' + esc(chat.peer) + '</span></div>' +
+      '<div class="chat-list" id="dmList">' +
+      (chat.dmLoaded ? (chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة، وقوله مين إنت وبتذاكر إيه.</p>') : '<p class="tiny">بنحمّل الرسايل…</p>') +
+      '</div>' +
+      '<form class="chat-form" id="dmForm" autocomplete="off">' +
+      '<input id="dmInput" type="text" maxlength="400" placeholder="اكتب رسالة لـ' + esc(peerName) + '…" enterkeyhint="send">' +
+      '<button class="btn primary" type="submit">إرسال</button></form>' +
+      '<p class="tiny" style="margin-top:6px">محادثة خاصة بينك وبين ' + esc(peerName) + '. ممنوع السب أو نشر أرقام تليفون.</p></div>';
+    return html;
+  }
+
+  function dmRow(m) {
+    var mine = m.f === (me && me.username);
+    return '<div class="chat-msg' + (mine ? ' mine' : '') + '"><div class="cm-body"><div class="cm-top">' +
+      '<b>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer)) + '</b>' +
+      '<span class="cm-time">' + timeOf(m.at) + '</span></div><p>' + esc(m.b) + '</p></div></div>';
+  }
+
+  function globalRoomHTML(staff) {
+    var html = '<div class="card"><div class="arow" style="border:0;padding:0 0 8px"><b>الشات العام</b>' +
+      '<span class="muted">' + (chat.open === null ? '…' : (chat.open ? 'مفتوح للكل' : 'مقفول')) + '</span></div>';
     if (chat.err) html += '<div class="note warn"><div><b>الشات مش متاح</b><span>' + esc(chat.err) + '</span></div></div>';
     if (chat.open === false && !staff) html += '<div class="note"><div><b>الشات مقفول دلوقتي</b><span>الإدارة قفلته مؤقتًا. تقدر تقرا الرسايل القديمة بس.</span></div></div>';
     html += '<div class="chat-list" id="chatList">' +
-      ((chat.items || []).length ? (chat.items || []).map(chatRow).join('') : '<p class="tiny" id="chatEmpty">مفيش رسايل لسه — ابدأ إنت.</p>') +
+      ((chat.items || []).length ? (chat.items || []).map(chatRow).join('') : '<p class="tiny" id="chatEmpty">مفيش رسايل في الشات العام لسه — ابدأ إنت.</p>') +
       '</div>';
-    if (!me) {
-      html += '<div class="note"><div><b>الشات للأعضاء</b><span>سجّل دخول عشان تشارك في الشات. القراية متاحة للكل.</span>' +
-        '<button class="btn sm primary" type="button" data-act="goProfile" style="margin-top:8px">تسجيل الدخول</button></div></div>';
-    } else if (chat.banned) {
+    if (chat.banned) {
       html += '<div class="note warn"><div><b>إنت موقوف من الشات</b><span>كلّم الإدارة لو ده حصل بالغلط.</span></div></div>';
     } else if (chat.open !== true && !staff) {
       html += '';
@@ -3015,8 +3080,41 @@
         '<button class="btn primary" type="submit">إرسال</button></form>' +
         '<p class="tiny" style="margin-top:6px">ممنوع السب، أو نشر أرقام تليفون، أو بيانات شخصية. الإدارة بتحذف اللي يخرج عن القواعد.</p>';
     }
-    html += footerHTML() + '</section>';
-    return html;
+    return html + '</div>';
+  }
+
+  /* ===== تحميل المحادثات ===== */
+  function loadThreads() {
+    if (!db() || !db().dmThreads) return;
+    chat.threadsLoading = true;
+    db().dmThreads().then(function (r) {
+      chat.threadsLoading = false; chat.threadsLoaded = true;
+      chat.threads = (!r || r.offline || r.error) ? [] : (r || []);
+      if (view === 'chat') render();
+    });
+  }
+
+  function loadDm(since) {
+    if (!db() || !chat.peer) return;
+    chat.dmLoading = true;
+    db().dmThread(chat.peer, since || 0).then(function (r) {
+      chat.dmLoading = false; chat.dmLoaded = true;
+      var arr = (!r || r.offline || r.error) ? [] : (r || []);
+      if (!since) chat.dm = arr;
+      else if (arr.length) {
+        var have = {}; chat.dm.forEach(function (m) { have[m.id] = 1; });
+        chat.dm = chat.dm.concat(arr.filter(function (m) { return !have[m.id]; }));
+      }
+      if (arr.length) chat.dmLast = arr[arr.length - 1].id;
+      if (view === 'chat') { if (!since) render(); else paintDm(); }
+    });
+  }
+
+  function paintDm() {
+    var el = document.getElementById('dmList');
+    if (!el) return;
+    el.innerHTML = chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة.</p>';
+    el.scrollTop = el.scrollHeight;
   }
 
   function syncChatState(force) {
@@ -3069,7 +3167,7 @@
     chat.timer = setInterval(function () {
       if (view !== 'chat') { stopChatPoll(); return; }
       if (document.hidden) return;
-      fetchChat(false);
+      if (chat.peer) loadDm(chat.dmLast); else { fetchChat(false); loadThreads(); }
     }, 4000);
   }
 
@@ -3080,6 +3178,23 @@
   function bindChat() {
     var list = document.getElementById('chatList');
     if (list) list.scrollTop = list.scrollHeight;
+    var dlist = document.getElementById('dmList');
+    if (dlist) dlist.scrollTop = dlist.scrollHeight;
+    var df = $('#dmForm');
+    if (df) df.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inp = $('#dmInput');
+      if (!inp || !chat.peer) return;
+      var txt = (inp.value || '').trim();
+      if (!txt) return;
+      if (/\d{9,}/.test(txt.replace(/[\s-]/g, ''))) { toast('ممنوع تنشر أرقام تليفون في الشات'); return; }
+      inp.value = '';
+      db().dmSend(chat.peer, txt).then(function (r) {
+        if (!r || r.offline) { toast('مش قادر أبعت دلوقتي'); inp.value = txt; return; }
+        if (r.error) { toast('الرسالة مبعتتش'); inp.value = txt; return; }
+        loadDm(chat.dmLast);
+      });
+    });
     var f = $('#chatForm');
     if (f) f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -3789,6 +3904,16 @@
     }
     if (act === 'goProfile') { go('profile'); return; }
     if (act === 'goChat') { go('chat'); return; }
+    if (act === 'openDm') {
+      chat.peer = b.getAttribute('data-u');
+      var th = (chat.threads || []).filter(function (t) { return t.peer === chat.peer; })[0];
+      var us = (admin.users || []).filter(function (u) { return u.username === chat.peer; })[0];
+      chat.peerDisplay = (th && th.display) || (us && us.display) || chat.peer;
+      chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false;
+      go('chat'); render(); loadDm(0);
+      return;
+    }
+    if (act === 'closeDm') { chat.peer = null; chat.peerDisplay = ''; chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false; loadThreads(); render(); return; }
     if (act === 'avatarPick') { if (!me) { toast('سجّل دخول الأول'); return; } pickAvatar(); return; }
     if (act === 'chatDel') {
       var cid = parseInt(b.getAttribute('data-id'), 10);
