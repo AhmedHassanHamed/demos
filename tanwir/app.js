@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'd38f27c283';
+  var BUILD = '3985fe6ecd';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -656,7 +656,7 @@
 
   function footerHTML() {
     return '<div class="foot"><span>بياناتك على جهازك، ولو سجّلت بتتزامن مع حسابك.</span>' +
-      '<span><a href="#" data-act="rules">قواعد المنصة</a> · <a href="#" data-act="about">عن الموقع</a> · تم تطوير بواسطة <a href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">أحمد حسن</a></span></div>';
+      '<span><a href="#" data-act="introOpen">إزاي تستخدم المنصة</a> · <a href="#" data-act="rules">قواعد المنصة</a> · <a href="#" data-act="about">عن الموقع</a> · تم تطوير بواسطة <a href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">أحمد حسن</a></span></div>';
   }
 
 
@@ -2254,6 +2254,7 @@
         });
         if (view === 'profile' || view === 'rank' || view === 'admin') render();
         else paintStats();
+        if (!introSeen() && view !== 'recovery') setTimeout(function () { if (!INTRO.on && !introSeen() && view !== 'recovery') showIntro(); }, 900);
       } else if (r && r.offline) {
         me = me || db().session;
       }
@@ -2327,6 +2328,37 @@
     if (r === ROLES.OWNER) return roleBadge(r);
     var b = badgeOf(joined, points);
     return roleBadge(r) + '<span class="badge ' + b.k + '">' + b.t + '</span>';
+  }
+
+  /* ===== مقدمة «إزاي تستخدم المنصة» — ٣ خطوات، تظهر مرة واحدة لكل حساب ===== */
+  var INTRO = { step: 0, on: false };
+  var INTRO_STEPS = [
+    { ic: '🎓', t: 'اختار فرعك ومذهبك', d: 'من صفحة حسابك: علمي أو أدبي، والفقه على مذهبك. ده اللي بيحدد المواد اللي هتشوفها.' },
+    { ic: '🗓️', t: 'اعمل خطتك', d: 'من تبويب «الخطة»: اكتب موادك وتاريخ امتحان كل مادة وساعاتك في اليوم — والخطة بتتوزع لوحدها كل يوم.' },
+    { ic: '📚', t: 'ذاكر واسأل', d: 'من «المراحل»: ملخص صغير وبعده أسئلة والتصحيح فوري. ولو حاجة مش فهماها اسأل نورو في أي وقت.' }
+  ];
+  function introKey() { return 'tanwir.intro.' + ((me && me.username) || 'guest'); }
+  function introSeen() { try { return localStorage.getItem(introKey()) === '1'; } catch (e) { return true; } }
+  function introClose() {
+    try { localStorage.setItem(introKey(), '1'); } catch (e) {}
+    INTRO.on = false;
+    var el = document.getElementById('introWrap');
+    if (el) el.remove();
+  }
+  function showIntro() { INTRO.on = true; INTRO.step = 0; paintIntro(); }
+  function paintIntro() {
+    var el = document.getElementById('introWrap');
+    if (!el) { el = document.createElement('div'); el.id = 'introWrap'; el.className = 'intro-wrap'; document.body.appendChild(el); }
+    var st = INTRO_STEPS[INTRO.step] || INTRO_STEPS[0];
+    el.innerHTML = '<div class="intro-card" role="dialog" aria-label="إزاي تستخدم المنصة">' +
+      '<button class="intro-skip" type="button" data-act="introSkip">تخطي</button>' +
+      '<div class="intro-ic" aria-hidden="true">' + st.ic + '</div>' +
+      '<h3>' + st.t + '</h3><p>' + st.d + '</p>' +
+      '<div class="intro-dots">' + INTRO_STEPS.map(function (x, i) {
+        return '<i class="' + (i === INTRO.step ? 'on' : '') + '"></i>';
+      }).join('') + '</div>' +
+      '<button class="btn primary intro-next" type="button" data-act="introNext">' +
+      (INTRO.step === INTRO_STEPS.length - 1 ? 'يلا نبدأ' : 'التالي') + '</button></div>';
   }
 
   function profileHTML() {
@@ -4068,7 +4100,7 @@
       } catch (e) { toast('مش قادر أنزّل الملف — انسخ الكود بإيدك'); }
       return;
     }
-    if (act === 'recDone') { recoveryCode = ''; go('plan'); return; }
+    if (act === 'recDone') { recoveryCode = ''; go('plan'); if (!introSeen()) showIntro(); return; }
   }
 
   /* ============ حركة عمق 3D خفيفة (ماوس فقط) ============ */
@@ -4236,6 +4268,12 @@
     }
     if (act === 'closeDm') { chat.peer = null; chat.peerDisplay = ''; chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false; loadThreads(); render(); return; }
     if (act === 'avatarPick') { if (!me) { toast('سجّل دخول الأول'); return; } pickAvatar(); return; }
+    if (act === 'introNext') {
+      if (INTRO.step >= INTRO_STEPS.length - 1) { introClose(); return; }
+      INTRO.step++; paintIntro(); return;
+    }
+    if (act === 'introSkip') { introClose(); return; }
+    if (act === 'introOpen') { showIntro(); return; }
     if (act === 'emojiOpen') { openEmoji(b.getAttribute('data-target')); return; }
     if (act === 'emojiPut') { putEmoji(b.getAttribute('data-e')); return; }
     if (act === 'reactOpen') { reactPicker(b.getAttribute('data-id'), b.getAttribute('data-kind'), b); return; }
