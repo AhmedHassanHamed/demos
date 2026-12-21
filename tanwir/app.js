@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'd29a25de0a';
+  var BUILD = 'c8bc101962';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3303,6 +3303,8 @@
       '<form class="chat-form" id="dmForm" autocomplete="off">' +
       '<textarea id="dmInput" rows="1" maxlength="400" placeholder="اكتب رسالة لـ' + esc(peerName) + '…" enterkeyhint="send"></textarea>' +
       '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="dmInput" aria-label="إيموجي">😊</button>' +
+      '<button class="emoji-btn" type="button" data-act="dmAttach" aria-label="إرفاق صورة أو ملف">📎</button>' +
+      '<input type="file" id="dmFile" accept="image/*,application/pdf,.doc,.docx,.txt" style="display:none">' +
       '<button class="btn primary sendbtn" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>' +
       '<p class="tiny" style="margin-top:6px">محادثة خاصة بينك وبين ' + esc(peerName) + '. ممنوع السب أو نشر أرقام تليفون.</p></div>';
     return html;
@@ -4297,6 +4299,30 @@
 
   document.addEventListener('change', function (e) {
     var t = e.target;
+    if (t && t.id === 'dmFile') {
+      var df = t.files && t.files[0];
+      t.value = '';
+      if (!df || !chat.peer) return;
+      if (df.size > 8 * 1024 * 1024) { toast('أقصى حجم ٨ ميجا'); return; }
+      if (!/^(image\/|application\/pdf$|text\/plain$|application\/msword$|application\/vnd\.openxmlformats)/.test(df.type || '')) { toast('النوع ده مش مدعوم — صور أو PDF أو Word'); return; }
+      var din = document.getElementById('dmInput');
+      var dtxt = din ? (din.value || '').trim() : '';
+      toast('بنرفع الملف…');
+      var dext = (df.name.split('.').pop() || 'bin').toLowerCase().slice(0, 5);
+      var duser = (me && me.username) || 'u';
+      var dpath = 'd/' + duser + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + dext;
+      if (!window.TanwirDB || !window.TanwirDB.chatUpload) { toast('الرفع مش متاح دلوقتي'); return; }
+      window.TanwirDB.chatUpload(df, dpath).then(function (up) {
+        if (!up || up.error) { toast('الملف مرفعش — جرّب تاني'); return; }
+        window.TanwirDB.dmSend(chat.peer, dtxt, { path: up.path, name: df.name, type: df.type, size: df.size }).then(function (r) {
+          if (!r || r.error) { toast('الملف اترفع بس الرسالة مبعتتش'); return; }
+          if (din) { din.value = ''; din.style.height = ''; }
+          toast('اتبعت');
+          loadDm(chat.dmLast);
+        });
+      });
+      return;
+    }
     if (!t || t.id !== 'chatFile') return;
     var file = t.files && t.files[0];
     t.value = '';
@@ -4645,6 +4671,7 @@
     if (act === 'examPrev') { saveEssay(); examAsk = null; if (examRun.i > 0) { examRun.i--; render(); } return; }
     if (act === 'askAboutQ') { askAboutExamQ(); return; }
     if (act === 'chatAttach') { var cf = document.getElementById('chatFile'); if (cf) cf.click(); return; }
+    if (act === 'dmAttach') { var dfi = document.getElementById('dmFile'); if (dfi) dfi.click(); return; }
     if (act === 'openFile') { var u = b.getAttribute('data-url'); if (u) window.open(u, '_blank', 'noopener'); return; }
     if (act === 'examSubmit') { submitExam(false); return; }
     if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { stopExamTimer(); examRun = null; render(); } return; }
