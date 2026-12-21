@@ -322,8 +322,8 @@
       '<div class="row" style="margin-top:10px">' +
       '<button class="btn sm" type="button" data-act="addrow">+ مادة تانية</button>' +
       '</div>' +
-      '<div class="hours-row"><label class="label" for="hoursRange">ساعاتك في اليوم</label>' +
-      '<input type="range" id="hoursRange" min="1" max="8" step="0.5" value="' + state.dailyHours + '">' +
+      '<div class="hours-row"><span class="label">ساعاتك في اليوم</span>' +
+      hoursStepper('plan') +
       '<span class="hours-val" id="hoursVal">' + minsLabel(state.dailyHours * 60) + '</span></div>' +
       '<div class="row" style="margin-top:18px"><button class="btn primary" type="button" data-act="build">ابنِ خطتي</button></div>' +
       '<p class="tiny" style="margin-top:12px">مش لازم كل المواد من الأول — تقدر تضيف مادة وتعدل أي تاريخ في أي وقت.</p>' +
@@ -449,9 +449,9 @@
       '<div class="field"><label for="nameInput">اسمك في الترتيب (اختياري)</label>' +
       '<input type="text" id="nameInput" value="' + esc(state.name || '') + '" placeholder="اكتب اسمك زي ما تحب يظهر" maxlength="28">' +
       '<p class="tiny">بيظهر في صفحة الترتيب بس، ومش بيتبعت لأي حد.</p></div>' +
-      '<div class="field"><label for="hoursInput">ساعات المذاكرة في اليوم</label>' +
-      '<input type="number" id="hoursInput" min="0.5" max="12" step="0.5" value="' + state.dailyHours + '" inputmode="decimal">' +
-      '<p class="tiny">كل ما تزوّد الساعات، الجلسات بتطول. لو قللتها الخطة بتضغط نفسها.</p></div>' +
+      '<div class="field"><span class="label">ساعات المذاكرة في اليوم</span>' +
+      hoursStepper('set') +
+      '<p class="tiny">من نص ساعة لـ١٢ ساعة، بخطوات نص ساعة. كل ما تزوّد الساعات، الجلسات بتطول.</p></div>' +
       '<div class="field"><span class="label">موادك وامتحاناتك</span>' + (rows || '<p class="tiny">مفيش مواد.</p>') + '</div>' +
       '<form class="srow" id="addSubjForm">' +
       '<input type="text" id="newSubjName" placeholder="مادة جديدة" aria-label="مادة جديدة">' +
@@ -496,16 +496,30 @@
       '<span><a href="#" data-act="rules">قواعد المنصة</a> · <a href="#" data-act="about">عن الموقع</a> · تم تطوير بواسطة <a href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">أحمد حسن</a></span></div>';
   }
 
+
+  function hoursStepper(where) {
+    var v = Number(state.dailyHours) || 3;
+    return '<div class="stepper" data-where="' + where + '">' +
+      '<button class="step-btn" type="button" data-act="hours" data-d="-0.5" aria-label="أنقص نص ساعة">−</button>' +
+      '<input class="step-num" type="number" id="' + (where === 'set' ? 'hoursInput' : 'hoursInputPlan') + '" ' +
+      'min="0.5" max="12" step="0.5" value="' + v + '" inputmode="decimal" aria-label="ساعات المذاكرة في اليوم">' +
+      '<button class="step-btn" type="button" data-act="hours" data-d="0.5" aria-label="زوّد نص ساعة">+</button>' +
+      '</div>';
+  }
+
+  function setHours(v, silent) {
+    state.dailyHours = clamp(Math.round((Number(v) || 3) * 2) / 2, 0.5, 12);
+    save();
+    var planInp = document.getElementById('hoursInputPlan');
+    var setInp = document.getElementById('hoursInput');
+    if (planInp) planInp.value = state.dailyHours;
+    if (setInp) setInp.value = state.dailyHours;
+    var lbl = document.getElementById('hoursVal');
+    if (lbl) lbl.textContent = minsLabel(state.dailyHours * 60);
+    if (!silent) render();
+  }
+
   function bindPlan() {
-    var hours = $('#hoursRange');
-    if (hours) {
-      hours.addEventListener('input', function () {
-        state.dailyHours = parseFloat(hours.value) || 3;
-        $('#hoursVal').textContent = minsLabel(state.dailyHours * 60);
-        save();
-      });
-      hours.addEventListener('change', function () { render(); });
-    }
     $$('[data-draft-name]').forEach(function (inp) {
       inp.addEventListener('input', function () {
         var r = draft.find(function (x) { return x.id === inp.getAttribute('data-draft-name'); });
@@ -532,9 +546,11 @@
     });
     var ni = $('#nameInput');
     if (ni) ni.addEventListener('change', function () { state.name = ni.value.trim(); save(); render(); });
-    var hi = $('#hoursInput');
-    if (hi) hi.addEventListener('change', function () {
-      state.dailyHours = clamp(parseFloat(hi.value) || 3, 0.5, 12); save(); render();
+    ['hoursInput', 'hoursInputPlan'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', function () { setHours(el.value); });
+      el.addEventListener('blur', function () { setHours(el.value, true); });
     });
     var af = $('#addSubjForm');
     if (af) af.addEventListener('submit', function (e) {
@@ -2366,6 +2382,11 @@
     if (act === 'ask') { ask(b.getAttribute('data-q')); return; }
     if (act === 'askGo') { go(b.getAttribute('data-v')); return; }
     if (act === 'askQuiz') { var qsid = b.getAttribute('data-sid'); go('quiz'); setTimeout(function () { startQuiz(qsid); }, 50); return; }
+    if (act === 'hours') {
+      var dl = parseFloat(b.getAttribute('data-d')) || 0;
+      setHours((Number(state.dailyHours) || 3) + dl);
+      return;
+    }
     if (act === 'goProfile') { go('profile'); return; }
     if (act === 'goChat') { go('chat'); return; }
     if (act === 'avatarPick') { if (!me) { toast('سجّل دخول الأول'); return; } pickAvatar(); return; }
