@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '8b5a5f441b';
+  var BUILD = '680e2e8834';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1979,6 +1979,17 @@
       '</svg>';
   }
 
+  /* تنسيق خفيف لردود نورو: بولد بسيط، نقاط، ومن غير رموز ماركداون أو LaTeX */
+  function botText(t) {
+    var v = String(t || '');
+    v = v.replace(/\\\[|\\\]|\\\(|\\\)/g, '');
+    v = v.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    v = v.replace(/^#{1,4}\s*/gm, '');
+    v = v.replace(/^\s*[-•]\s+/gm, '• ');
+    v = v.replace(/\*(?=\S)/g, '');
+    return esc(v).replace(/&lt;b&gt;/g, '<b>').replace(/&lt;\/b&gt;/g, '</b>').replace(/\n/g, '<br>');
+  }
+
   function assistantHTML() {
     if (me) loadAsstHistory();
     if (!chat.length) {
@@ -1993,7 +2004,7 @@
       var bot = m.who !== 'me';
       return '<div class="msg ' + (bot ? 'bot' : 'me') + '">' +
         (bot ? '<span class="who" aria-hidden="true">' + botAvatar(26, m.typing) + '</span>' : '') +
-        '<div class="bubble">' + (m.typing ? '<span class="typing"><i></i><i></i><i></i></span>' : esc(m.text).replace(/\n/g, '<br>')) +
+        '<div class="bubble">' + (m.typing ? '<span class="typing"><i></i><i></i><i></i></span>' : botText(m.text)) +
         (m.link ? '<a class="mlink" href="' + esc(m.link) + '" target="_blank" rel="noopener">افتح اللينك</a>' : '') + '</div>' +
         (m.chips && m.chips.length ? '<div class="mchips">' + m.chips.map(chipHTML).join('') + '</div>' : '') +
         '</div>';
@@ -2025,6 +2036,7 @@
     if (window.TanwirDB && me && window.TanwirDB.ai) {
       window.TanwirDB.ai(text, asstContext()).then(function (r) {
         if (r && r.ok && r.text) { finish({ text: r.text }); return; }
+        if (r && r.error && r.error !== 'guest') { try { window.TanwirDB.logError('assistant', 'ai:' + r.error, (r.need || ''), ''); } catch (e) {} }
         var a = local();
         if (r && r.error === 'limit') a = { text: 'وصلت لحد رسايل نورو النهاردة (٣٠ رسالة). مش مشكلة — هرد عليك من محتوى المنصة:\n' + a.text, chips: a.chips };
         finish(a);
