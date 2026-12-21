@@ -793,3 +793,145 @@ html{scroll-padding-top:96px}
 .plan-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .plan-row:first-of-type{border-top:0}
 .plan-row small{flex-basis:100%;color:var(--muted);font-size:.78rem}
+
+/* ============================================================
+   Premium layer — عمق، تدرّجات، وحركة هادية (CSS بس، بدون مكتبات)
+   ============================================================ */
+:root{
+  --hair: rgba(42,21,24,.10);
+  --hair-strong: rgba(42,21,24,.16);
+  --sheen: rgba(255,255,255,.55);
+  --sh-1: 0 1px 2px rgba(42,21,24,.05), 0 6px 16px -10px rgba(42,21,24,.18);
+  --sh-2: 0 2px 6px rgba(42,21,24,.06), 0 18px 40px -24px rgba(42,21,24,.28);
+  --sh-3: 0 30px 60px -40px rgba(42,21,24,.45);
+  --grad-accent: linear-gradient(160deg, color-mix(in srgb, var(--accent) 92%, #fff 8%), color-mix(in srgb, var(--accent) 88%, #000 12%));
+  --grad-surface: linear-gradient(178deg, color-mix(in srgb, var(--surface) 97%, #fff 3%), var(--surface) 55%);
+  --ease-out: cubic-bezier(.22,.61,.36,1);
+}
+html[data-theme="dark"], body.dark, .dark{
+  --hair: rgba(255,255,255,.10);
+  --hair-strong: rgba(255,255,255,.18);
+  --sheen: rgba(255,255,255,.10);
+  --sh-1: 0 1px 2px rgba(0,0,0,.35), 0 8px 20px -12px rgba(0,0,0,.6);
+  --sh-2: 0 2px 8px rgba(0,0,0,.4), 0 22px 46px -26px rgba(0,0,0,.75);
+  --sh-3: 0 34px 70px -44px rgba(0,0,0,.9);
+}
+
+/* أسطح فيها عمق: تدرّج خفيف + حد شعرة + لمعة داخلية */
+.card, .block > .card, .subj-card, .qcard, .admin-list, .settings, .tblock{
+  background-image: var(--grad-surface);
+  border-color: var(--hair);
+  box-shadow: var(--sh-1), inset 0 1px 0 var(--sheen);
+  transition: box-shadow .35s var(--ease-out), transform .35s var(--ease-out), border-color .35s var(--ease-out);
+}
+.subj-card:hover, .tblock:hover, .admin-list:hover{ box-shadow: var(--sh-2), inset 0 1px 0 var(--sheen); border-color: var(--hair-strong) }
+
+/* الهيدر: زجاج رقيق + حد سفلي */
+.top{
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid var(--hair);
+  box-shadow: 0 12px 30px -28px rgba(42,21,24,.55);
+}
+
+/* أزرار: تدرّج ولمعة وضغطة */
+.btn{ transition: transform .18s var(--ease-out), box-shadow .25s var(--ease-out), background-color .25s var(--ease-out), border-color .25s var(--ease-out) }
+.btn.primary{
+  background-image: var(--grad-accent);
+  border-color: transparent;
+  box-shadow: var(--sh-1), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn.primary:hover{ transform: translateY(-1px); box-shadow: var(--sh-2), inset 0 1px 0 rgba(255,255,255,.22) }
+.btn.primary:active{ transform: translateY(0) scale(.985) }
+.btn:not(.primary):hover{ background-color: color-mix(in srgb, var(--surface) 70%, var(--accent) 6%); border-color: var(--hair-strong) }
+
+/* تركيز واضح بالكيبورد */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible{
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+/* تابات وشريحة اختيار: انتقال ناعم */
+.tab, .seg button, .chip-btn{
+  transition: background-color .25s var(--ease-out), color .25s var(--ease-out), box-shadow .25s var(--ease-out), transform .2s var(--ease-out);
+}
+.tab[aria-selected="true"], .tab.on, .seg button[aria-pressed="true"]{
+  box-shadow: var(--sh-1), inset 0 1px 0 rgba(255,255,255,.14);
+}
+.tab:active, .seg button:active{ transform: scale(.98) }
+
+/* حلقات التقدم بتدرّج */
+.ring::after{
+  content:""; position:absolute; inset:6px; border-radius:50%;
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%);
+  pointer-events:none; opacity:.55;
+}
+
+/* دخول هادي للعناصر */
+@keyframes riseIn{ from{ opacity:0; transform: translateY(10px) scale(.995) } to{ opacity:1; transform:none } }
+@keyframes fadeIn{ from{ opacity:0 } to{ opacity:1 } }
+.block{ animation: fadeIn .35s var(--ease-out) both }
+.stagger > *{ animation: riseIn .5s var(--ease-out) both }
+.stagger > *:nth-child(1){ animation-delay: .02s }
+.stagger > *:nth-child(2){ animation-delay: .06s }
+.stagger > *:nth-child(3){ animation-delay: .10s }
+.stagger > *:nth-child(4){ animation-delay: .14s }
+.stagger > *:nth-child(5){ animation-delay: .18s }
+.stagger > *:nth-child(6){ animation-delay: .22s }
+.stagger > *:nth-child(n+7){ animation-delay: .26s }
+@media (prefers-reduced-motion: reduce){
+  .block, .stagger > *{ animation: none !important }
+  *{ transition-duration: .01ms !important }
+}
+
+/* حالات فاضية: رسمة خفيفة في الخلفية */
+.empty{
+  position: relative;
+  background-image:
+    radial-gradient(circle at 50% 12%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 62%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g fill='none' stroke='%236E1F2E' stroke-opacity='.10' stroke-width='1'><circle cx='32' cy='32' r='18'/><path d='M32 6v8M32 50v8M6 32h8M50 32h8M14 14l6 6M44 44l6 6M50 14l-6 6M20 44l-6 6'/></g></svg>");
+  background-repeat: no-repeat, no-repeat;
+  background-position: center top, center 18px;
+  background-size: auto, 64px;
+  border: 1px dashed var(--hair-strong);
+  border-radius: 20px;
+  padding: 26px 18px;
+}
+.empty svg{ filter: drop-shadow(0 8px 18px rgba(42,21,24,.10)) }
+
+/* شرائح وأشرطة بتدرّج */
+.bar i, .wbar i{ background-image: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #fff 30%), var(--accent)) }
+
+/* اختيار نص */
+::selection{ background: color-mix(in srgb, var(--accent) 26%, transparent) }
+
+/* تمرير أنعم */
+*{ scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 30%, transparent) transparent }
+
+/* --- تخطيط أوسع على الديسكتوب + صف الساعات --- */
+@media (min-width: 1100px){
+  .app{ max-width: 960px; padding: 0 32px 96px }
+}
+.hours-row{
+  display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  padding: 12px 14px; border-radius: 16px;
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--surface) 96%, #fff 4%), var(--surface));
+  border: 1px solid var(--hair);
+  box-shadow: var(--sh-1), inset 0 1px 0 var(--sheen);
+}
+.hours-row .stepper{ background: color-mix(in srgb, var(--surface) 88%, var(--accent) 4%); box-shadow: inset 0 1px 0 var(--sheen) }
+.hours-row .step-num{ width: 58px }
+.hours-row .hchip{
+  display:inline-flex; align-items:center; gap:6px; padding: 6px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent); font-weight: 700; font-size: .8rem;
+}
+.hours-row .hours-val, .hours-row .label{
+  font-size:.82rem; color: var(--muted); font-weight:600;
+}
+.hours-row .hours-val{
+  padding: 6px 12px; border-radius: 999px; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
