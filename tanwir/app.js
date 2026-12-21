@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'cb77bf40c1';
+  var BUILD = 'b52dd8ae8b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2982,7 +2982,8 @@
 
   /* ============ شات المنصة ============ */
   var chat = { items: [], lastId: 0, open: null, stateKnown: false, stateLoading: false, loading: false, loaded: false, timer: null, err: '', banned: false,
-    peer: null, peerDisplay: '', threads: [], threadsLoaded: false, threadsLoading: false, dm: [], dmLast: 0, dmLoaded: false, dmLoading: false };
+    peer: null, peerDisplay: '', threads: [], threadsLoaded: false, threadsLoading: false, dm: [], dmLast: 0, dmLoaded: false, dmLoading: false,
+    unread: {}, unreadTotal: 0 };
 
   /* سهم النزول لآخر الرسايل — يظهر بس لما تكون طالع فوق */
   var jumpBtn = null;
@@ -3036,6 +3037,32 @@
     return html + footerHTML() + '</section>';
   }
 
+  /* ===== عدّاد غير المقروء + شارة الهيدر ===== */
+  function loadUnread() {
+    if (!db() || !db().dmUnread || !window.TanwirDB || !window.TanwirDB.session) return;
+    db().dmUnread().then(function (rows) {
+      var map = {}, total = 0;
+      (rows || []).forEach(function (r) { if (r && r.peer) { map[r.peer] = r.n || 0; total += r.n || 0; } });
+      chat.unread = map; chat.unreadTotal = total;
+      paintUnread();
+    }).catch(function () {});
+  }
+
+  function paintUnread() {
+    var btn = document.getElementById('chatBtn');
+    if (!btn) return;
+    var b = btn.querySelector('.ubadge');
+    if (!chat.unreadTotal) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('span');
+      b.className = 'ubadge';
+      b.style.cssText = 'position:absolute;top:-4px;left:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:#B3261E;color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:700';
+      btn.style.position = 'relative';
+      btn.appendChild(b);
+    }
+    b.textContent = chat.unreadTotal > 9 ? '9+' : String(chat.unreadTotal);
+  }
+
   /* ===== المحادثات الخاصة ===== */
   function dmListHTML(staff) {
     if (!chat.threadsLoaded && !chat.threadsLoading) loadThreads();
@@ -3046,9 +3073,12 @@
     } else if (!(chat.threads || []).length) {
       html += '<p class="tiny" style="padding:6px 0">لسه مفيش محادثات — أول ما زمايلك يسجلوا هيظهروا هنا.</p></div>';
     } else {
-      html += (chat.threads || []).map(function (t) {
+      html += (chat.threads || []).filter(function (t) { return t.peer && (!me || t.peer !== me.username); }).map(function (t) {
+        var un = (chat.unread || {})[t.peer] || 0;
         return '<button class="arow" type="button" data-act="openDm" data-u="' + esc(t.peer) + '" style="width:100%;text-align:right;background:none;border:0;border-top:1px solid rgba(0,0,0,.06);padding:10px 0;cursor:pointer">' +
-          '<b>' + esc(t.display || t.peer) + '</b><small>' + esc(String(t.last || '').slice(0, 60)) + '</small>' +
+          '<span class="arow-av">' + avatarHTML({ display_name: t.display || t.peer, avatar_url: t.avatar_url }, 'av') + '</span>' +
+          '<b>' + esc(t.display || t.peer) + '</b><small>' + esc(String(t.last || '').slice(0, 50)) + '</small>' +
+          (un ? '<span style="background:#B3261E;color:#fff;border-radius:9px;padding:1px 6px;font-size:11px;font-weight:700">' + un + '</span>' : '') +
           '<span class="muted">' + timeOf(t.at) + '</span></button>';
       }).join('') + '</div>';
     }
@@ -3084,7 +3114,9 @@
 
   function dmRow(m) {
     var mine = m.f === (me && me.username);
-    return '<div class="chat-msg' + (mine ? ' mine' : '') + '"><div class="cm-body"><div class="cm-top">' +
+    return '<div class="chat-msg' + (mine ? ' mine' : '') + '">' +
+      avatarHTML({ display_name: chat.peerDisplay || chat.peer, avatar_url: chat.peerAvatar }, 'av sm') +
+      '<div class="cm-body"><div class="cm-top">' +
       '<b>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer)) + '</b>' +
       '<span class="cm-time">' + timeOf(m.at) + '</span></div><p>' + esc(m.b) + '</p></div></div>';
   }
@@ -3194,7 +3226,9 @@
     chat.timer = setInterval(function () {
       if (view !== 'chat') { stopChatPoll(); return; }
       if (document.hidden) return;
-      if (chat.peer) loadDm(chat.dmLast); else { fetchChat(false); loadThreads(); }
+      loadUnread();
+      if (chat.peer) { loadDm(chat.dmLast); if (db() && db().dmMark) db().dmMark(chat.peer); }
+      else { fetchChat(false); loadThreads(); }
     }, 4000);
   }
 
@@ -3947,8 +3981,10 @@
       var th = (chat.threads || []).filter(function (t) { return t.peer === chat.peer; })[0];
       var us = (admin.users || []).filter(function (u) { return u.username === chat.peer; })[0];
       chat.peerDisplay = (th && th.display) || (us && us.display) || chat.peer;
+      chat.peerAvatar = (th && th.avatar_url) || (us && us.avatar_url) || '';
       chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false;
       go('chat'); render(); loadDm(0);
+      if (db() && db().dmMark) db().dmMark(chat.peer).then(function () { loadUnread(); });
       return;
     }
     if (act === 'closeDm') { chat.peer = null; chat.peerDisplay = ''; chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false; loadThreads(); render(); return; }
@@ -4310,6 +4346,7 @@
   refreshContent();
   loadHidden();
   loadBranchMap();
+  loadUnread();
   (function loadRules() {
     if (!db()) return;
     db().configGet('rules').then(function (r) { if (r && !r.offline && !r.error) window.__rules = r; });
