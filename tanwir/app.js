@@ -1010,6 +1010,7 @@
     }
 
     html += indexHTML(matFilter);
+    html += topicsHTML(matFilter);
     if (!list.length) {
       html += '<div class="empty">' +
         '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M6 3.8h7.6L19 9.2v11a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8V5.6A1.8 1.8 0 0 1 6 3.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13.3 3.9v5.4h5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>' +
@@ -2015,6 +2016,93 @@
   }
 
 
+
+  /* ============ ملخصات الكتاب ============ */
+  var topicsCache = { key: null, items: null, loading: false, err: '' };
+
+  function topicTitle(t) {
+    var s = String(t || '');
+    var m = s.match(/\(([^)]*)\)\s*$/);
+    if (m && m[1].indexOf(':') > -1) s = m[1].split(':').slice(1).join(':').trim();
+    else if (s.indexOf(':') > -1) s = s.split(':').slice(-1)[0].trim();
+    return s || t;
+  }
+
+
+  function cleanBody(s) {
+    return String(s || '').replace(/[\[\]"“”]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function bodyHTML(s) {
+    var raw = String(s || '');
+    var chunks = raw.split(/"\s*,\s*"/).map(cleanBody).filter(function (x) { return x.length > 6; });
+    if (chunks.length >= 2) {
+      return '<ul class="tsum">' + chunks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    }
+    var t = cleanBody(raw);
+    if (t.length < 12) return '';
+    return '<p>' + esc(t) + '</p>';
+  }
+
+  function loadTopics(filter) {
+    if (!db()) return;
+    var name = filter === 'all' ? null : ((subjectById(filter) || {}).name || null);
+    var key = filter + '|' + (name || '');
+    if (topicsCache.loading && topicsCache.key === key) return;
+    topicsCache.key = key;
+    topicsCache.loading = true;
+    db().topics(name).then(function (rows) {
+      topicsCache.loading = false;
+      if (!rows || rows.offline) { topicsCache.err = 'مش قادر أجيب الملخصات دلوقتي'; topicsCache.items = []; }
+      else if (rows.error) { topicsCache.err = 'حصل خطأ في تحميل الملخصات'; topicsCache.items = []; }
+      else { topicsCache.err = ''; topicsCache.items = rows || []; }
+      if (view === 'materials') render();
+    });
+  }
+
+  function topicsHTML(filter) {
+    if (topicsCache.items === null && !topicsCache.loading) loadTopics(filter);
+    var items = topicsCache.items || [];
+    var name = filter === 'all' ? null : ((subjectById(filter) || {}).name || null);
+    if (name) items = items.filter(function (t) { return t.subject === name; });
+
+    var html = '<div class="tblock"><div class="tblock-head"><b>ملخصات من الكتاب</b>' +
+      '<span class="muted">' + (items.length ? items.length + ' موضوع' : 'قيد المراجعة') + '</span></div>';
+    if (topicsCache.err) html += '<div class="note warn"><div><b>الملخصات مش متاحة</b><span>' + esc(topicsCache.err) + '</span></div></div>';
+    if (!items.length) {
+      html += '<div class="note"><div><b>الملخصات قيد المراجعة</b><span>بنكتب ملخص كل موضوع من كتاب المقرر نفسه (بالنص والصفحة)، وأول ما يخلص بينزل هنا. لحد ساعتها بتضيف لينك أي ملخص تحت.</span></div></div></div>';
+      return html;
+    }
+    var groups = [], index = {};
+    items.forEach(function (t) {
+      var key = t.chapter || 'موضوعات';
+      if (!index[key]) { index[key] = { title: key, items: [] }; groups.push(index[key]); }
+      index[key].items.push(t);
+    });
+    groups.forEach(function (g) {
+      html += '<details class="tgroup" open><summary><b>' + esc(g.title) + '</b>' +
+        '<span class="muted">' + g.items.length + ' موضوع</span></summary>';
+      g.items.forEach(function (t) {
+        var defs = t.definitions || [];
+        var qs = t.questions || [];
+        var sum = String(t.summary || '').trim();
+        html += '<details class="topic"><summary><b>' + esc(topicTitle(t.topic)) + '</b>' +
+          (t.pages ? '<span class="tpage">ص ' + esc(t.pages) + '</span>' : '') + '</summary>' +
+          '<div class="tbody">' +
+          bodyHTML(sum) +
+          (defs.length ? '<ul class="tdefs">' + defs.map(function (d) {
+            return '<li><b>' + esc(d.term || '') + '</b><span>' + esc(d.text || '') + '</span>' +
+              (d.page ? '<i>ص ' + esc(d.page) + '</i>' : '') + '</li>';
+          }).join('') + '</ul>' : '') +
+          (qs.length ? '<p class="tiny">' + qs.length + ' سؤال من الكتاب' + (t.pages ? ' · صفحة ' + esc(t.pages) : '') + '</p>' : '') +
+          '<p class="tiny tsrc">من كتاب المقرر — ' + esc(t.book || '') + (t.pages ? ' — صفحة ' + esc(t.pages) : '') + '</p>' +
+          '</div></details>';
+      });
+      html += '</details>';
+    });
+    return html + '</div>';
+  }
+
   /* ============ شات المنصة ============ */
   var chat = { items: [], lastId: 0, open: true, loading: false, loaded: false, timer: null, err: '', banned: false };
 
@@ -2595,6 +2683,38 @@
       '<path d="M8.4 8.7h7.2M8.4 11.7h4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
     b.addEventListener('click', function () { go('chat'); });
     stats.insertBefore(b, prof);
+  })();
+
+  (function bootTopicStyles() {
+    if (document.getElementById('topicStyles')) return;
+    var lines = [
+      '.tblock{margin:14px 0 6px}',
+      '.tblock-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}',
+      '.tblock-head b{font-size:.95rem}',
+      '.tblock-head .muted{font-size:.76rem}',
+      '.tgroup{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 12px 8px;margin-bottom:10px}',
+      '.tgroup>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 2px;cursor:pointer;font-size:.88rem}',
+      '.tgroup>summary::-webkit-details-marker{display:none}',
+      '.tgroup>summary .muted{font-size:.72rem}',
+      '.topic{border-top:1px solid var(--line);padding:2px 0}',
+      '.topic>summary{list-style:none;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 2px;cursor:pointer;font-size:.86rem;line-height:1.5}',
+      '.topic>summary::-webkit-details-marker{display:none}',
+      '.tpage{flex:none;font-size:.68rem;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:7px;padding:2px 7px;font-variant-numeric:tabular-nums}',
+      '.tbody{padding:2px 2px 10px}',
+      '.tbody p{margin:0 0 8px;font-size:.86rem;line-height:1.75;color:var(--ink-2)}',
+      '.tdefs{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:7px}',
+      '.tdefs li{background:var(--surface-3);border-radius:10px;padding:8px 10px;font-size:.82rem;line-height:1.7}',
+      '.tdefs li b{display:block;color:var(--ink);margin-bottom:2px}',
+      '.tdefs li i{font-style:normal;font-size:.66rem;color:var(--muted);margin-inline-start:4px}',
+      '.tsum{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}',
+      '.tsum li{position:relative;padding-inline-start:14px;font-size:.84rem;line-height:1.7;color:var(--ink-2)}',
+      '.tsum li::before{content:"";position:absolute;inset-inline-start:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--accent-soft)}',
+      '.tsrc{color:var(--muted);font-size:.68rem;margin:0}'
+    ];
+    var st = document.createElement('style');
+    st.id = 'topicStyles';
+    st.textContent = lines.join('\n');
+    document.head.appendChild(st);
   })();
   document.getElementById('profileBtn').addEventListener('click', function () { go('profile'); });
 
