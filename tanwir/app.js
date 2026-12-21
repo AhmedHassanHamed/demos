@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '6228dd1f92';
+  var BUILD = '0b00ca14e4';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2225,6 +2225,10 @@
       if (r && !r.offline && !r.error) {
         me = r;
         if (!me.role) me.role = me.admin ? ROLES.ADMIN : ROLES.STUDENT;
+        /* المذهب محفوظ في الحساب — بنجيبه عشان يفضل مع الطالب على أي جهاز */
+        if (db().getMadhab) db().getMadhab().then(function (m) {
+          if (m && MADHAB_NAME[m] && m !== state.madhab) { state.madhab = m; save(); render(); }
+        }).catch(function () {});
         db().role().then(function (rr) {
           if (rr && rr.role) {
             me.role = rr.role;
