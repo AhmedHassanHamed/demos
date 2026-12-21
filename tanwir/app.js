@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '8efd5a25f3';
+  var BUILD = 'a2915116aa';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1436,18 +1436,11 @@
   }
 
   function rankHTML() {
-    if (!me) {
-      return '<section class="block" style="margin-top:6px"><div class="block-head"><h2>الترتيب</h2><span class="muted">أسبوعي وكلي</span></div>' +
-        '<div class="empty"><b>الترتيب محتاج حساب</b><p>سجّل باسم مستخدم وكلمة سر بسيطة، ونقاطك تتحسب من نتايج الاختبارات وتظهر على أي جهاز.</p>' +
-        '<button class="btn primary" type="button" data-act="goProfile" style="margin-top:14px">تسجيل الدخول / حساب جديد</button></div>' +
-        '<div class="note"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3 4 6.5v5c0 5 3.4 8.4 8 9.5 4.6-1.1 8-4.5 8-9.5v-5L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' +
-        '<div><b>مين في الترتيب</b><span>الطلبة اللي عملوا حساب بس. الزائر بيذاكر عادي، بس مبيظهرش في الترتيب.</span></div></div>' +
-        footerHTML() + '</section>';
-    }
+    var guest = !me;
     if (!board2.rows && !board2.loading) loadBoard2();
     var rows = board2.rows || [];
     var myRank = 0;
-    rows.forEach(function (r, i) { if (r.username === me.username) myRank = i + 1; });
+    if (me) rows.forEach(function (r, i) { if (r.username === me.username) myRank = i + 1; });
 
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>الترتيب</h2>' +
       '<span class="muted">' + (board2.offline ? 'غير متصل' : rows.length + ' طالب') + '</span></div>' +
@@ -1456,10 +1449,15 @@
       '<button type="button" data-period="total" aria-pressed="' + (board2.period === 'total') + '">كل الوقت</button>' +
       '</div>';
 
-    html += '<div class="me-card"><div class="me-rank"><span>مركزك</span><b>' + (myRank ? '#' + myRank : '—') + '</b></div>' +
-      '<div class="me-stats"><div><b>' + (me.total || 0) + '</b><span>إجمالي</span></div>' +
-      '<div><b>' + (me.week || 0) + '</b><span>هذا الأسبوع</span></div>' +
-      '<div><b>' + levelInfo().level + '</b><span>المستوى</span></div></div></div>';
+    if (guest) {
+      html += '<div class="note"><div><b>بتشوف الترتيب بس</b><span>سجّل حساب عشان نقاطك تتحسب وتظهر هنا.</span>' +
+        '<button class="btn sm primary" type="button" data-act="goProfile" style="margin-top:8px">تسجيل الدخول / حساب جديد</button></div></div>';
+    } else {
+      html += '<div class="me-card"><div class="me-rank"><span>مركزك</span><b>' + (myRank ? '#' + myRank : '—') + '</b></div>' +
+        '<div class="me-stats"><div><b>' + (me.total || 0) + '</b><span>إجمالي</span></div>' +
+        '<div><b>' + (me.week || 0) + '</b><span>هذا الأسبوع</span></div>' +
+        '<div><b>' + levelInfo().level + '</b><span>المستوى</span></div></div></div>';
+    }
 
     if (board2.error) {
       html += '<div class="note warn"><div><b>الترتيب مش متاح</b><span>' + esc(board2.error) + '</span>' +
@@ -1471,7 +1469,7 @@
         rows.map(function (r, i) {
           var rank = i + 1;
           var top = rank <= 3 ? ' top top-' + rank : '';
-          var isMe = r.username === me.username;
+          var isMe = !!me && r.username === me.username;
           var b = badgeOf(r.joined, r.points);
           var days = r.joined ? Math.max(0, Math.floor((Date.now() - new Date(r.joined).getTime()) / 86400000)) : 0;
           return '<div class="brow' + (isMe ? ' is-me' : '') + top + '">' +
@@ -1484,10 +1482,12 @@
         }).join('') + '</div></div>';
     }
 
-    if (!gam.stats && !gam.loading) loadGam();
-    html += levelCardHTML();
-    html += badgesHTML();
-    html += storeHTML();
+    if (!guest) {
+      if (!gam.stats && !gam.loading) loadGam();
+      html += levelCardHTML();
+      html += badgesHTML();
+      html += storeHTML();
+    }
     html += '<div class="note"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' +
       '<div><b>إزاي بتجمع نقاط</b><span>٤ نقاط لكل إجابة صح + ٨ لإكمال الاختبار، +٣٠ لفتح مرحلة جديدة، +٥٠ لكل صاحب يدخل من لينكك ويتأكد. كل الحساب على السيرفر.</span></div></div>' +
       footerHTML() + '</section>';
