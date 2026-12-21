@@ -1138,5 +1138,5 @@ input.date-one:invalid{color:var(--muted)}
 .dpick input.date-one{width:100%;color:transparent;-webkit-text-fill-color:transparent;background:transparent;border:0;padding:0;font:inherit;cursor:pointer}
 .dpick input.date-one::-webkit-datetime-edit,.dpick input.date-one::-webkit-datetime-edit-fields-wrapper,.dpick input.date-one::-webkit-datetime-edit-text,.dpick input.date-one::-webkit-datetime-edit-month-field,.dpick input.date-one::-webkit-datetime-edit-day-field,.dpick input.date-one::-webkit-datetime-edit-year-field{color:transparent;-webkit-text-fill-color:transparent}
 .dpick input.date-one::-webkit-calendar-picker-indicator{opacity:.75;cursor:pointer;margin:0}
-.dpick-txt{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);pointer-events:none;font-size:.9em;color:var(--ink-2);white-space:nowrap}
+.dpick-txt{position:absolute;inset-inline-start:26px;inset-inline-end:26px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:.88em;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .ardate .decho{display:none}
