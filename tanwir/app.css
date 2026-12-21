@@ -1078,3 +1078,9 @@ input[type="password"]::placeholder{text-align:right;direction:rtl}
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.5rem;font-weight:800;letter-spacing:.18em;
   text-align:center;color:var(--gold);user-select:all}
 [data-theme="dark"] .rec-code{background:rgba(210,161,92,.14)}
+
+/* ===== وش المساعد ===== */
+.botav{display:block;border-radius:50%;flex:none}
+.bothead{display:flex;align-items:center;gap:8px;margin:0;font-size:1rem}
+.msg.bot .who{background:none;box-shadow:none;width:26px;height:26px}
+.msg.bot .who .botav{width:26px;height:26px}
