@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '8ba360d839';
+  var BUILD = '1b56622a4e';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3939,6 +3939,26 @@
         '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' +
         '</span><span class="v-time">0:00</span></div></div></div>';
   }
+  var voiceDurCache = {};
+  function hydrateVoiceTimes() {
+    var list = document.querySelectorAll('.voice');
+    for (var i = 0; i < list.length; i++) {
+      (function (v) {
+        var src = v.getAttribute('data-src') || '';
+        var t = v.querySelector('.v-time');
+        if (!t) return;
+        if (voiceDurCache[src]) { t.textContent = fmtDur(voiceDurCache[src]); return; }
+        var a = new Audio();
+        a.preload = 'metadata';
+        a.src = src;
+        a.addEventListener('loadedmetadata', function () {
+          if (!isFinite(a.duration)) return;
+          voiceDurCache[src] = a.duration;
+          if (!v.classList.contains('playing')) t.textContent = fmtDur(a.duration);
+        });
+      })(list[i]);
+    }
+  }
   function fmtDur(sec) {
     sec = Math.max(0, Math.round(sec || 0));
     return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
@@ -5059,6 +5079,7 @@
     var open = $$('#view details[open]').map(function (d) { return d.id; }).filter(Boolean);
     var el = $('#view');
     el.innerHTML = view === 'plan' ? planHTML() : view === 'recovery' ? recoveryHTML() : view === 'stages' ? stagesHTML() : view === 'quiz' ? quizHTML() : view === 'rank' ? rankHTML() : view === 'assistant' ? assistantHTML() : view === 'rules' ? rulesHTML() : view === 'about' ? aboutHTML() : view === 'profile' ? profileHTML() : view === 'admin' ? adminHTML() : view === 'chat' ? chatHTML() : matHTML();
+    hydrateVoiceTimes();
     open.forEach(function (id) { var d = document.getElementById(id); if (d) d.open = true; });
     $$('.tab').forEach(function (t) {
       if (t.getAttribute('data-view') === view) t.setAttribute('aria-current', 'page');
