@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '6e952b2933';
+  var BUILD = '5801b3726a';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2257,7 +2257,7 @@
       chat = [{
         who: 'bot',
         text: 'أهلاً! أنا نورو 🌟\nاسألني عن أي حاجة في المنهج، أو عن خطتك، أو خلّيني أختبرك.\nمش عارف تبدأ بإيه؟ دوس على أي مثال تحت.',
-        chips: ['أذاكر إيه النهاردة؟', 'إزاي أجيب نقاط؟', 'اشرحلي البلاغة', 'اختبرني في الفيزياء']
+        chips: []
       }];
     }
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2 class="bothead">' + botAvatar(28) + '<span>نورو</span></h2><span class="muted">مساعدك الدراسي</span></div>';
