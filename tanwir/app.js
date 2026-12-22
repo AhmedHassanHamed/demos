@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '8eff62dae7';
+  var BUILD = '1fa80f42fd';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3587,7 +3587,7 @@
       });
       if (notRead.length) {
         inner += '<div class="info-sub">لسه مفتحوهاش (' + notRead.length + ')</div><div class="info-list dim">' +
-          notRead.map(function (u) { return '<div class="info-row"><b>' + esc(u.display || u.username) + '</b><span>—</span></div>'; }).join('') + '</div>';
+          notRead.map(function (u) { return '<div class="info-row"><b>' + esc(u.display || u.username) + '</b></div>'; }).join('') + '</div>';
       }
     }
     inner += '<button class="mm-item ghost" type="button" data-act="mmClose">إغلاق</button>';

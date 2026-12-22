@@ -1494,6 +1494,7 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 .info-row:last-child{border-bottom:0}
 .info-row b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .info-row span{color:var(--muted);font-size:.78rem;flex:0 0 auto}
-.info-list{max-height:38vh;overflow:auto}
+.info-list{max-height:26vh;overflow:auto}
+.msg-menu .mm-sheet{max-height:82vh;overflow:auto}
 .info-list.dim{opacity:.72}
 .info-sub{margin:10px 0 2px;font-size:.78rem;font-weight:700;color:var(--muted)}
