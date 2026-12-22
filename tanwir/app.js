@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '03d722f3ad';
+  var BUILD = 'a9b95e1e15';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3273,7 +3273,12 @@
       return '<button type="button" class="rx' + (r.mine ? ' on' : '') + '" data-act="reactPick" data-kind="' + kind + '" data-id="' + m.id + '" data-emoji="' + r.e + '">' + r.e + '<b>' + r.n + '</b></button>';
     }).join('');
     return '<div class="rx-row">' + chips +
-      '<button type="button" class="rx-add" data-act="reactOpen" data-kind="' + kind + '" data-id="' + m.id + '" aria-label="علّق على الرسالة">😊+</button></div>';
+      '<button type="button" class="rx-add" data-act="reactOpen" data-kind="' + kind + '" data-id="' + m.id + '" aria-label="علّق على الرسالة">' +
+        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="8.4"></circle><path d="M8.8 14.3a4 4 0 0 0 6.4 0"></path>' +
+        '<circle cx="9.3" cy="9.9" r=".85" fill="currentColor" stroke="none"></circle>' +
+        '<circle cx="14.7" cy="9.9" r=".85" fill="currentColor" stroke="none"></circle></svg>' +
+        '<span aria-hidden="true">+</span></button></div>';
   }
 
   /* ============ قائمة الرسالة بالضغط المطوّل ============ */
