@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'b7b42a217b';
+  var BUILD = '686a220cad';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3200,10 +3200,75 @@
       '<button type="button" class="rx-add" data-act="reactOpen" data-kind="' + kind + '" data-id="' + m.id + '" aria-label="علّق على الرسالة">😊+</button></div>';
   }
 
+  /* ============ قائمة الرسالة بالضغط المطوّل ============ */
+  var msgPress = null, msgTarget = null;
+
+  function closeMsgMenu() {
+    var m = document.getElementById('msgMenu');
+    if (m) m.remove();
+  }
+
+  function openMsgMenu(row) {
+    var id = parseInt(row.getAttribute('data-id'), 10);
+    var kind = row.getAttribute('data-kind') || 'chat';
+    var pEl = row.querySelector('.bubble-in p');
+    var text = pEl ? pEl.textContent : '';
+    var mine = row.classList.contains('mine');
+    var staff = me && isStaff(me);
+    if (!id) return;
+    msgTarget = { id: id, kind: kind, text: text, mine: mine };
+    var items = '';
+    if (text) items += '<button class="mm-item" type="button" data-act="mmCopy">نسخ</button>';
+    items += '<button class="mm-item" type="button" data-act="mmFwd">مشاركة</button>';
+    if (mine && text) items += '<button class="mm-item" type="button" data-act="mmEdit">تعديل</button>';
+    if (mine || (kind === 'chat' && staff)) {
+      items += '<button class="mm-item danger" type="button" data-act="mmDel">' + (mine ? 'حذف' : 'حذف للجميع') + '</button>';
+    }
+    closeMsgMenu();
+    var el = document.createElement('div');
+    el.id = 'msgMenu';
+    el.className = 'msg-menu';
+    el.innerHTML = '<div class="mm-sheet">' + items + '<button class="mm-item ghost" type="button" data-act="mmClose">إلغاء</button></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) { if (e.target === el) closeMsgMenu(); });
+  }
+
+  function openForwardSheet() {
+    var t = msgTarget;
+    if (!t) return;
+    var threads = (chat.threads || []).slice(0, 12);
+    var html = '<button class="mm-item" type="button" data-act="mmFwdGo" data-target="public">الشات العام</button>';
+    threads.forEach(function (th) {
+      if (!th.peer || th.peer === (me && me.username)) return;
+      html += '<button class="mm-item" type="button" data-act="mmFwdGo" data-target="dm:' + esc(th.peer) + '">' + esc(th.display || th.peer) + '</button>';
+    });
+    closeMsgMenu();
+    var el = document.createElement('div');
+    el.id = 'msgMenu';
+    el.className = 'msg-menu';
+    el.innerHTML = '<div class="mm-sheet"><div class="mm-head">تبعت الرسالة فين؟</div>' + html +
+      '<button class="mm-item ghost" type="button" data-act="mmClose">إلغاء</button></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) { if (e.target === el) closeMsgMenu(); });
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    var row = e.target && e.target.closest ? e.target.closest('.chat-msg') : null;
+    if (!row) return;
+    if (msgPress) clearTimeout(msgPress);
+    msgPress = setTimeout(function () { msgPress = null; openMsgMenu(row); }, 480);
+  }, true);
+  document.addEventListener('pointerup', function () { if (msgPress) { clearTimeout(msgPress); msgPress = null; } }, true);
+  document.addEventListener('pointermove', function () { if (msgPress) { clearTimeout(msgPress); msgPress = null; } }, true);
+  document.addEventListener('contextmenu', function (e) {
+    var row = e.target && e.target.closest ? e.target.closest('.chat-msg') : null;
+    if (row) { e.preventDefault(); openMsgMenu(row); }
+  });
+
   function chatRow(m) {
     var staff = me && isStaff(me);
     var mine = me && m.username === me.username;
-    return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '">' +
+    return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="chat">' +
       avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm') +
       '<div class="cm-body"><div class="cm-top"><b>' + esc(m.display_name) + '</b>' + roleBadge(m.role) +
       (staff ? '<button class="cm-del" type="button" data-act="chatDel" data-id="' + m.id + '" aria-label="حذف الرسالة" title="حذف الرسالة">' +
@@ -3211,7 +3276,7 @@
       '</div>' +
       '<div class="bubble"><div class="bubble-in">' + attachHTML(m) +
       (m.body ? '<p dir="auto">' + esc(m.body) + '</p>' : '') +
-      '<span class="cm-time">' + timeOf(m.created_at) + '</span></div></div>' +
+      '<span class="cm-time">' + timeOf(m.created_at) + (m.edited_at ? ' · اتعدلت' : '') + '</span></div></div>' +
       reactionsHTML(m, 'chat') + '</div></div>';
   }
 
@@ -3378,13 +3443,13 @@
     var mine = m.f === (me && me.username);
     var av = mine ? ((me && me.avatar_url) || '') : (m.avatar_url || chat.peerAvatar || '');
     var avName = mine ? ((me && me.display_name) || 'أنا') : (chat.peerDisplay || chat.peer);
-    return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '">' +
+    return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="dm">' +
       avatarHTML({ display_name: avName, avatar_url: av }, 'av sm') +
       '<div class="cm-body"><div class="cm-top">' +
       '<b>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer) + ownerNameBadge(chat.peer)) + '</b></div>' +
       '<div class="bubble"><div class="bubble-in">' + attachHTML(m) +
       (m.b ? '<p dir="auto">' + esc(m.b) + '</p>' : '') +
-      '<span class="cm-time">' + timeOf(m.at) + '</span></div></div>' +
+      '<span class="cm-time">' + timeOf(m.at) + (m.edited_at ? ' · اتعدلت' : '') + '</span></div></div>' +
       reactionsHTML(m, 'dm') + '</div></div>';
   }
 
@@ -4797,6 +4862,67 @@
       Promise.resolve(call).then(function (r) {
         if (!r || r.error) { if (rkind === 'dm') loadDm(0); else fetchChat(true); }
       });
+      return;
+    }
+    if (act === 'mmClose') { closeMsgMenu(); return; }
+    if (act === 'mmCopy') {
+      var tx = (msgTarget && msgTarget.text) || '';
+      closeMsgMenu();
+      if (!tx) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(function () { toast('اتنسخت'); }).catch(function () { toast('مش قادر أنسخ'); });
+      else toast('النسخ مش متاح على المتصفح ده');
+      return;
+    }
+    if (act === 'mmEdit') {
+      var tgt = msgTarget;
+      closeMsgMenu();
+      if (!tgt) return;
+      var newText = prompt('عدّل رسالتك:', tgt.text || '');
+      if (newText == null) return;
+      newText = String(newText).trim();
+      if (!newText) { toast('الرسالة مش فاضية'); return; }
+      var done = function (r) {
+        if (!r || r.error) { toast('مش قادر أعدّل'); return; }
+        toast('الرسالة اتعدلت');
+        if (tgt.kind === 'dm') { chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false; loadDm(0); }
+        else { chat.lastId = 0; fetchChat(true); }
+      };
+      if (tgt.kind === 'dm') db().dmEdit(tgt.id, newText).then(done);
+      else db().chatEdit(tgt.id, newText).then(done);
+      return;
+    }
+    if (act === 'mmDel') {
+      var dt = msgTarget;
+      closeMsgMenu();
+      if (!dt) return;
+      if (!confirm(dt.mine ? 'تحذف الرسالة؟' : 'تحذف رسالة ' + 'العضو للجميع؟')) return;
+      var after = function (r) {
+        if (!r || r.error) { toast(r && r.error === 'not_allowed' ? 'مش مسموح' : 'مش قادر أحذف'); return; }
+        toast('الرسالة اتحذفت');
+        if (dt.kind === 'dm') { chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false; loadDm(0); }
+        else { chat.items = (chat.items || []).filter(function (m) { return m.id !== dt.id; }); chat.lastId = 0; fetchChat(true); }
+      };
+      if (dt.kind === 'dm') db().dmDelete(dt.id).then(after);
+      else db().chatDeleteMine(dt.id).then(after);
+      return;
+    }
+    if (act === 'mmFwd') { openForwardSheet(); return; }
+    if (act === 'mmFwdGo') {
+      var ft = msgTarget, target = b.getAttribute('data-target') || 'public';
+      closeMsgMenu();
+      if (!ft) return;
+      var fin = function (r) {
+        if (!r || r.error) { toast(r && r.error === 'no_user' ? 'مفيش حساب بالاسم ده' : 'مش قادر أبعت'); return; }
+        toast('اتبعتت');
+        if (target === 'public') { chat.lastId = 0; fetchChat(true); }
+        else { chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false; if (view === 'chat' && chat.peer === target.slice(3)) loadDm(0); }
+      };
+      if (ft.kind === 'chat') db().chatForward(ft.id, target).then(fin);
+      else {
+        /* تحويل رسالة خاصة: نبعتها كنص جديد */
+        var to = target === 'public' ? null : target.slice(3);
+        if (to) db().dmSend(to, ft.text || '').then(fin); else db().chatSend(ft.text || '').then(fin);
+      }
       return;
     }
     if (act === 'chatDel') {
