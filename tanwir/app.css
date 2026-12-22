@@ -309,6 +309,8 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 10px 24px -14px color-mix(in srgb, var(--accent) 90%, transparent)}
 [data-theme="dark"] .btn.primary{color:#2A1518}
+[data-theme="dark"] .star-btn{color:#8A737C}
+[data-theme="dark"] .star-btn.on{color:var(--gold)}
 .btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
 .btn.ghost{background:transparent;border-color:var(--line)}
 .btn.danger{color:var(--danger);border-color:color-mix(in srgb, var(--danger) 35%, transparent);background:transparent}
@@ -1176,6 +1178,17 @@ input.date-one:invalid{color:var(--muted)}
 .dmtick{width:15px;height:15px;vertical-align:-3px;margin-inline-start:4px;opacity:.55;flex:none}
 .dmtick.del{opacity:.8}
 .dmtick.read{opacity:1;color:#2E7D5B}
+.poll{margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.poll-q{font-weight:700;font-size:.92rem;margin-bottom:8px}
+.poll-opt{position:relative;display:flex;align-items:center;gap:8px;width:100%;text-align:start;border:1px solid var(--line);background:none;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;overflow:hidden;font:inherit;color:inherit}
+.poll-opt.on{border-color:var(--accent)}
+.poll-fill{position:absolute;inset-inline-start:0;top:0;bottom:0;background:var(--accent-soft);opacity:.85;z-index:0}
+.poll-txt{position:relative;z-index:1;flex:1;font-size:.85rem}
+.poll-pct{position:relative;z-index:1;font-size:.8rem;color:var(--muted)}
+.poll-foot{font-size:.72rem;color:var(--muted);margin-top:2px}
+.linkish{border:0;background:none;color:var(--accent);font:inherit;font-size:.72rem;cursor:pointer;padding:0;text-decoration:underline}
+.poll-in{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 10px;margin-bottom:8px;font:inherit;font-size:.9rem;color:inherit}
+.poll-sheet{max-height:80vh;overflow:auto}
 .bic{vertical-align:-2px;margin-inline-start:3px;opacity:.95;flex:none}
 .pub-bic{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;border:1px solid var(--line);background:var(--surface)}
 .pub-badges{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px}
