@@ -1175,6 +1175,7 @@ input.date-one:invalid{color:var(--muted)}
 .rx{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:1px 6px;font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
 .rx b{font-size:.68rem;color:var(--muted)}
 .rx.on{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, transparent)}
+.readcnt{font-size:.66rem;color:var(--muted);margin-inline-start:3px}
 .dmtick{width:15px;height:15px;vertical-align:-3px;margin-inline-start:4px;opacity:.55;flex:none}
 .dmtick.del{opacity:.8}
 .dmtick.read{opacity:1;color:#2E7D5B}
