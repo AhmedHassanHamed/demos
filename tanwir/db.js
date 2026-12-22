@@ -478,6 +478,15 @@
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_dm_mark', { p_token: api.session.token, p_peer: peer });
     },
+    supportList: function () {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_support_list', { p_token: api.session.token });
+    },
+    supportSet: function (student, status) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_support_set', { p_token: api.session.token, p_student: student, p_status: status });
+    },
+
     typingSet: function (scope) {
       if (!api.session) return Promise.resolve({ ok: false });
       return rpc('tanwir_typing_set', { p_token: api.session.token, p_scope: scope || 'public' });
