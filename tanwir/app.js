@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'f8b3d0b966';
+  var BUILD = 'cd3efba9f0';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2490,6 +2490,9 @@
         ['hanafi', 'shafii', 'maliki', 'hanbali'].map(function (m) {
           return '<button type="button" class="chip-btn' + (madhabKey() === m ? ' on' : '') + '" data-act="madhabSet" data-m="' + m + '">' + MADHAB_NAME[m] + '</button>';
         }).join('') + '</div><p class="tiny">مذهبك بيظهر الأول في المواد والمراحل، والباقي متاح برضه.</p></div>' +
+        '<div class="field" style="margin-top:12px"><label>صوت الإشعار</label><div class="row">' +
+        '<button type="button" class="chip-btn' + (sndOn() ? ' on' : '') + '" data-act="sndToggle">' + (sndOn() ? 'مفعّل' : 'مكتوم') + '</button>' +
+        '</div><p class="tiny">نغمة قصيرة لما تيجي رسالة جديدة في الشات العام أو الخاص. مبتشتغلش غير بعد ما تلمس الصفحة.</p></div>' +
         (isTeamAcct(me)
           ? '<div class="note" style="margin-top:12px"><div><b>' + (isOwner(me) ? 'حساب المالك' : 'حساب من فريق المنصة') + '</b><span>مفيش نقاط ولا مستويات ولا شارات على حسابات الفريق والإشراف، ومش بتظهر في الترتيب ولا في إحصائيات الطلبة. كل الصلاحيات مفتوحة من لوحة التحكم.</span></div></div>'
           : '<div class="me-grid">' +
@@ -3385,17 +3388,57 @@
   }
 
   /* ===== عدّاد غير المقروء + شارة الهيدر ===== */
+  /* ===== صوت الإشعار ===== */
+  var SND_KEY = 'tanwir.sound';
+  function sndOn() {
+    try { var v = localStorage.getItem(SND_KEY); return v === null ? true : v === '1'; } catch (e) { return true; }
+  }
+  function sndSet(v) { try { localStorage.setItem(SND_KEY, v ? '1' : '0'); } catch (e) {} }
+  var sndCtx = null, sndArmed = false, sndLast = 0;
+  function sndArm() {
+    if (sndArmed) return;
+    sndArmed = true;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) sndCtx = new AC();
+      if (sndCtx && sndCtx.state === 'suspended') sndCtx.resume();
+    } catch (e) { sndCtx = null; }
+  }
+  function sndPing() {
+    if (!sndOn() || !sndCtx) return;
+    var now = Date.now();
+    if (now - sndLast < 1500) return;
+    sndLast = now;
+    try {
+      if (sndCtx.state === 'suspended') sndCtx.resume();
+      var t0 = sndCtx.currentTime;
+      [[880, 0], [1180, 0.12]].forEach(function (p) {
+        var o = sndCtx.createOscillator(), g = sndCtx.createGain();
+        o.type = 'sine'; o.frequency.value = p[0];
+        g.gain.setValueAtTime(0.0001, t0 + p[1]);
+        g.gain.exponentialRampToValueAtTime(0.11, t0 + p[1] + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + p[1] + 0.16);
+        o.connect(g); g.connect(sndCtx.destination);
+        o.start(t0 + p[1]); o.stop(t0 + p[1] + 0.18);
+      });
+    } catch (e) {}
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, sndArm, { once: true, passive: true });
+  });
+
   function loadUnread() {
     if (!db() || !db().dmUnread || !window.TanwirDB || !window.TanwirDB.session) return;
     db().dmUnread().then(function (rows) {
       var map = {}, total = 0;
       (rows || []).forEach(function (r) { if (r && r.peer) { map[r.peer] = r.n || 0; total += r.n || 0; } });
+      if (total > (chat.dmUnreadTotal || 0)) sndPing();
       chat.unread = map; chat.dmUnreadTotal = total;
       paintUnread();
     }).catch(function () {});
     /* الشات العام: عدد الرسايل اللي بعد آخر رسالة شافها الطالب (محفوظ على السيرفر) */
     if (db().chatUnread) db().chatUnread().then(function (r) {
-      if (r && typeof r.n === 'number') { chat.pubUnread = r.n; if (r.last_id) chat.pubLast = r.last_id; }
+      if (r && typeof r.n === 'number') { if (r.n > (chat.pubUnread || 0)) sndPing(); chat.pubUnread = r.n; if (r.last_id) chat.pubLast = r.last_id; }
       paintUnread();
       if (view === 'chat') paintPubBadge();
     }).catch(function () {});
@@ -5287,6 +5330,7 @@
       return;
     }
     if (act === 'goProfile') { go('profile'); return; }
+    if (act === 'sndToggle') { sndSet(!sndOn()); if (sndOn()) { sndArm(); sndPing(); } render(); toast(sndOn() ? 'صوت الإشعار اتفعّل' : 'صوت الإشعار اتكتم'); return; }
     if (act === 'goChat') { go('chat'); return; }
     if (act === 'openDm') {
       chat.peer = b.getAttribute('data-u');
