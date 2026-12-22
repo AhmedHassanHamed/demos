@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '8b19d03bdf';
+  var BUILD = '6020765759';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4182,7 +4182,11 @@
       if (view !== 'chat') { stopChatPoll(); return; }
       if (document.hidden) return;
       if (chatTyping()) return;
-      loadUnread();
+      chat.tickN = (chat.tickN || 0) + 1;
+      /* عدّاد "غير المقروء" وقايمة المحادثات مش محتاجين نفس سرعة الرسايل نفسها —
+         كل دورتين (٨ ثواني) كفاية، وده بيقلل نداءات السيرفر للنص تقريبًا */
+      var _slow = chat.tickN % 2 === 0;
+      if (_slow) loadUnread();
   /* عدّاد الرسايل الجديدة بيتحدث في الخلفية على أي شاشة، وكل ما الطالب يرجع للتاب */
   setInterval(function () { if (!document.hidden && window.TanwirDB && window.TanwirDB.session) loadUnread(); }, 25000);
   document.addEventListener('visibilitychange', function () {
@@ -4194,8 +4198,8 @@
       else fetchChat(true);
     }
   });
-      if (chat.peer) { loadDm(chat.dmLast); if (db() && db().dmMark) db().dmMark(chat.peer); }
-      else { chat.tickN = (chat.tickN || 0) + 1; fetchChat(chat.tickN % 8 === 0); loadThreads(); }
+      if (chat.peer) { loadDm(chat.dmLast); if (_slow && db() && db().dmMark) db().dmMark(chat.peer); }
+      else { fetchChat(chat.tickN % 8 === 0); if (_slow) loadThreads(); }
       paintTyping();
     }, 4000);
   }
