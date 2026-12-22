@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '6e310f7f48';
+  var BUILD = '503fdc647c';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1384,10 +1384,17 @@
   }
 
   function matHTML() {
+    if (!matsFetched) loadMaterialsInto();
     var list = (state.materials || []).slice().sort(function (a, b) { return b.at - a.at; });
-    if (matFilter !== 'all') list = list.filter(function (m) { return m.sid === matFilter; });
-    var matTotal = (state.materials || []).length + remoteMaterials().length;
-    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>الملخصات والمذكرات</h2><span class="muted">' + matTotal + ' ' + ar(matTotal, 'عنصر', 'عنصرين', 'عناصر', 'عنصرًا') + '</span></div>';
+    var rlist = remoteMatList().sort(function (a, b) { return b.at - a.at; });
+    if (matFilter !== 'all') {
+      var selSub = subjectById(matFilter), selName = selSub ? normAr(selSub.name) : '';
+      list = list.filter(function (m) { return m.sid === matFilter; });
+      rlist = rlist.filter(function (m) { return selName && normAr(m.subjName) === selName; });
+    }
+    list = list.concat(rlist);
+    var matTotal = list.length;
+    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>الملخصات والمذكرات</h2><span class="muted">' + (matTotal ? matTotal + ' ' + ar(matTotal, 'عنصر', 'عنصرين', 'عناصر', 'عنصرًا') : 'لسه فاضي') + '</span></div>';
 
     var subs = state.subjects;
     if (subs.length) {
@@ -1408,13 +1415,15 @@
       html += '<div class="mat-list stagger">' + list.map(function (m) {
         var sub = subjectById(m.sid);
         var t = m.type || 'note';
+        var label = m.remote ? (m.subjName || 'عام') : (sub ? sub.name : 'عام');
+        if (m.chapter) label += ' · ' + m.chapter;
         return '<div class="mat"><span class="micon">' +
           '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 3.8h7.6L19 9.2v11a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8V5.6A1.8 1.8 0 0 1 6 3.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.3 3.9v5.4h5.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' +
-          '</span><span class="mbody"><b>' + esc(m.title) + '</b><small>' + esc(sub ? sub.name : 'عام') + ' · <span class="tag ' + (t === 'video' ? 'video' : t === 'exam' ? 'exam' : '') + '">' + (TYPES[t] || 'ملخص') + '</span></small></span>' +
+          '</span><span class="mbody"><b>' + esc(m.title) + '</b><small>' + esc(label) + ' · <span class="tag ' + (t === 'video' ? 'video' : t === 'exam' ? 'exam' : '') + '">' + (TYPES[t] || 'ملخص') + '</span></small></span>' +
           '<span class="mact"><a href="' + esc(m.url) + '" target="_blank" rel="noopener" aria-label="فتح">' +
           '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V8a1.5 1.5 0 0 1 1.5-1.5H10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>' +
-          '<button type="button" data-act="delMat" data-id="' + m.id + '" aria-label="حذف">' +
-          '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 7h14M9.5 7V5.2h5V7M7 7l.8 12.2a1.5 1.5 0 0 0 1.5 1.3h5.4a1.5 1.5 0 0 0 1.5-1.3L17 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></div>';
+          (m.remote ? '' : '<button type="button" data-act="delMat" data-id="' + m.id + '" aria-label="حذف">' +
+          '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 7h14M9.5 7V5.2h5V7M7 7l.8 12.2a1.5 1.5 0 0 0 1.5 1.3h5.4a1.5 1.5 0 0 0 1.5-1.3L17 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>') + '</span></div>';
       }).join('') + '</div>';
     }
 
@@ -1802,6 +1811,28 @@
     return ((window.__content && window.__content.materials) || []).filter(function (m) {
       return !isHiddenSubject(m.subject) && contentAllowed(m.subject);
     });
+  }
+  function remoteMatList() {
+    return remoteMaterials().map(function (m) {
+      return {
+        id: 'r:' + m.id, title: m.title, url: m.url, sid: '', subjName: m.subject || '',
+        chapter: m.chapter || '', type: m.type || 'note', at: m.at || 0, remote: true
+      };
+    });
+  }
+  var matsFetched = false;
+  function loadMaterialsInto(force) {
+    if (matsFetched && !force) return;
+    if (!window.TanwirDB || !TanwirDB.materialsPublic) return;
+    matsFetched = true;
+    TanwirDB.materialsPublic().then(function (r) {
+      if (r && !r.error && Object.prototype.toString.call(r) === '[object Array]') {
+        window.__content = window.__content || {};
+        window.__content.materials = r;
+        if (window.__content.questions) writeContentCache(window.__content);
+        if (view === 'materials' || view === 'quiz' || view === 'assistant') render();
+      } else { matsFetched = false; }
+    }).catch(function () { matsFetched = false; });
   }
   function remoteQuestions() {
     return ((window.__content && window.__content.questions) || []).map(function (q) {
@@ -3033,6 +3064,7 @@
         }
       }).catch(function () {});
     };
+    loadMaterialsInto();
     /* لو فيه نسخة محفوظة حديثة: منجيبش المحتوى تاني على طول، وبنحدّثه في وقت فراغ المتصفح */
     if (cached && cacheAge() < 120000) return;
     if (cached) {
