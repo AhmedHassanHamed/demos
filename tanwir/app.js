@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '773df453fa';
+  var BUILD = '2fcece98e5';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -6192,16 +6192,23 @@
   refreshMe();
   initDepth();
   refreshContent();
-  loadHidden();
-  loadBranchMap();
   loadUnread();
-  (function loadRules() {
-    if (!db()) return;
-    db().configGet('rules').then(function (r) { if (r && !r.offline && !r.error) window.__rules = r; });
-  })();
-  (function loadExams() {
-    if (!db()) return;
-    db().exams().then(function (r) { if (r && !r.offline && !r.error) { window.__exams = r; if (view === 'quiz') render(); } });
+  /* باقي الطلبات بعد أول رسم — عشان الصفحة تظهر أسرع */
+  (function afterPaint() {
+    var run = function () {
+      try { loadHidden(); } catch (e) {}
+      try { loadBranchMap(); } catch (e) {}
+      (function loadRules() {
+        if (!db()) return;
+        db().configGet('rules').then(function (r) { if (r && !r.offline && !r.error) window.__rules = r; }).catch(function () {});
+      })();
+      (function loadExams() {
+        if (!db()) return;
+        db().exams().then(function (r) { if (r && !r.offline && !r.error) { window.__exams = r; if (view === 'quiz') render(); } }).catch(function () {});
+      })();
+    };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 400);
   })();
 
   /* ============ ستايلات الشات والصور + زرار الشات ============ */
