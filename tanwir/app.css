@@ -1282,3 +1282,5 @@ input.date-one:invalid{color:var(--muted)}
 .mm-item+.mm-item{border-top:1px solid rgba(0,0,0,.06)}
 .mm-item.ghost{justify-content:center;font-weight:600;font-size:.9rem;color:var(--ink-2,#6b6b6b);border-top:1px solid rgba(0,0,0,.08);margin-top:2px}
 .asst-file{display:inline-block;background:rgba(110,31,46,.08);border-radius:10px;padding:4px 8px;font-size:.8rem;margin-bottom:4px}
+.mm-edit{width:100%;box-sizing:border-box;border:1px solid rgba(0,0,0,.14);border-radius:12px;padding:10px 12px;font:inherit;font-size:.95rem;resize:vertical;min-height:76px;margin:6px 0 10px;background:#fff}
+.mm-row{display:flex;gap:8px;justify-content:flex-start}
