@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'ee21cace3a';
+  var BUILD = '52b2dfe273';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2208,7 +2208,7 @@
         (bot ? '<span class="who" aria-hidden="true">' + botAvatar(26, m.typing) + '</span>' : '') +
         '<div class="bubble">' + (m.typing ? '<span class="typing"><i></i><i></i><i></i></span>' : (
           (m.reply ? '<div class="qt"><b>' + esc(m.reply.name || 'رسالة') + '</b><span>' + esc(m.reply.snippet || 'رسالة') + '</span></div>' : '') +
-          (m.voice ? '<div class="att-voice"><audio controls preload="metadata" src="' + esc(m.voice) + '"></audio></div>' : '') +
+          (m.voice ? voiceBubbleHTML(m.voice, 0) : '') +
           ((m.file ? '<span class="asst-file">' + (m.file.image ? '🖼️' : '📄') + ' ' + esc(m.file.name) + '</span>' : '') + botText(m.text || '')))) +
         (m.link ? '<a class="mlink" href="' + esc(m.link) + '" target="_blank" rel="noopener">افتح اللينك</a>' : '') + '</div>' +
         (function () {
@@ -3206,7 +3206,7 @@
   function attachHTML(m) {
     if (!m || !m.file_path) return '';
     if (/^audio\//.test(m.file_type || '')) {
-      return '<div class="att-voice"><audio controls preload="metadata" src="' + esc(fileUrl(m)) + '"></audio></div>';
+      return voiceBubbleHTML(fileUrl(m), m.file_size);
     }
     var isImg = /^image\//.test(m.file_type || '');
     if (isImg) {
@@ -3323,6 +3323,29 @@
   document.addEventListener('pointermove', function () { if (msgPress) { clearTimeout(msgPress); msgPress = null; } }, true);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeMsgMenu();
+  });
+
+  function seekVoice(host, clientX) {
+    var wave = host.querySelector('.v-wave');
+    if (!wave) return;
+    var r = wave.getBoundingClientRect();
+    var p = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+    if (voicePlaying !== host || !voiceAudio || !voiceAudio.duration) {
+      var src = host.getAttribute('data-src');
+      if (voiceAudio) { try { voiceAudio.pause(); } catch (e) {} }
+      voiceAudio = new Audio(src); voicePlaying = host;
+    }
+    host.setAttribute('data-p', String(p));
+    paintVoice(host);
+    try { voiceAudio.currentTime = p * (voiceAudio.duration || 0); } catch (e) {}
+    if (voiceAudio.paused) vToggle(host.querySelector('.v-play'));
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var wave = e.target && e.target.closest ? e.target.closest('.v-wave') : null;
+    if (!wave) return;
+    var host = wave.closest('.voice');
+    if (!host) return;
+    seekVoice(host, e.clientX);
   });
 
   document.addEventListener('contextmenu', function (e) {
@@ -3856,7 +3879,104 @@
   }
 
   /* ============ الرسايل الصوتية ============ */
-  var rec = { mr: null, chunks: [], kind: null, t0: 0, tick: null, stream: null };
+  var rec = { mr: null, chunks: [], kind: null, t0: 0, tick: null, stream: null, sent: false, meter: null, audioCtx: null };
+
+  function startLevelMeter(st) {
+    stopLevelMeter();
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      rec.audioCtx = new AC();
+      var src = rec.audioCtx.createMediaStreamSource(st);
+      var an = rec.audioCtx.createAnalyser();
+      an.fftSize = 256;
+      src.connect(an);
+      rec.meter = an;
+      var data = new Uint8Array(an.frequencyBinCount);
+      var host = document.querySelector('.rec-level');
+      rec.tick2 = setInterval(function () {
+        if (!rec.meter || !host) return;
+        rec.meter.getByteTimeDomainData(data);
+        var sum = 0;
+        for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
+        var rms = Math.sqrt(sum / data.length);
+        var lvl = Math.max(6, Math.min(100, Math.round(rms * 320)));
+        host.style.setProperty('--lv', lvl + '%');
+      }, 120);
+    } catch (e) {}
+  }
+  function stopLevelMeter() {
+    if (rec.tick2) { clearInterval(rec.tick2); rec.tick2 = null; }
+    if (rec.audioCtx) { try { rec.audioCtx.close(); } catch (e) {} rec.audioCtx = null; }
+    rec.meter = null;
+  }
+
+  /* مشغل صوت زي واتساب: موجة + مدة + تشغيل/إيقاف + شريط تقدم */
+  var voicePeaks = {};
+  var voiceAudio = null, voicePlaying = null;
+  function voiceBars(seed, n) {
+    var out = [], x = 0;
+    for (var i = 0; i < (seed || '').length; i++) x = (x * 31 + seed.charCodeAt(i)) % 100000;
+    for (var k = 0; k < n; k++) {
+      x = (x * 9301 + 49297) % 233280;
+      var r = x / 233280;
+      out.push(Math.round(24 + r * 70));
+    }
+    return out;
+  }
+  function voiceBubbleHTML(url, size) {
+    var bars = voiceBars(String(url || ''), 30);
+    var barsHTML = bars.map(function (h) { return '<i style="height:' + h + '%"></i>'; }).join('');
+    return '<div class="voice" data-src="' + esc(url) + '" data-p="0">' +
+      '<button type="button" class="v-play" data-act="vToggle" aria-label="تشغيل الرسالة الصوتية">' +
+        '<svg class="v-ic-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>' +
+        '<svg class="v-ic-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="7" y="5.5" width="3.4" height="13" rx="1" fill="currentColor"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1" fill="currentColor"/></svg>' +
+      '</button>' +
+      '<div class="v-body"><div class="v-wave">' +
+        '<div class="v-bars v-base">' + barsHTML + '</div>' +
+        '<div class="v-bars v-fill">' + barsHTML + '</div>' +
+      '</div><div class="v-meta"><span class="v-mic" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' +
+        '</span><span class="v-time">0:00</span></div></div></div>';
+  }
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+  }
+  function paintVoice(el) {
+    if (!el) return;
+    var p = parseFloat(el.getAttribute('data-p') || '0');
+    var fill = el.querySelector('.v-fill');
+    if (fill) fill.style.width = Math.max(0, Math.min(100, p * 100)) + '%';
+  }
+  function vToggle(btn) {
+    var host = btn.closest('.voice');
+    if (!host) return;
+    var src = host.getAttribute('data-src');
+    if (voicePlaying === host && voiceAudio && !voiceAudio.paused) { voiceAudio.pause(); return; }
+    if (voiceAudio) { try { voiceAudio.pause(); } catch (e) {} }
+    if (voicePlaying && voicePlaying !== host) { voicePlaying.classList.remove('playing'); voicePlaying.setAttribute('data-p', '0'); paintVoice(voicePlaying); }
+    voiceAudio = new Audio(src);
+    voicePlaying = host;
+    host.classList.add('playing');
+    var tEl = host.querySelector('.v-time');
+    voiceAudio.addEventListener('loadedmetadata', function () {
+      if (tEl && isFinite(voiceAudio.duration)) tEl.textContent = fmtDur(voiceAudio.duration);
+    });
+    voiceAudio.addEventListener('timeupdate', function () {
+      if (!voiceAudio.duration) return;
+      var p = voiceAudio.currentTime / voiceAudio.duration;
+      host.setAttribute('data-p', String(p));
+      paintVoice(host);
+      if (tEl) tEl.textContent = fmtDur(voiceAudio.currentTime) + ' / ' + fmtDur(voiceAudio.duration);
+    });
+    voiceAudio.addEventListener('ended', function () {
+      host.classList.remove('playing');
+      host.setAttribute('data-p', '0'); paintVoice(host);
+      if (tEl) tEl.textContent = fmtDur(voiceAudio.duration);
+    });
+    voiceAudio.play().catch(function () { toast('مش قادر أشغّل الصوت'); });
+  }
   function recBar() {
     var b = document.getElementById('recBar');
     if (!b) {
@@ -3864,6 +3984,7 @@
       b.id = 'recBar';
       b.className = 'rec-bar';
       b.innerHTML = '<span class="rec-dot"></span><span class="rec-lbl">جاري التسجيل</span><span id="recTime">0:00</span>' +
+        '<span class="rec-level" aria-hidden="true"><i></i></span>' +
         '<button type="button" class="btn sm ghost" data-act="voiceCancel">إلغاء</button>' +
         '<button type="button" class="btn sm primary" data-act="voiceSend">إرسال</button>';
       document.body.appendChild(b);
@@ -3909,24 +4030,43 @@
     }
     var b0 = document.getElementById('recBar');
     if (b0) b0.style.display = 'none';
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (st) {
       rec.stream = st;
-      var mr = new MediaRecorder(st);
-      rec.mr = mr; rec.chunks = []; rec.kind = kind; rec.t0 = Date.now();
+      var mime = '';
+      ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].forEach(function (m) {
+        if (!mime && window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime = m;
+      });
+      var mr = mime ? new MediaRecorder(st, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(st);
+      rec.mr = mr; rec.chunks = []; rec.kind = kind; rec.t0 = Date.now(); rec.sent = false;
       mr.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
       mr.onstop = function () { voiceDone(); };
-      mr.start();
+      try { mr.start(250); } catch (e) { mr.start(); }
       recBar();
+      startLevelMeter(st);
       rec.tick = setInterval(function () {
         var s2 = Math.floor((Date.now() - rec.t0) / 1000);
         var el = document.getElementById('recTime');
         if (el) el.textContent = Math.floor(s2 / 60) + ':' + ('0' + (s2 % 60)).slice(-2);
-        if (s2 >= 60) voiceStop();
-      }, 400);
+        if (s2 >= 120) voiceStop();
+      }, 300);
     }).catch(function (err) { voiceErrBar(voiceErrCode(err), kind); });
   }
-  function voiceStop() { if (rec.mr) { try { rec.mr.stop(); } catch (e) {} } }
+  function voiceStop() {
+    if (!rec.mr || rec.sent) return;
+    rec.sent = true;
+    try { if (rec.mr.state === 'recording' && rec.mr.requestData) rec.mr.requestData(); } catch (e) {}
+    try { rec.mr.stop(); } catch (e) {}
+    recSendBar();
+  }
+  function recSendBar() {
+    var b = document.getElementById('recBar');
+    if (!b) return;
+    b.className = 'rec-bar rec-sending';
+    b.innerHTML = '<span class="rec-spin" aria-hidden="true"></span><span class="rec-lbl">جاري الإرسال…</span>';
+    b.style.display = 'flex';
+  }
   function voiceAbort() {
+    stopLevelMeter();
     if (rec.tick) { clearInterval(rec.tick); rec.tick = null; }
     if (rec.mr) { try { rec.mr.onstop = null; rec.mr.stop(); } catch (e) {} }
     if (rec.stream) { rec.stream.getTracks().forEach(function (t) { t.stop(); }); }
@@ -3937,16 +4077,20 @@
     var secs = Math.round((Date.now() - rec.t0) / 1000);
     var kind = rec.kind;
     var mt = (rec.mr && rec.mr.mimeType) || 'audio/webm';
-    var blob = new Blob(rec.chunks, { type: mt });
+    var chunks = rec.chunks.slice();
+    var blob = new Blob(chunks, { type: mt });
+    stopLevelMeter();
     if (rec.tick) { clearInterval(rec.tick); rec.tick = null; }
     if (rec.stream) { rec.stream.getTracks().forEach(function (t) { t.stop(); }); }
-    rec.mr = null; rec.stream = null; rec.chunks = []; rec.kind = null;
-    recHide();
-    if (secs < 1 || blob.size < 600) { toast('التسجيل قصير جدًا'); return; }
+    rec.mr = null; rec.stream = null; rec.chunks = []; rec.kind = null; rec.sent = false;
+    if (secs < 1 || blob.size < 900) { recHide(); toast('التسجيل قصير جدًا'); return; }
+    recSendBar();
     if (kind === 'bot') {
       var rep = chat.reply || null;
-      chat.push({ who: 'me', text: '', voice: URL.createObjectURL(blob), reply: rep });
+      var url = URL.createObjectURL(blob);
+      chat.push({ who: 'me', text: '', voice: url, voiceDur: secs, reply: rep });
       chat.reply = null;
+      recHide();
       render();
       setTimeout(function () {
         chat.push({ who: 'bot', text: 'وصلتني رسالة صوتية 🎙️\nالاستماع ليها متاح، لكن الرد الصوتي في نورو لسه مش متاح — اكتبلي سؤالك وأنا أجاوبك.' });
@@ -3954,17 +4098,17 @@
       }, 600);
       return;
     }
-    if (!window.TanwirDB || !window.TanwirDB.chatUpload) { toast('الرفع مش متاح دلوقتي'); return; }
+    if (!window.TanwirDB || !window.TanwirDB.chatUpload) { recHide(); toast('الرفع مش متاح دلوقتي'); return; }
     var ext = /mp4|m4a/.test(mt) ? 'm4a' : 'webm';
     var user = (me && me.username) || 'u';
     var path = 'v/' + user + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
     var rid = replyIdFor(kind);
-    toast('بنرفع الرسالة الصوتية…');
     window.TanwirDB.chatUpload(blob, path).then(function (up) {
-      if (!up || up.error) { toast('الرسالة الصوتية مرفعتش — جرّب تاني'); return; }
+      if (!up || up.error) { recHide(); toast('الرسالة الصوتية مرفعتش — جرّب تاني'); return; }
       var file = { path: up.path, name: 'رسالة صوتية.' + ext, type: mt, size: blob.size };
       var done = function (r) {
-        if (!r || r.error) { toast('مبعتتش — جرّب تاني'); return; }
+        recHide();
+        if (!r || r.error) { toast('الرسالة الصوتية مبعتتش — جرّب تاني'); return; }
         chat.reply = null;
         if (kind === 'dm') loadDm(chat.dmLast); else fetchChat(false);
       };
@@ -5480,6 +5624,7 @@
     if (act === 'voiceRetry') { recHide(); voiceStart(b.getAttribute('data-kind') || 'chat'); return; }
     if (act === 'voiceErrClose') { recHide(); return; }
     if (act === 'voiceCancel') { voiceAbort(); return; }
+    if (act === 'vToggle') { vToggle(b); return; }
     if (act === 'chatAttach') { var cf = document.getElementById('chatFile'); if (cf) cf.click(); return; }
     if (act === 'dmAttach') { var dfi = document.getElementById('dmFile'); if (dfi) dfi.click(); return; }
     if (act === 'openFile') { var u = b.getAttribute('data-url'); if (u) window.open(u, '_blank', 'noopener'); return; }
