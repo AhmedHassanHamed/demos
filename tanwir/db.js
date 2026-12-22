@@ -163,6 +163,24 @@
     stages: function () {
       return rpc('tanwir_stages_get', { p_token: (api.session && api.session.token) || null });
     },
+    aiGrade: function (image, question, modelAnswer) {
+      if (!api.session || !api.session.token) return Promise.resolve({ error: 'guest' });
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 60000) : null;
+      return fetch(URL_BASE + '/functions/v1/tanwir_assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': 'Bearer ' + ANON },
+        body: JSON.stringify({ token: api.session.token, mode: 'grade', image: image, question: question || '', model_answer: modelAnswer || '' }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (timer) clearTimeout(timer);
+        return r.json().catch(function () { return {}; });
+      }).catch(function () {
+        if (timer) clearTimeout(timer);
+        return { offline: true };
+      });
+    },
+
     attemptGet: function (kind, key) {
       if (!api.session || !api.session.token) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_attempt_get', { p_token: api.session.token, p_kind: kind, p_key: key });
