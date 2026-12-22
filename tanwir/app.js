@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '66779c03a5';
+  var BUILD = '6dc144f190';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3406,6 +3406,10 @@
       var before = JSON.stringify(chat.threads || []);
       chat.threadsLoading = false; chat.threadsLoaded = true;
       chat.threads = (!r || r.offline || r.error) ? [] : (r || []);
+      if (chat.peer && (!chat.peerDisplay || chat.peerDisplay === chat.peer)) {
+        var th0 = chat.threads.filter(function (t) { return t.peer === chat.peer; })[0];
+        if (th0 && th0.display) chat.peerDisplay = th0.display;
+      }
       if (view === 'chat' && before !== JSON.stringify(chat.threads) && !chatTyping()) render();
     });
   }
@@ -4329,6 +4333,124 @@
     if (brand) brand.style.transform = '';
   }
 
+  /* ============ راوتينج بالرابط: الريفريش يفضل في نفس الصفحة ============ */
+  var ROUTED = { plan: 1, stages: 1, materials: 1, rank: 1, assistant: 1, rules: 1, about: 1, profile: 1, admin: 1, chat: 1, quiz: 1, recovery: 1 };
+  var routeLock = false, routePush = false, pendingQuiz = null;
+
+  function routeHash() {
+    if (!ROUTED[view]) return '#/plan';
+    var q = [];
+    if (view === 'stages' && stageSubj) q.push('s=' + encodeURIComponent(stageSubj));
+    if (view === 'materials' && matFilter && matFilter !== 'all') q.push('f=' + encodeURIComponent(matFilter));
+    if (view === 'quiz') {
+      if (quiz && quiz.sid) {
+        q.push('s=' + encodeURIComponent(quiz.sid));
+        if (quiz.chapter) q.push('c=' + encodeURIComponent(quiz.chapter));
+      } else if (quizTab && quizTab !== 'bank') q.push('tab=' + encodeURIComponent(quizTab));
+    }
+    if (view === 'chat' && chat.peer) q.push('p=' + encodeURIComponent(chat.peer));
+    if (view === 'admin' && admin.tab) q.push('t=' + encodeURIComponent(admin.tab));
+    return '#/' + view + (q.length ? '?' + q.join('&') : '');
+  }
+
+  function syncHash() {
+    if (routeLock) return;
+    var h = routeHash();
+    if (location.hash === h) { routePush = false; return; }
+    try {
+      if (routePush) history.pushState({ r: h }, '', h);
+      else history.replaceState({ r: h }, '', h);
+    } catch (e) { location.hash = h; }
+    routePush = false;
+  }
+
+  function saveQuizState() {
+    try {
+      if (view === 'quiz' && quiz && quiz.list && !quiz.done) {
+        sessionStorage.setItem('tanwir.quiz', JSON.stringify({
+          sid: quiz.sid, chapter: quiz.chapter, i: quiz.i,
+          answers: quiz.answers, ids: quiz.list.map(function (q) { return q.id; })
+        }));
+      } else if (view !== 'quiz' || (quiz && quiz.done)) {
+        sessionStorage.removeItem('tanwir.quiz');
+      }
+    } catch (e) {}
+  }
+
+  function readRoute() {
+    var h = String(location.hash || '').replace(/^#\/?/, '');
+    var o = {}, qi = h.indexOf('?');
+    if (qi >= 0) {
+      h.slice(qi + 1).split('&').forEach(function (kv) {
+        var i = kv.indexOf('=');
+        if (i > 0) { try { o[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); } catch (e) {} }
+      });
+      h = h.slice(0, qi);
+    }
+    return { view: h.split('/')[0] || '', o: o };
+  }
+
+  function applyRoute(r) {
+    view = r.view;
+    if (r.view === 'stages' && r.o.s) stageSubj = r.o.s;
+    if (r.view === 'materials' && r.o.f) matFilter = r.o.f;
+    if (r.view === 'admin' && r.o.t) admin.tab = r.o.t;
+    if (r.view === 'quiz' && r.o.tab) quizTab = r.o.tab;
+    if (r.view === 'quiz' && r.o.s) { pendingQuiz = { sid: r.o.s, chapter: r.o.c || '' }; quiz = null; }
+    if (r.view === 'chat') {
+      var p = r.o.p || null;
+      if (p !== chat.peer) {
+        chat.peer = p;
+        chat.peerDisplay = p || '';
+        chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false;
+      }
+    }
+  }
+
+  function bootRoute() {
+    var r = readRoute();
+    if (!r.view) { syncHash(); return; }
+    if (!ROUTED[r.view]) { go('plan'); return; }
+    applyRoute(r);
+  }
+
+  function restoreQuiz(sid, chapter) {
+    var list = qsBySubject(sid).filter(function (q) { return !chapter || q.c === chapter; });
+    if (!list.length) return false;
+    var st = null;
+    try { st = JSON.parse(sessionStorage.getItem('tanwir.quiz') || 'null'); } catch (e) {}
+    if (st && st.sid === sid && (st.chapter || '') === (chapter || '') && st.ids && st.ids.length) {
+      var byId = {};
+      list.forEach(function (q) { byId[q.id] = q; });
+      var ordered = st.ids.map(function (id) { return byId[id]; }).filter(Boolean);
+      if (ordered.length) list = ordered;
+    }
+    quiz = { sid: sid, chapter: chapter || '', list: list, i: 0, answers: list.map(function () { return null; }), done: false, result: null };
+    if (st && st.sid === sid && (st.chapter || '') === (chapter || '') && (st.answers || []).length === list.length) {
+      quiz.answers = st.answers.slice();
+      quiz.i = Math.max(0, Math.min(Number(st.i) || 0, list.length - 1));
+    }
+    render();
+    return true;
+  }
+
+  function tryPendingQuiz() {
+    if (!pendingQuiz) return;
+    var sid = pendingQuiz.sid, ch = pendingQuiz.chapter;
+    if (!qsBySubject(sid).length) return;
+    pendingQuiz = null;
+    restoreQuiz(sid, ch);
+  }
+
+  window.addEventListener('popstate', function () {
+    var r = readRoute();
+    if (!r.view || !ROUTED[r.view]) return;
+    routeLock = true;
+    try { applyRoute(r); } catch (e) {}
+    routeLock = false;
+    render();
+  });
+
   var view = 'plan';
 
   function render() {
@@ -4369,6 +4491,8 @@
         if (el && r && r.students != null) el.innerHTML = '<div><b>عدد الطلبة</b><span>' + r.students + ' طالب على تنوير</span></div>';
       });
     }
+    syncHash();
+    saveQuizState();
   }
 
   function go(v) {
@@ -4381,6 +4505,7 @@
       if (view === 'stages' && v !== 'stages') { stageRun = null; }
     }
     view = v;
+    routePush = true;
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -4892,7 +5017,9 @@
   if (!state.activeDays) state.activeDays = {};
   if (!state.activeDays[todayStr()]) { state.activeDays[todayStr()] = 1; save(); }
   applyTheme();
+  bootRoute();
   render();
+  setInterval(tryPendingQuiz, 900);
   refreshMe();
   initDepth();
   refreshContent();
