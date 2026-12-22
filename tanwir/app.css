@@ -1167,6 +1167,7 @@ input.date-one:invalid{color:var(--muted)}
 .emoji-panel .em:active{background:var(--accent-soft)}
 .react-pick{position:fixed;z-index:75;display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:4px 6px;box-shadow:0 8px 24px rgba(60,30,20,.22)}
 .react-pick button{background:none;border:0;font-size:1.25rem;line-height:1;padding:4px 3px;cursor:pointer}
+.react-pick button.more{font-size:.9rem;font-weight:800;color:var(--accent);border-radius:50%;width:28px;height:28px;line-height:1}
 .rx-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
 .chat-msg.mine .rx-row{justify-content:flex-start}
 .rx{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:1px 6px;font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
