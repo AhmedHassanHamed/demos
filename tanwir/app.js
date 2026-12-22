@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'd7cf7acf9c';
+  var BUILD = '28709b475a';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1710,7 +1710,7 @@
             avatarHTML({ display_name: r.display_name, avatar_url: r.avatar_url }, 'bavatar' + (isMe ? myFrameClass() : '')) +
             '<span class="bname"' + (isMe ? myNameStyle() : '') + '>' + esc(r.display_name) + badgeIconsFor(r.username, 2) + (isMe ? myPerkBadge() + myTitleChip() : '') + (isMe ? ' <em>أنت</em>' : '') + '</span>' +
             '<span class="bpts">' + r.points + '<i>نقطة</i></span>' +
-            '<span class="bstreak">' + (r.level || 1) + '</span>' +
+            '<span class="bstreak">' + levelFromPoints(r.points || 0) + '</span>' +
             '</div>';
         }).join('') + '</div></div>';
     }
