@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '81b7b24cd1';
+  var BUILD = 'c8fc324e20';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3924,6 +3924,58 @@
     return html;
   }
 
+  function essayPhotoResize(file, cb) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var max = 1400;
+      var w = img.width, h = img.height;
+      if (w > max || h > max) { var k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      var q = 0.82, tries = 0;
+      (function loop() {
+        c.toBlob(function (b) {
+          if (!b) { cb(null); return; }
+          if (b.size > 900 * 1024 && tries < 3 && q > 0.5) { tries++; q -= 0.12; loop(); return; }
+          var fr = new FileReader();
+          fr.onload = function () { cb(String(fr.result || '')); };
+          fr.onerror = function () { cb(null); };
+          fr.readAsDataURL(b);
+        }, 'image/jpeg', q);
+      })();
+    };
+    img.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} cb(null); };
+    img.src = url;
+  }
+
+  function onEssayPhoto(qid, file) {
+    var box = document.getElementById('grade-' + qid);
+    if (!box) return;
+    if (!file || !/^image\//.test(file.type)) { box.innerHTML = '<p class="tiny">اختار صورة من الكاميرا أو من جهازك</p>'; return; }
+    if (!me) { box.innerHTML = '<p class="tiny">سجّل دخول الأول عشان نورو يصحّح</p>'; return; }
+    box.innerHTML = '<p class="tiny">بنقرأ الورقة… استحمل ثواني</p>';
+    essayPhotoResize(file, function (dataUrl) {
+      if (!dataUrl) { box.innerHTML = '<p class="tiny">الصورة مش مقروءة — جرّب تاني</p>'; return; }
+      var q = (stageRun && stageRun.questions || []).filter(function (x) { return String(x.id) === String(qid); })[0];
+      var model = (q && (q.why || q.w || q.model || q.answer)) || '';
+      window.TanwirDB.aiGrade(dataUrl, q ? q.q : '', model).then(function (r) {
+        if (!r || r.offline) { box.innerHTML = '<p class="tiny">مش قادر أوصل للسيرفر — جرّب تاني</p>'; return; }
+        if (r.error) { box.innerHTML = '<p class="tiny">التصحيح مش متاح دلوقتي — جرّب تاني بعد شوية</p>'; return; }
+        if (!r.readable) {
+          box.innerHTML = '<div class="eg eg-warn"><b>الصورة مش واضحة</b><span>' + esc(r.feedback || 'جرّب تصورها تاني في نور كويس') + '</span></div>';
+          return;
+        }
+        var cls = r.verdict === 'right' ? 'eg-right' : (r.verdict === 'partial' ? 'eg-partial' : 'eg-wrong');
+        var label = r.verdict === 'right' ? 'إجابتك صح' : (r.verdict === 'partial' ? 'إجابتك فيها جزء صح' : 'فيه غلط في إجابتك');
+        box.innerHTML = '<div class="eg ' + cls + '"><b>' + label + '</b><span>' + esc(r.feedback || '') + '</span>' +
+          '<small>ده تصحيح آلي للمساعدة — درجتك بتتحسب من التسليم على السيرفر.</small></div>';
+      });
+    });
+  }
+
   function isEssayQ(q) { return !q || !q.options || !q.options.length; }
   function essayText(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); }
 
@@ -3942,7 +3994,10 @@
         if (isEssayQ(q)) {
           return '<div class="essay-wrap"><div class="essay-head"><b>سؤال مقالي</b><span>اكتب إجابتك بنفسك</span></div>' +
             '<textarea class="essay-box" data-essay="' + q.id + '" dir="auto" rows="6" placeholder="اكتب إجابتك هنا…">' + esc(r.essays[q.id] || '') + '</textarea>' +
-            '<p class="tiny">الإجابة المقالية بتتحسب كإنك جاوبت، وبنوريك الإجابة النموذجية بعد التسليم. مفيش تصحيح آلي بيلغي إجابتك.</p></div>';
+            '<div class="essay-photo"><button class="btn ghost sm" type="button" data-act="essayPhoto" data-q="' + q.id + '">📷 صوّر ورقتك — نورو يصحّحها</button>' +
+            '<input type="file" accept="image/*" capture="environment" data-essayfile="' + q.id + '" style="display:none">' +
+            '<div class="essay-grade" id="grade-' + q.id + '"></div></div>' +
+            '<p class="tiny">الإجابة المقالية بتتحسب كإنك جاوبت، وبنوريك الإجابة النموذجية بعد التسليم. تصحيح الصورة ده مساعدة بس — مش بيغيّر درجتك.</p></div>';
         }
         return '<div class="opts">' + (q.options || []).map(function (o, i) {
           return '<button class="opt" type="button" data-act="stagePick" data-i="' + i + '" aria-pressed="' + (ans === i) + '" dir="auto">' +
@@ -4066,6 +4121,12 @@
       return;
     }
     if (!stageRun) return;
+    if (act === 'essayPhoto') {
+      var _q = b.getAttribute('data-q');
+      var _inp = document.querySelector('[data-essayfile="' + _q + '"]');
+      if (_inp) _inp.click();
+      return;
+    }
     if (act === 'stagePick') { stageRun.answers[stageRun.questions[stageRun.i].id] = parseInt(b.getAttribute('data-i'), 10); render(); return; }
     if (act === 'stagePrev') { if (stageRun.i > 0) stageRun.i--; render(); return; }
     if (act === 'stageNext') {
@@ -4573,6 +4634,15 @@
   }
 
   /* ============ actions ============ */
+  document.addEventListener('change', function (e) {
+    var _t0 = e.target;
+    if (!_t0 || !_t0.getAttribute || !_t0.getAttribute('data-essayfile')) return;
+    var _f = _t0.files && _t0.files[0];
+    var _qid = _t0.getAttribute('data-essayfile');
+    _t0.value = '';
+    onEssayPhoto(_qid, _f);
+  });
+
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t && (t.id === 'chatInput' || t.id === 'dmInput')) {
