@@ -1266,7 +1266,7 @@ input.date-one:invalid{color:var(--muted)}
 /* ===== قائمة الرسالة (ضغط مطوّل) ===== */
 .msg-menu{position:fixed;inset:0;background:rgba(20,14,10,.28);display:flex;align-items:flex-end;justify-content:center;z-index:80;animation:mmIn .14s ease-out}
 @keyframes mmIn{from{opacity:0}to{opacity:1}}
-.mm-sheet{width:100%;max-width:520px;background:var(--card,#fff);border-radius:18px 18px 0 0;padding:8px 10px 14px;box-shadow:0 -8px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:2px}
+.mm-sheet{width:100%;max-width:520px;background:var(--surface);border-radius:18px 18px 0 0;padding:8px 10px 14px;box-shadow:0 -8px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:2px}
 .mm-head{font-size:.78rem;color:var(--ink-2,#6b6b6b);padding:8px 10px 4px;font-weight:700}
 .mm-item{background:none;border:0;text-align:right;padding:13px 12px;font:inherit;font-size:.95rem;color:var(--ink,#241a14);border-radius:12px;cursor:pointer}
 .mm-item:active{background:rgba(110,31,46,.08)}
@@ -1282,7 +1282,7 @@ input.date-one:invalid{color:var(--muted)}
 .mm-item+.mm-item{border-top:1px solid rgba(0,0,0,.06)}
 .mm-item.ghost{justify-content:center;font-weight:600;font-size:.9rem;color:var(--ink-2,#6b6b6b);border-top:1px solid rgba(0,0,0,.08);margin-top:2px}
 .asst-file{display:inline-block;background:rgba(110,31,46,.08);border-radius:10px;padding:4px 8px;font-size:.8rem;margin-bottom:4px}
-.mm-edit{width:100%;box-sizing:border-box;border:1px solid rgba(0,0,0,.14);border-radius:12px;padding:10px 12px;font:inherit;font-size:.95rem;resize:vertical;min-height:76px;margin:6px 0 10px;background:#fff}
+.mm-edit{width:100%;box-sizing:border-box;border:1px solid rgba(0,0,0,.14);border-radius:12px;padding:10px 12px;font:inherit;font-size:.95rem;resize:vertical;min-height:76px;margin:6px 0 10px;background:var(--surface-2);color:var(--ink)}
 .mm-row{display:flex;gap:8px;justify-content:flex-start}
 .qt{display:block;direction:rtl;text-align:right;border-right:3px solid rgba(110,31,46,.5);background:rgba(110,31,46,.055);border-radius:10px;padding:7px 10px;margin:0 0 7px;font-family:inherit;font-size:.84rem;line-height:1.6;letter-spacing:normal;overflow:hidden}
 .qt b{display:block;color:var(--accent);font-size:.8rem;font-weight:700;line-height:1.5;letter-spacing:normal;margin-bottom:1px}
@@ -1323,3 +1323,27 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 .store-card{grid-column:1/-1}
 @media (max-width:520px){.store-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:360px){.store-grid{grid-template-columns:1fr}}
+
+/* ===== الوضع الليلي: إصلاح الفقاعات والقوائم والشيتات ===== */
+[data-theme="dark"] .chat-msg.mine .bubble{background:rgba(210,161,92,.16);border-color:rgba(210,161,92,.34)}
+[data-theme="dark"] .chat-msg .bubble{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+[data-theme="dark"] .mm-sheet{background:var(--surface-2);box-shadow:0 -8px 30px rgba(0,0,0,.6)}
+[data-theme="dark"] .mm-item{color:var(--ink)}
+[data-theme="dark"] .mm-item.danger{color:#E89086}
+[data-theme="dark"] .mm-item.ghost{color:var(--ink-2);border-top-color:rgba(255,255,255,.08)}
+[data-theme="dark"] .mm-item:active{background:rgba(210,161,92,.12)}
+[data-theme="dark"] .mm-item+.mm-item{border-top-color:rgba(255,255,255,.07)}
+[data-theme="dark"] .mm-head{color:var(--ink-2)}
+[data-theme="dark"] .reply-bar{background:rgba(210,161,92,.10)}
+[data-theme="dark"] .qt{background:rgba(210,161,92,.10);border-right-color:rgba(210,161,92,.55)}
+[data-theme="dark"] .reply-bar .rb-x{background:rgba(255,255,255,.07);color:var(--ink-2)}
+[data-theme="dark"] .rec-bar{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+[data-theme="dark"] .rec-bar.rec-err{background:#2A1A18;border-color:rgba(232,144,134,.35)}
+[data-theme="dark"] .rec-msg b{color:#F0A79E}
+[data-theme="dark"] .rec-msg span{color:#D9C9BE}
+[data-theme="dark"] .store-item{background:var(--surface-2);border-color:var(--line)}
+[data-theme="dark"] .perk-badge{background:rgba(210,161,92,.16);color:#E5B978;border-color:rgba(210,161,92,.32)}
+[data-theme="dark"] .chat-form textarea,[data-theme="dark"] .ask-form input,[data-theme="dark"] .chat-form input{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+[data-theme="dark"] .emoji-btn{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+[data-theme="dark"] .emoji-panel{background:var(--surface-2);border-color:var(--line)}
+[data-theme="dark"] .badge.warn,[data-theme="dark"] .badge.warn2{background:#3A2A12;color:#F3D27A;border-color:#5A4310}
