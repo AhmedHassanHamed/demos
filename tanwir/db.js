@@ -216,6 +216,14 @@
       return rpc('tanwir_leaderboard', { p_period: period || 'week' });
     },
     rewardsList: function () { return rpc('tanwir_rewards_list', {}); },
+    profilePublic: function (username) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_profile_public', { p_token: api.session.token, p_username: username });
+    },
+    adminDeleteAccount: function (username) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_delete_account', { p_token: api.session.token, p_username: username });
+    },
     shopList: function () {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_shop_list', { p_token: api.session.token });
