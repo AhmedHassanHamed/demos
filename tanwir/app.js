@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '4552826866';
+  var BUILD = 'c106ac645e';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4037,8 +4037,9 @@
     if (!el) return;
     db().typingGet(scope).then(function (r) {
       var names = Array.isArray(r) ? r.filter(function (x) { return x; }) : [];
-      if (!names.length) { el.textContent = ''; el.classList.remove('on'); return; }
-      el.textContent = (names.length === 1 ? names[0] : names.slice(0, 2).join(' و ')) + ' بيكتب…';
+      if (!names.length) { el.innerHTML = ''; el.classList.remove('on'); return; }
+      var who = names.length === 1 ? names[0] : names.slice(0, 2).join(' و ');
+      el.innerHTML = '<b>' + esc(who) + '</b> بيكتب<span class="tdots"><i></i><i></i><i></i></span>';
       el.classList.add('on');
     });
   }
