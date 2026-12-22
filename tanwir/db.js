@@ -170,7 +170,7 @@
       return fetch(URL_BASE + '/functions/v1/tanwir_assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': 'Bearer ' + ANON },
-        body: JSON.stringify({ token: api.session.token, mode: 'grade', image: image, question: question || '', model_answer: modelAnswer || '' }),
+        body: JSON.stringify({ token: api.session.token, mode: 'grade', message: question || 'تصحيح إجابة مقالية', image: image, question: question || '', model_answer: modelAnswer || '' }),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (r) {
         if (timer) clearTimeout(timer);
