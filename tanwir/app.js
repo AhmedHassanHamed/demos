@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'fdc7488921';
+  var BUILD = '3df832d79c';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -6267,6 +6267,12 @@
   /* باقي الطلبات بعد أول رسم — عشان الصفحة تظهر أسرع */
   (function afterPaint() {
     var run = function () {
+      try {
+        var wantGam = function () {
+          if (me && window.TanwirDB && TanwirDB.session && typeof loadGam === 'function' && !gam.stats && !gam.loading) loadGam();
+        };
+        if (me) wantGam(); else setTimeout(wantGam, 1200);
+      } catch (e) {}
       try { loadHidden(); } catch (e) {}
       try { loadBranchMap(); } catch (e) {}
       (function loadRules() {
