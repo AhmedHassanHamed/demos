@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '76b620fd75';
+  var BUILD = '327b75a04b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4863,6 +4863,17 @@
   /* ============ النقاط والشارات والمتجر ============ */
   var gam = { stats: null, rewards: null, redemptions: null, shop: null, perks: null, loading: false, err: '' };
 
+  /* شارة على شكل درع/ميدالية: درع + رمز جوه */
+  var SHIELD_D = 'M12 2.2 20 5.3v6.1c0 4.7-3.4 7.9-8 9.4-4.6-1.5-8-4.7-8-9.4V5.3z';
+  function medalSVG(k, on) {
+    var m = BADGE_ICON[k] || ['star', '#8A6620'];
+    var g = BADGE_PATH[m[0]] || BADGE_PATH.star;
+    return '<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">' +
+      '<path class="medal-shield" d="' + SHIELD_D + '"/>' +
+      '<path class="medal-glyph" d="' + g + '" transform="translate(6.6,5.6) scale(0.45)"/>' +
+      '</svg>';
+  }
+
   var BADGE_CATALOG = [
     { k: 'first_stage', t: 'أول مرحلة', d: 'خلّصت أول مرحلة في أي مادة', i: '🎯' },
     { k: 'five_stages', t: '٥ مراحل', d: 'خلّصت ٥ مراحل', i: '🔥' },
@@ -4929,11 +4940,8 @@
     var html = '<div class="card badges-card"><div class="badges-head"><b>الشارات</b><span class="muted">' + count + ' من ' + BADGE_CATALOG.length + '</span></div>' +
       '<div class="badges-grid">' + BADGE_CATALOG.map(function (b) {
         var on = have.indexOf(b.k) >= 0;
-        var ic = on
-          ? '<svg viewBox="0 0 24 24" width="20" height="20"><path d="m5 13 4.2 4.2L19 7.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-          : '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
         return '<div class="badge-item' + (on ? ' on' : '') + '" title="' + esc(b.d) + '">' +
-          '<span class="bi-icon">' + ic + '</span><b>' + esc(b.t) + '</b><small>' + esc(b.d) + '</small></div>';
+          '<span class="bi-icon">' + medalSVG(b.k, on) + '</span><b>' + esc(b.t) + '</b><small>' + esc(b.d) + '</small></div>';
       }).join('') + '</div></div>';
     return html;
   }
@@ -4963,11 +4971,40 @@
     return '<span class="badge perk-badge">' + esc(label) + '</span>';
   }
 
+  /* رسم الصنف جوه المتجر */
+  function shopArt(r) {
+    var kind = String((r && r.kind) || '');
+    var v = String((r && r.value) || '');
+    var common = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+    if (kind === 'name_color') {
+      return '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
+        '<path d="M6 19 11 5h2l5 14M8.6 14h6.8" ' + common + '/>' +
+        '<circle cx="19" cy="6" r="1.6" fill="currentColor" stroke="none"/></svg>';
+    }
+    if (kind === 'frame') {
+      return '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
+        '<rect x="3.5" y="3.5" width="17" height="17" rx="4" ' + common + '/>' +
+        '<circle cx="12" cy="12" r="3.4" ' + common + '/></svg>';
+    }
+    if (kind === 'badge') {
+      return '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
+        '<path d="' + SHIELD_D + '" ' + common + '/>' +
+        '<path d="' + BADGE_PATH.star + '" transform="translate(6.6,5.6) scale(0.45)" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/></svg>';
+    }
+    if (/founder|gold|ذهب/i.test(v + (r && r.title) || '')) {
+      return '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
+        '<path d="' + BADGE_PATH.crown + '" ' + common + '/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
+      '<path d="M4 9.5 12 4l8 5.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z" ' + common + '/>' +
+      '<path d="M12 4v16M4 9.5h16" ' + common + '/></svg>';
+  }
+
   function storeHTML() {
     var items = gam.shop || [];
     var bal = (gam.points != null ? gam.points : (gam.stats ? gam.stats.points : 0)) || 0;
     var html = '<div class="card store-card"><div class="badges-head"><b>متجر المكافآت</b>' +
-      '<span class="muted">رصيدك <b class="pts">' + bal + '</b> نقطة</span></div>';
+      '<span class="store-bal"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v9M9.4 10h5.2M9.4 14h5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>رصيدك <b class="pts">' + bal + '</b></span></div>';
     if (!items.length) {
       html += '<p class="tiny">' + (gam.shop === null ? 'بنحمّل المتجر…' : 'المتجر فاضي دلوقتي — الإدارة بتجهّز أصناف جديدة.') + '</p></div>';
     } else {
@@ -4980,10 +5017,10 @@
         if (r.stock != null) meta.push('باقي ' + r.stock);
         if (r.per_student_limit) meta.push('حد ' + r.per_student_limit + ' للطالب');
         return '<div class="store-item' + (can ? '' : ' locked') + '">' +
-          '<span class="si-icon">' + esc(r.icon || '🎁') + '</span>' +
-          '<b>' + esc(r.title) + '</b>' +
+          '<span class="si-art">' + shopArt(r) + '</span>' +
+          '<div class="si-body"><b>' + esc(r.title) + '</b>' +
           '<small>' + esc(r.note || '') + '</small>' +
-          (meta.length ? '<span class="si-meta">' + esc(meta.join(' · ')) + '</span>' : '') +
+          (meta.length ? '<span class="si-meta">' + esc(meta.join(' · ')) + '</span>' : '') + '</div>' +
           '<div class="si-foot"><span class="si-cost">' + r.cost + ' نقطة</span>' +
           '<button class="btn sm ' + (can ? 'primary' : 'ghost') + '" type="button" data-act="shopBuy" data-id="' + esc(r.id) + '"' + (can ? '' : ' disabled') + '>' + label + '</button></div></div>';
       }).join('') + '</div>';
