@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '047941de81';
+  var BUILD = 'e6341cba8c';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1698,7 +1698,7 @@
           var days = r.joined ? Math.max(0, Math.floor((Date.now() - new Date(r.joined).getTime()) / 86400000)) : 0;
           return '<div class="brow' + (isMe ? ' is-me' : '') + top + '">' +
             '<span class="brank">' + rank + '</span>' +
-            avatarHTML({ display_name: r.display_name, avatar_url: r.avatar_url }, 'bavatar') +
+            avatarHTML({ display_name: r.display_name, avatar_url: r.avatar_url }, 'bavatar' + (isMe ? myFrameClass() : '')) +
             '<span class="bname"' + (isMe ? myNameStyle() : '') + '>' + esc(r.display_name) + badgeIconsFor(r.username, 2) + (isMe ? myPerkBadge() + myTitleChip() : '') + (isMe ? ' <em>أنت</em>' : '') + '</span>' +
             '<span class="bpts">' + r.points + '<i>نقطة</i></span>' +
             '<span class="bstreak">' + days + '</span>' +
@@ -2517,8 +2517,8 @@
       html += '<div class="card me-profile">' +
         '<div class="me-top">' +
         '<button class="av-edit" type="button" data-act="avatarPick" aria-label="تغيير صورتك" title="تغيير صورتك">' +
-        avatarHTML(me, 'big-avatar') + '<span class="av-badge">صورة</span></button>' +
-        '<div class="me-id"><b>' + esc(me.display) + '</b><small>@' + esc(me.username) + ' · ' +
+        avatarHTML(me, 'big-avatar' + myFrameClass()) + '<span class="av-badge">صورة</span></button>' +
+        '<div class="me-id"><b' + myNameStyle() + '>' + esc(me.display) + '</b>' + myPerkBadge() + myTitleChip() + '<small>@' + esc(me.username) + ' · ' +
         (me.branch === 'arts' ? 'أدبي' : 'علمي') + ' · فقه ' + MADHAB_NAME[madhabKey()] + '</small></div>' + badgeHTML(me.joined, me.total, me.admin, me.role) + '</div>' +
         '<div class="field" style="margin-top:12px"><label>مذهبك في الفقه</label><div class="row">' +
         ['hanafi', 'shafii', 'maliki', 'hanbali'].map(function (m) {
