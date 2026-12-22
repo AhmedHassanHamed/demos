@@ -1498,3 +1498,7 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 .msg-menu .mm-sheet{max-height:82vh;overflow:auto}
 .info-list.dim{opacity:.72}
 .info-sub{margin:10px 0 2px;font-size:.78rem;font-weight:700;color:var(--muted)}
+
+/* ---- إطارات المتجر الجديدة ---- */
+.av-frame-diamond{box-shadow:0 0 0 2px #7FD3E8, 0 0 0 4px rgba(127,211,232,.28), 0 0 12px rgba(127,211,232,.35)}
+.av-frame-royal{box-shadow:0 0 0 2px #6E1F2E, 0 0 0 4px rgba(216,180,90,.55)}
