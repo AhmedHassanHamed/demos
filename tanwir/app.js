@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'bcf27e1fb8';
+  var BUILD = '047941de81';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1699,7 +1699,7 @@
           return '<div class="brow' + (isMe ? ' is-me' : '') + top + '">' +
             '<span class="brank">' + rank + '</span>' +
             avatarHTML({ display_name: r.display_name, avatar_url: r.avatar_url }, 'bavatar') +
-            '<span class="bname"' + (isMe ? myNameStyle() : '') + '>' + esc(r.display_name) + badgeIconsFor(r.username, 2) + (isMe ? myPerkBadge() : '') + (isMe ? ' <em>أنت</em>' : '') + '</span>' +
+            '<span class="bname"' + (isMe ? myNameStyle() : '') + '>' + esc(r.display_name) + badgeIconsFor(r.username, 2) + (isMe ? myPerkBadge() + myTitleChip() : '') + (isMe ? ' <em>أنت</em>' : '') + '</span>' +
             '<span class="bpts">' + r.points + '<i>نقطة</i></span>' +
             '<span class="bstreak">' + days + '</span>' +
             '</div>';
@@ -3564,7 +3564,7 @@
     var mine = me && m.username === me.username;
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="chat">' +
       avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm' + (mine ? myFrameClass() : '')) +
-      '<div class="cm-body"><div class="cm-top"><b class="cm-name" data-act="openProfile" data-u="' + esc(m.username) + '"' + (mine ? myNameStyle() : '') + '>' + esc(m.display_name) + '</b>' + badgeIconsFor(m.username) + roleBadge(m.role) + (mine ? myPerkBadge() : '') +
+      '<div class="cm-body"><div class="cm-top"><b class="cm-name" data-act="openProfile" data-u="' + esc(m.username) + '"' + (mine ? myNameStyle() : '') + '>' + esc(m.display_name) + '</b>' + badgeIconsFor(m.username) + roleBadge(m.role) + (mine ? myPerkBadge() + myTitleChip() : '') +
       (staff ? '<button class="cm-del" type="button" data-act="chatDel" data-id="' + m.id + '" aria-label="حذف الرسالة" title="حذف الرسالة">' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>' : '') +
       '</div>' +
@@ -3794,7 +3794,7 @@
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="dm">' +
       avatarHTML({ display_name: avName, avatar_url: av }, 'av sm' + (mine ? myFrameClass() : '')) +
       '<div class="cm-body"><div class="cm-top">' +
-      '<b class="cm-name" data-act="openProfile" data-u="' + esc(mine ? ((me && me.username) || '') : (chat.peer || '')) + '"' + (mine ? myNameStyle() : '') + '>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer) + ownerNameBadge(chat.peer)) + '</b>' + (mine ? myPerkBadge() : '') + '</div>' +
+      '<b class="cm-name" data-act="openProfile" data-u="' + esc(mine ? ((me && me.username) || '') : (chat.peer || '')) + '"' + (mine ? myNameStyle() : '') + '>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer) + ownerNameBadge(chat.peer)) + '</b>' + (mine ? myPerkBadge() + myTitleChip() : '') + '</div>' +
       '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
       (m.b ? '<p dir="auto">' + esc(m.b) + '</p>' : '') +
       '<span class="cm-time">' + timeOf(m.at) + (m.edited_at ? ' · اتعدلت' : '') + (mine ? dmTick(m.id) : '') + '</span></div></div>' +
@@ -5020,6 +5020,13 @@
     if (!b) return '';
     var label = badgeLabel(b.value);
     return '<span class="badge perk-badge">' + medalSVG(b.value === 'founder' ? 'points1000' : 'twelve_stages', true) + esc(label) + '</span>';
+  }
+  /* لقب مدفوع بيظهر جنب الاسم */
+  function myTitleChip() {
+    var t = perkOf('title');
+    var v = t ? String(t.value || '') : '';
+    if (!v) return '';
+    return '<span class="title-chip">' + esc(v) + '</span>';
   }
 
   /* رسم الصنف جوه المتجر */
