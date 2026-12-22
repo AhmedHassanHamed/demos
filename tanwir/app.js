@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '0f3251e47d';
+  var BUILD = 'c45fbd9537';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4043,6 +4043,7 @@
       chat.err = '';
       chat.loaded = true;
       var arr = rows || [];
+      chat.quiet = arr.length ? 0 : (chat.quiet || 0) + 1;
       if (first) chat.items = arr;
       else if (arr.length) {
         var have = {};
@@ -4184,6 +4185,9 @@
       if (document.hidden) return;
       if (chatTyping()) return;
       chat.tickN = (chat.tickN || 0) + 1;
+      /* الشات الهادي (مفيش رسايل جديدة من ~٢٠ ثانية) بيتجاب كل دورتين (٨ ثواني)
+         بدل كل دورة، وأول ما تيجي رسالة بيرجع ٤ ثواني على طول */
+      if ((chat.quiet || 0) >= 5 && chat.tickN % 2 === 1) return;
       /* عدّاد "غير المقروء" وقايمة المحادثات مش محتاجين نفس سرعة الرسايل نفسها —
          كل دورتين (٨ ثواني) كفاية، وده بيقلل نداءات السيرفر للنص تقريبًا */
       var _slow = chat.tickN % 2 === 0;
