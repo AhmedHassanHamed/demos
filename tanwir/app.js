@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '686a220cad';
+  var BUILD = '9a05a9d4fb';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2202,11 +2202,11 @@
       }];
     }
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2 class="bothead">' + botAvatar(28) + '<span>نورو</span></h2><span class="muted">مساعدك الدراسي</span></div>';
-    html += '<div class="chat">' + chat.map(function (m) {
+    html += '<div class="chat">' + chat.map(function (m, i) {
       var bot = m.who !== 'me';
-      return '<div class="msg ' + (bot ? 'bot' : 'me') + '">' +
+      return '<div class="msg ' + (bot ? 'bot' : 'me') + '" data-i="' + i + '" data-kind="bot">' +
         (bot ? '<span class="who" aria-hidden="true">' + botAvatar(26, m.typing) + '</span>' : '') +
-        '<div class="bubble">' + (m.typing ? '<span class="typing"><i></i><i></i><i></i></span>' : botText(m.text)) +
+        '<div class="bubble">' + (m.typing ? '<span class="typing"><i></i><i></i><i></i></span>' : ((m.file ? '<span class="asst-file">' + (m.file.image ? '🖼️' : '📄') + ' ' + esc(m.file.name) + '</span>' : '') + botText(m.text || ''))) +
         (m.link ? '<a class="mlink" href="' + esc(m.link) + '" target="_blank" rel="noopener">افتح اللينك</a>' : '') + '</div>' +
         (function () {
           var cs = (m.chips || []).filter(chipAllowed);
@@ -2214,7 +2214,11 @@
         })() +
         '</div>';
     }).join('') + '</div>';
-    html += '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد"><button class="btn primary sendbtn" type="submit" aria-label="اسأل"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>';
+    html += '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد">' +
+      '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="askInput" aria-label="إيموجي">😊</button>' +
+      '<button class="emoji-btn" type="button" data-act="asstAttach" aria-label="إرفاق ملف">📎</button>' +
+      '<input type="file" id="asstFile" accept="image/*,application/pdf,.txt,.doc,.docx" style="display:none">' +
+      '<button class="btn primary sendbtn" type="submit" aria-label="اسأل"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>';
     html += '<p class="tiny" style="margin-top:10px">نورو بيشرح من المنهج وبنك الأسئلة، وبيجاوب على أسئلتك العامة. لو مش متأكد بيقولك، وبيحيلك للكتاب في المسائل الشرعية.</p>';
     html += footerHTML() + '</section>';
     return html;
@@ -2276,6 +2280,22 @@
 
   function bindAssistant() {
     bindJumpDown(document.querySelector('.chat'));
+    var af = document.getElementById('asstFile');
+    if (af && !af.__bound) {
+      af.__bound = true;
+      af.addEventListener('change', function () {
+        var fl = af.files && af.files[0];
+        af.value = '';
+        if (!fl) return;
+        var isImg = /^image\//.test(fl.type);
+        chat.push({ who: 'me', text: '', file: { name: fl.name, image: isImg } });
+        render();
+        setTimeout(function () {
+          chat.push({ who: 'bot', text: 'وصلني الملف: ' + fl.name + '\nقراءة الصور والملفات في نورو متوقفة دلوقتي، فمش هقدر أفتحه. اكتبلي سؤالك في رسالة وأنا أجاوبك.' });
+          render();
+        }, 500);
+      });
+    }
     var f = $('#askForm');
     if (f) f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -3209,20 +3229,33 @@
   }
 
   function openMsgMenu(row) {
-    var id = parseInt(row.getAttribute('data-id'), 10);
     var kind = row.getAttribute('data-kind') || 'chat';
-    var pEl = row.querySelector('.bubble-in p');
-    var text = pEl ? pEl.textContent : '';
-    var mine = row.classList.contains('mine');
+    var mine = row.classList.contains('mine') || row.classList.contains('me');
     var staff = me && isStaff(me);
-    if (!id) return;
-    msgTarget = { id: id, kind: kind, text: text, mine: mine };
+    if (kind === 'bot') {
+      var bEl = row.querySelector('.bubble');
+      var bText = bEl ? bEl.textContent.replace(/\s+/g, ' ').trim() : '';
+      var idx = parseInt(row.getAttribute('data-i'), 10);
+      msgTarget = { id: idx, kind: 'bot', text: bText, mine: mine };
+    } else {
+      var id = parseInt(row.getAttribute('data-id'), 10);
+      var pEl = row.querySelector('.bubble-in p');
+      var text = pEl ? pEl.textContent : '';
+      if (!id) return;
+      msgTarget = { id: id, kind: kind, text: text, mine: mine };
+    }
+    var ic = {
+      copy: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg>',
+      share: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>',
+      edit: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5 4 20Z"/></svg>',
+      del: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9.5 7V5h5v2M7 7l1 13h8l1-13M10.5 11v6M13.5 11v6"/></svg>'
+    };
     var items = '';
-    if (text) items += '<button class="mm-item" type="button" data-act="mmCopy">نسخ</button>';
-    items += '<button class="mm-item" type="button" data-act="mmFwd">مشاركة</button>';
-    if (mine && text) items += '<button class="mm-item" type="button" data-act="mmEdit">تعديل</button>';
+    if (text) items += '<button class="mm-item" type="button" data-act="mmCopy"><span>نسخ</span>' + ic.copy + '</button>';
+    items += '<button class="mm-item" type="button" data-act="mmFwd"><span>مشاركة</span>' + ic.share + '</button>';
+    if (mine && text) items += '<button class="mm-item" type="button" data-act="mmEdit"><span>تعديل</span>' + ic.edit + '</button>';
     if (mine || (kind === 'chat' && staff)) {
-      items += '<button class="mm-item danger" type="button" data-act="mmDel">' + (mine ? 'حذف' : 'حذف للجميع') + '</button>';
+      items += '<button class="mm-item danger" type="button" data-act="mmDel"><span>' + (mine ? 'حذف' : 'حذف للجميع') + '</span>' + ic.del + '</button>';
     }
     closeMsgMenu();
     var el = document.createElement('div');
@@ -3260,6 +3293,10 @@
   }, true);
   document.addEventListener('pointerup', function () { if (msgPress) { clearTimeout(msgPress); msgPress = null; } }, true);
   document.addEventListener('pointermove', function () { if (msgPress) { clearTimeout(msgPress); msgPress = null; } }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeMsgMenu();
+  });
+
   document.addEventListener('contextmenu', function (e) {
     var row = e.target && e.target.closest ? e.target.closest('.chat-msg') : null;
     if (row) { e.preventDefault(); openMsgMenu(row); }
@@ -4865,6 +4902,11 @@
       return;
     }
     if (act === 'mmClose') { closeMsgMenu(); return; }
+    if (act === 'asstAttach') {
+      var af = document.getElementById('asstFile');
+      if (af) af.click();
+      return;
+    }
     if (act === 'mmCopy') {
       var tx = (msgTarget && msgTarget.text) || '';
       closeMsgMenu();
@@ -4881,6 +4923,12 @@
       if (newText == null) return;
       newText = String(newText).trim();
       if (!newText) { toast('الرسالة مش فاضية'); return; }
+      if (tgt.kind === 'bot') {
+        chat[tgt.id] = Object.assign({}, chat[tgt.id], { text: newText });
+        render();
+        toast('الرسالة اتعدلت');
+        return;
+      }
       var done = function (r) {
         if (!r || r.error) { toast('مش قادر أعدّل'); return; }
         toast('الرسالة اتعدلت');
@@ -4895,7 +4943,13 @@
       var dt = msgTarget;
       closeMsgMenu();
       if (!dt) return;
-      if (!confirm(dt.mine ? 'تحذف الرسالة؟' : 'تحذف رسالة ' + 'العضو للجميع؟')) return;
+      if (!confirm(dt.mine ? 'هتحذف الرسالة دي؟ مش هينفع ترجعها.' : 'هتحذف الرسالة دي للجميع؟ مش هينفع ترجعها.')) return;
+      if (dt.kind === 'bot') {
+        chat.splice(dt.id, 1);
+        render();
+        toast('الرسالة اتحذفت');
+        return;
+      }
       var after = function (r) {
         if (!r || r.error) { toast(r && r.error === 'not_allowed' ? 'مش مسموح' : 'مش قادر أحذف'); return; }
         toast('الرسالة اتحذفت');
