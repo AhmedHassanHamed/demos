@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '5801b3726a';
+  var BUILD = 'c122c5c8b4';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3507,10 +3507,12 @@
       share: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>',
       edit: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5 4 20Z"/></svg>',
       del: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9.5 7V5h5v2M7 7l1 13h8l1-13M10.5 11v6M13.5 11v6"/></svg>',
-      reply: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a6 6 0 0 1 6 6v1"/></svg>'
+      reply: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a6 6 0 0 1 6 6v1"/></svg>',
+      info: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><circle cx="12" cy="7.9" r=".9" fill="currentColor" stroke="none"/></svg>'
     };
     var items = '';
     if (msgTarget.id || msgTarget.id === 0) items += '<button class="mm-item" type="button" data-act="mmReply"><span>رد</span>' + ic.reply + '</button>';
+    if (msgTarget.kind !== 'bot' && (msgTarget.id || msgTarget.id === 0)) items += '<button class="mm-item" type="button" data-act="mmInfo"><span>معلومات الرسالة</span>' + ic.info + '</button>';
     if (msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmCopy"><span>نسخ</span>' + ic.copy + '</button>';
     items += '<button class="mm-item" type="button" data-act="mmFwd"><span>مشاركة</span>' + ic.share + '</button>';
     if (mine && msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmEditSheet"><span>تعديل</span>' + ic.edit + '</button>';
@@ -3524,6 +3526,66 @@
     el.innerHTML = '<div class="mm-sheet">' + items + '<button class="mm-item ghost" type="button" data-act="mmClose">إلغاء</button></div>';
     document.body.appendChild(el);
     el.addEventListener('click', function (e) { if (e.target === el) closeMsgMenu(); });
+  }
+
+  function sheetShell(inner) {
+    closeMsgMenu();
+    var el = document.createElement('div');
+    el.id = 'msgMenu';
+    el.className = 'msg-menu';
+    el.innerHTML = '<div class="mm-sheet">' + inner + '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) { if (e.target === el) closeMsgMenu(); });
+    return el;
+  }
+
+  function openMembersSheet() {
+    var staff = me && isStaff(me);
+    if (!staff) { sheetShell('<div class="mm-head">أعضاء الشات العام</div><p class="tiny" style="text-align:center">قايمة الأعضاء بتظهر للمشرفين بس.</p><button class="mm-item ghost" type="button" data-act="mmClose">إلغاء</button>'); return; }
+    if (!admin.loaded) loadAdmin();
+    var others = (admin.users || []).filter(function (u) { return u.username !== (me && me.username); })
+      .slice().sort(function (a, b) { return String(a.display || a.username).localeCompare(String(b.display || b.username), 'ar'); });
+    var inner = '<div class="mm-head">أعضاء الشات العام (' + others.length + ')</div>' +
+      '<input type="search" id="pickSearch" class="pick-search" placeholder="دوّر على اسم…" aria-label="ابحث عن عضو" autocomplete="off">' +
+      '<div class="pick-list" id="pickList">' + others.map(function (u) {
+        return '<button class="pick-row" type="button" data-act="openDm" data-u="' + esc(u.username) + '">' +
+          avatarHTML({ display_name: u.display || u.username, avatar_url: u.avatar_url }, 'av') +
+          '<span class="pick-txt"><b>' + esc(u.display || u.username) + '</b><small>@' + esc(u.username) + '</small></span></button>';
+      }).join('') + '</div>' +
+      '<button class="mm-item ghost" type="button" data-act="mmClose">إغلاق</button>';
+    sheetShell(inner);
+  }
+
+  function openMsgInfo() {
+    var t = msgTarget;
+    if (!t) return;
+    var inner = '<div class="mm-head">معلومات الرسالة</div>';
+    inner += '<div class="mm-prev">' + esc(String(t.text || '').slice(0, 140) || 'رسالة') + '</div>';
+    if (t.kind === 'dm') {
+      var tk = chat.dmTicks || {};
+      var read = (tk.read || 0) >= t.id, deliv = (tk.delivered || 0) >= t.id;
+      inner += '<div class="info-row"><b>' + esc(chat.peerDisplay || chat.peer || '') + '</b><span>' +
+        (read ? 'قرأها' : deliv ? 'وصلت، لسه مقراهاش' : 'لسه ماوصلتش') + '</span></div>';
+    } else {
+      var rs = (chat.readers || []).filter(function (r) { return r && r.last >= t.id && r.u !== (me && me.username); });
+      var total = (admin.users || []).filter(function (u) { return u.username !== (me && me.username); }).length;
+      inner += '<div class="info-row"><b>اتقرأت من</b><span>' + rs.length + (total ? ' من ' + total : '') + '</span></div>';
+      if (rs.length) {
+        inner += '<div class="info-list">' + rs.map(function (r) {
+          var u = (admin.users || []).filter(function (x) { return x.username === r.u; })[0] || {};
+          return '<div class="info-row"><b>' + esc(u.display || r.u) + '</b><span>' + (r.at ? 'قرأها ' + timeOf(r.at) : 'قرأها') + '</span></div>';
+        }).join('') + '</div>';
+      }
+      var notRead = (admin.users || []).filter(function (u) {
+        return u.username !== (me && me.username) && !rs.some(function (r) { return r.u === u.username; });
+      });
+      if (notRead.length) {
+        inner += '<div class="info-sub">لسه مفتحوهاش (' + notRead.length + ')</div><div class="info-list dim">' +
+          notRead.map(function (u) { return '<div class="info-row"><b>' + esc(u.display || u.username) + '</b><span>—</span></div>'; }).join('') + '</div>';
+      }
+    }
+    inner += '<button class="mm-item ghost" type="button" data-act="mmClose">إغلاق</button>';
+    sheetShell(inner);
   }
 
   function openForwardSheet() {
@@ -3816,25 +3878,6 @@
           '<span class="muted">' + timeOf(t.at) + '</span></button>';
       }).join('') + '</div>';
     }
-    if (staff) {
-      var others = (admin.users || []).filter(function (u) { return u.username !== me.username; })
-        .slice().sort(function (a, b2) {
-          return String(a.display || a.username).localeCompare(String(b2.display || b2.username), 'ar');
-        });
-      html += '<div class="card" style="margin-bottom:12px"><div class="arow" style="border:0;padding:0 0 8px"><b>ابدأ محادثة</b>' +
-        '<span class="muted">' + (others.length ? others.length + ' طالب' : '') + '</span></div>';
-      if (!admin.loaded) { loadAdmin(); html += '<p class="tiny">بنحمّل الحسابات…</p>'; }
-      else if (!others.length) html += '<p class="tiny">مفيش طلبة مسجلين لسه.</p>';
-      else {
-        html += '<input type="search" id="pickSearch" class="pick-search" placeholder="دوّر على اسم…" aria-label="ابحث عن حساب" autocomplete="off">';
-        html += '<div class="pick-list" id="pickList">' + others.map(function (u) {
-          return '<button class="pick-row" type="button" data-act="openDm" data-u="' + esc(u.username) + '">' +
-            avatarHTML({ display_name: u.display || u.username, avatar_url: u.avatar_url }, 'av') +
-            '<span class="pick-txt"><b>' + esc(u.display || u.username) + '</b><small>@' + esc(u.username) + '</small></span></button>';
-        }).join('') + '</div>';
-      }
-      html += '</div>';
-    }
     return html;
   }
 
@@ -3886,7 +3929,10 @@
   }
 
   function globalRoomHTML(staff) {
-    var html = '<div class="card"><div class="arow" style="border:0;padding:0 0 8px"><b>الشات العام</b>' +
+    var html = '<div class="card"><div class="arow" style="border:0;padding:0 0 8px">' +
+      '<button class="room-name" type="button" data-act="membersOpen" aria-label="أعضاء الشات العام">' +
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17.2" cy="9" r="2.4"/><path d="M16 14.4a4.6 4.6 0 0 1 5.2 4.1"/></svg>' +
+      '<b>الشات العام</b></button>' +
       '<span id="pubUnread" class="ubadge-inline" style="display:none"></span>' +
       '<span class="muted">' + (chat.open === null ? '…' : (chat.open ? 'مفتوح للكل' : 'مقفول')) + '</span></div>';
     if (chat.err) html += '<div class="note warn"><div><b>الشات مش متاح</b><span>' + esc(chat.err) + '</span></div></div>';
@@ -5887,6 +5933,8 @@
       else db().chatEdit(tgt.id, newText).then(done);
       return;
     }
+    if (act === 'membersOpen') { openMembersSheet(); return; }
+    if (act === 'mmInfo') { openMsgInfo(); return; }
     if (act === 'botMore') {
       var bi = parseInt(b.getAttribute('data-i'), 10);
       if (chat[bi]) chat[bi].open = !chat[bi].open;

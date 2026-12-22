@@ -1486,3 +1486,14 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 .bot-long:not(.open)::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2.2em;background:linear-gradient(to bottom,transparent,var(--surface))}
 .bot-long.open{max-height:none}
 .more-btn{display:block;margin-top:4px;border:0;background:none;color:var(--accent);font-family:var(--font);font-size:.78rem;font-weight:700;cursor:pointer;padding:2px 0}
+
+/* ---- اسم الغرفة كزرار + شيت الأعضاء + معلومات الرسالة ---- */
+.room-name{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;color:var(--ink);font-family:var(--font);font-size:1rem;font-weight:700}
+.room-name:hover{color:var(--accent)}
+.info-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:.85rem}
+.info-row:last-child{border-bottom:0}
+.info-row b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info-row span{color:var(--muted);font-size:.78rem;flex:0 0 auto}
+.info-list{max-height:38vh;overflow:auto}
+.info-list.dim{opacity:.72}
+.info-sub{margin:10px 0 2px;font-size:.78rem;font-weight:700;color:var(--muted)}
