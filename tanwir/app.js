@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '23ed39aee1';
+  var BUILD = '8b19d03bdf';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2434,7 +2434,7 @@
         });
         if (view === 'profile' || view === 'rank' || view === 'admin') render();
         else paintStats();
-        if (!introSeen() && view !== 'recovery') setTimeout(function () { if (!INTRO.on && !introSeen() && view !== 'recovery') showIntro(); }, 900);
+        if (!introSeen() && view !== 'recovery') setTimeout(function () { if (!INTRO.on && !introSeen() && view !== 'recovery' && !examRun && !stageRun) showIntro(); }, 900);
       } else if (r && r.offline) {
         me = me || db().session;
       }
