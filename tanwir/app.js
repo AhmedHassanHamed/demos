@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'b544f1f4e8';
+  var BUILD = 'e0a69d4267';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -678,7 +678,7 @@
 
   function footerHTML() {
     return '<div class="foot"><span>بياناتك على جهازك، ولو سجّلت بتتزامن مع حسابك.</span>' +
-      '<span><a href="#" data-act="introOpen">إزاي تستخدم المنصة</a> · <a href="#" data-act="rules">قواعد المنصة</a> · <a href="#" data-act="about">عن الموقع</a> · تم تطوير بواسطة <a href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">أحمد حسن</a></span></div>';
+      '<span><a href="#" data-act="introOpen">إزاي تستخدم المنصة</a> · <a href="#" data-act="rules">قواعد المنصة</a> · <a href="#" data-act="about">عن الموقع</a> · تم تطوير بواسطة <a href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">Ahmed Hassan</a></span></div>';
   }
 
 
@@ -2295,8 +2295,8 @@
       '<p class="muted">' + (window.BRAND ? window.BRAND.tagline : '') + ' · ' + (window.CURRICULUM ? window.CURRICULUM.year : '') + '</p>' +
       '<p style="margin-top:12px">منصة مجانية لطلبة تانية ثانوي الأزهري (علمي وأدبي): خطة مذاكرة تتعدل لوحدها، ملخصات على أبواب المنهج، وبنك أسئلة بنمط الامتحان، وترتيب بين الطلبة.</p>' +
       '</div>' +
-      '<div class="card dev-card"><span class="dev-avatar">أ</span>' +
-      '<div><b>أحمد حسن</b><small>تصميم وتطوير</small></div>' +
+      '<div class="card dev-card"><span class="dev-avatar"><img src="https://onyafowdxqsfszzjxqbk.supabase.co/storage/v1/object/public/tanwir-avatars/ahmedhassan_dev-mxwp2vv5.webp" alt="Ahmed Hassan" loading="lazy"></span>' +
+      '<div><b>Ahmed Hassan</b><small>تصميم وتطوير</small></div>' +
       '<a class="btn sm" href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">البورتفوليو</a></div>' +
       (flags.showStudentCount ? '<div id="studentCount" class="note"><div><b>عدد الطلبة</b><span>…</span></div></div>' : '') +
       '<div id="studentCount"></div>' +
