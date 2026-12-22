@@ -13,7 +13,7 @@
   'use strict';
 
   /* اللوجو الرسمي — كتاب أزرق/ذهبي بنجوم (PNG شفاف) */
-  var LOGO_IMG = '<img src="logo-emblem.png" width="42" height="42" alt="" decoding="async">';
+  var LOGO_IMG = '<img src="logo-emblem-168.webp" width="42" height="42" alt="" decoding="async" onerror="this.onerror=null;this.src=\'logo-emblem.png\'">';
 
   var BRAND = {
     name: 'تنوير',
