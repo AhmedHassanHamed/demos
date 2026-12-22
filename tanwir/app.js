@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '2fcece98e5';
+  var BUILD = '76b620fd75';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2988,6 +2988,14 @@
       return o.data;
     } catch (e) { return null; }
   }
+  function cacheAge() {
+    try {
+      var raw = localStorage.getItem(contentKey());
+      if (!raw) return 1e12;
+      var o = JSON.parse(raw);
+      return o && o.at ? (Date.now() - o.at) : 1e12;
+    } catch (e) { return 1e12; }
+  }
   function writeContentCache(data) {
     try { localStorage.setItem(contentKey(), JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
   }
@@ -2999,13 +3007,23 @@
       window.__content = cached;
       if (view === 'materials' || view === 'assistant' || view === 'admin' || view === 'quiz' || view === 'plan') render();
     }
-    db().content(null, state.branch || null).then(function (r) {
-      if (r && !r.offline && !r.error) {
-        window.__content = r;
-        writeContentCache(r);
-        if (view === 'materials' || view === 'assistant' || view === 'admin' || view === 'quiz' || view === 'plan') render();
-      }
-    });
+    var pull = function () {
+      db().content(null, state.branch || null).then(function (r) {
+        if (r && !r.offline && !r.error) {
+          window.__content = r;
+          writeContentCache(r);
+          if (view === 'materials' || view === 'assistant' || view === 'admin' || view === 'quiz' || view === 'plan') render();
+        }
+      }).catch(function () {});
+    };
+    /* لو فيه نسخة محفوظة حديثة: منجيبش المحتوى تاني على طول، وبنحدّثه في وقت فراغ المتصفح */
+    if (cached && cacheAge() < 120000) return;
+    if (cached) {
+      if (window.requestIdleCallback) requestIdleCallback(pull, { timeout: 2500 });
+      else setTimeout(pull, 1200);
+      return;
+    }
+    pull();
   }
 
 
