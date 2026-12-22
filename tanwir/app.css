@@ -1460,3 +1460,7 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 /* فاصل اليوم في الشات */
 .day-sep{display:flex;justify-content:center;margin:12px 0 8px}
 .day-sep span{font-size:.7rem;font-weight:600;color:var(--muted);background:var(--surface-3);border:1px solid var(--line);padding:3px 12px;border-radius:999px}
+
+/* لقب مدفوع جنب الاسم */
+.title-chip{display:inline-block;font-size:.66rem;font-weight:700;padding:1px 7px;border-radius:8px;margin-inline-start:6px;background:rgba(110,31,46,.10);color:var(--accent);border:1px solid rgba(110,31,46,.22)}
+[data-theme="dark"] .title-chip{background:rgba(210,161,92,.14);color:#E3C58A;border-color:rgba(210,161,92,.3)}
