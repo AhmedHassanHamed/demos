@@ -1041,15 +1041,22 @@ html[data-theme="dark"], body.dark, .dark{
 .badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .badge-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);text-align:center;opacity:.5}
 .badge-item.on{opacity:1;border-color:var(--gold);background:var(--gold-soft)}
-.badge-item .bi-icon{font-size:1.3rem;line-height:1}
+.badge-item .bi-icon{display:grid;place-items:center;height:auto;color:var(--muted)}
+.badge-item .bi-icon svg{width:44px;height:44px;display:block}
+.medal-shield{fill:var(--surface-3);stroke:var(--line);stroke-width:1.3;transition:fill .18s,stroke .18s}
+.medal-glyph{fill:none;stroke:var(--muted);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.badge-item.on .medal-shield{fill:var(--gold-soft);stroke:var(--gold)}
+.badge-item.on .medal-glyph{stroke:#8A6620;opacity:1}
 .badge-item b{font-size:.74rem}
 .badge-item small{font-size:.62rem;color:var(--muted);line-height:1.5}
 .store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;width:100%}
-.store-item{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);min-width:0;overflow-wrap:anywhere}
+.store-item{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);min-width:0;overflow-wrap:anywhere}
+.store-item .si-foot{flex:1 1 100%}
 .store-item.locked{opacity:.7}
-.store-item .si-icon{font-size:1.4rem}
+.store-item .si-art{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--gold);background:linear-gradient(145deg,rgba(210,161,92,.22),rgba(138,102,32,.06));border:1px solid rgba(138,102,32,.22)}
+.store-item .si-body{min-width:0;flex:1}
 .store-item b{font-size:.9rem;line-height:1.5;display:block}
-.store-item small{font-size:.75rem;color:var(--muted);line-height:1.7;flex:1;display:block}
+.store-item small{font-size:.75rem;color:var(--muted);line-height:1.7;display:block}
 .si-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
 .si-cost{font-size:.72rem;font-weight:700;color:var(--gold)}
 .redemptions{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
@@ -1352,6 +1359,22 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 .av-frame{box-shadow:0 0 0 2px #d8b45a, 0 0 0 4px rgba(216,180,90,.25)}
 
 .store-card{grid-column:1/-1}
+.store-bal{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:var(--muted)}
+.store-bal svg{color:var(--gold);flex:none}
+@media (min-width:980px){
+  .store-card{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px 18px;align-items:start}
+  .store-card>.badges-head{grid-column:1/-1}
+  .store-card>.store-grid,.store-card>p.tiny{grid-column:1}
+  .store-card>.rules-box{grid-column:2;grid-row:2;margin-top:0;padding-top:0;padding-inline-start:16px;border-top:0;border-inline-start:1px dashed rgba(0,0,0,.12)}
+  .store-card>.redemptions{grid-column:1/-1}
+  .store-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+[data-theme="dark"] .store-item .si-art{background:linear-gradient(145deg,rgba(210,161,92,.18),rgba(210,161,92,.04));border-color:rgba(210,161,92,.26)}
+[data-theme="dark"] .medal-shield{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.14)}
+[data-theme="dark"] .medal-glyph{stroke:rgba(255,255,255,.42)}
+[data-theme="dark"] .badge-item.on .medal-shield{fill:rgba(210,161,92,.18);stroke:rgba(210,161,92,.65)}
+[data-theme="dark"] .badge-item.on .medal-glyph{stroke:#D2A15C}
+[data-theme="dark"] .store-card>.rules-box{border-inline-start-color:rgba(255,255,255,.12)}
 @media (max-width:520px){.store-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:360px){.store-grid{grid-template-columns:1fr}}
 
