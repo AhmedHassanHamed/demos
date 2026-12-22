@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'af9aa36134';
+  var BUILD = 'df729d9687';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3143,7 +3143,7 @@
     return (el.scrollHeight - el.scrollTop - el.clientHeight) < 90;
   }
 
-  var REACTIONS = ['👍', '❤', '😂', '😮', '😢', '🙏'];
+  var REACTIONS = ['👍', '❤', '😂', '😮', '😢', '🙏', '🔥', '🎉', '👏', '💯'];
 
   function sizeLabel(b) {
     var n = Number(b) || 0;
@@ -3471,6 +3471,13 @@
 
   function putEmoji(e) {
     var p = emojiPanel();
+    if (p.dataset.mode === 'react' && reactTarget) {
+      doReact(reactTarget.kind, reactTarget.id, e);
+      reactTarget = null;
+      p.dataset.mode = '';
+      p.style.display = 'none';
+      return;
+    }
     var ta = document.getElementById(p.dataset.target || 'chatInput');
     if (!ta) return;
     ta.focus();
@@ -3489,11 +3496,30 @@
     p.className = 'react-pick';
     p.innerHTML = REACTIONS.map(function (e) {
       return '<button type="button" data-act="reactPick" data-kind="' + kind + '" data-id="' + id + '" data-emoji="' + e + '">' + e + '</button>';
-    }).join('');
+    }).join('') + '<button type="button" class="more" data-act="reactMore" data-kind="' + kind + '" data-id="' + id + '" title="كل الإيموجي">＋</button>';
     document.body.appendChild(p);
     var r = anchor.getBoundingClientRect();
     p.style.top = Math.max(8, r.top - 48) + 'px';
     p.style.left = Math.max(8, Math.min(window.innerWidth - 232, r.left - 30)) + 'px';
+  }
+
+  var reactTarget = null;
+  function reactMore(id, kind) {
+    var pk = document.getElementById('reactPick'); if (pk) pk.remove();
+    reactTarget = { id: id, kind: kind };
+    var p = emojiPanel();
+    p.dataset.mode = 'react';
+    p.dataset.target = '';
+    p.style.bottom = '90px';
+    p.style.display = 'grid';
+  }
+  function doReact(kind, id, emoji) {
+    var rid = parseInt(id, 10);
+    applyReaction(kind, rid, emoji);
+    var call = kind === 'dm' ? db().dmReact(rid, emoji) : db().chatReact(rid, emoji);
+    Promise.resolve(call).then(function (r) {
+      if (!r || r.error) { if (kind === 'dm') loadDm(0); else fetchChat(true); }
+    });
   }
 
   /* تحديث فوري للتعليق في الشاشة من غير ما نستنى السيرفر */
@@ -4452,6 +4478,7 @@
     if (act === 'emojiOpen') { openEmoji(b.getAttribute('data-target')); return; }
     if (act === 'emojiPut') { putEmoji(b.getAttribute('data-e')); return; }
     if (act === 'reactOpen') { reactPicker(b.getAttribute('data-id'), b.getAttribute('data-kind'), b); return; }
+    if (act === 'reactMore') { reactMore(b.getAttribute('data-id'), b.getAttribute('data-kind')); return; }
     if (act === 'reactPick') {
       var rid = parseInt(b.getAttribute('data-id'), 10);
       var rkind = b.getAttribute('data-kind');
