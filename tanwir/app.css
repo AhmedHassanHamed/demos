@@ -1308,3 +1308,14 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 .rec-msg b{display:block;font-size:.86rem;color:#8d1f1f;margin-bottom:2px}
 .rec-msg span{display:block;font-size:.78rem;color:#5c4a4a}
 @media (max-width:420px){.rec-bar.rec-err .btn{flex:1 1 auto}}
+/* المتجر والمكافآت */
+.store-card .pts{color:var(--accent);font-size:1.05rem}
+.si-meta{display:block;font-size:.72rem;color:var(--muted);margin-top:2px}
+.rules-box{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(0,0,0,.12)}
+.rules-box>b{display:block;margin-bottom:8px;font-size:.95rem}
+.rule-row{display:flex;gap:8px;align-items:flex-start;padding:6px 0}
+.rule-row .ri{flex:0 0 auto;font-size:1rem;line-height:1.4}
+.rule-row b{display:block;font-size:.88rem}
+.rule-row i{display:block;font-style:normal;font-size:.78rem;color:var(--muted);line-height:1.5}
+.perk-badge{background:rgba(138,102,32,.14);color:#7a5a1c;border:1px solid rgba(138,102,32,.3);font-size:.66rem;padding:1px 6px;border-radius:8px;margin-inline-start:6px}
+.av-frame{box-shadow:0 0 0 2px #d8b45a, 0 0 0 4px rgba(216,180,90,.25)}
