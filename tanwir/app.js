@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '004522162c';
+  var BUILD = 'b7b42a217b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3924,6 +3924,9 @@
     return html;
   }
 
+  /* تصحيح صورة الورقة موقوف لحد ما نختار مزود شروطه تسمح بمنصة تعليمية للقاصرين (قرار أحمد) */
+  var VISION_GRADING = false;
+
   function essayPhotoResize(file, cb) {
     var url = URL.createObjectURL(file);
     var img = new Image();
@@ -3994,9 +3997,9 @@
         if (isEssayQ(q)) {
           return '<div class="essay-wrap"><div class="essay-head"><b>سؤال مقالي</b><span>اكتب إجابتك بنفسك</span></div>' +
             '<textarea class="essay-box" data-essay="' + q.id + '" dir="auto" rows="6" placeholder="اكتب إجابتك هنا…">' + esc(r.essays[q.id] || '') + '</textarea>' +
-            '<div class="essay-photo"><button class="btn ghost sm" type="button" data-act="essayPhoto" data-q="' + q.id + '">📷 صوّر ورقتك — نورو يصحّحها</button>' +
+            (VISION_GRADING ? '<div class="essay-photo"><button class="btn ghost sm" type="button" data-act="essayPhoto" data-q="' + q.id + '">📷 صوّر ورقتك — نورو يصحّحها</button>' +
             '<input type="file" accept="image/*" capture="environment" data-essayfile="' + q.id + '" style="display:none">' +
-            '<div class="essay-grade" id="grade-' + q.id + '"></div></div>' +
+            '<div class="essay-grade" id="grade-' + q.id + '"></div></div>' : '') +
             '<p class="tiny">الإجابة المقالية بتتحسب كإنك جاوبت، وبنوريك الإجابة النموذجية بعد التسليم. تصحيح الصورة ده مساعدة بس — مش بيغيّر درجتك.</p></div>';
         }
         return '<div class="opts">' + (q.options || []).map(function (o, i) {
