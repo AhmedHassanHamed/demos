@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '122fa8e108';
+  var BUILD = 'c743070e1d';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3126,7 +3126,15 @@
       if (!sIdx[sn]) { sIdx[sn] = { name: sn, items: [] }; bySubj.push(sIdx[sn]); }
       sIdx[sn].items.push(t);
     });
-    var sOrder = (state.subjects || []).map(function (x) { return x.name; });
+    var sOrder = (function () {
+      var out = [];
+      try {
+        var C = window.CURRICULUM;
+        if (C && C.branches) out = C.branches.science.subjects.concat(C.branches.arts.subjects).map(function (x) { return x.name; });
+      } catch (e) {}
+      if (!out.length) out = (state.subjects || []).map(function (x) { return x.name; });
+      return out;
+    })();
     bySubj.sort(function (a, b) {
       var ia = sOrder.indexOf(a.name), ib = sOrder.indexOf(b.name);
       return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
