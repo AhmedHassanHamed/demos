@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'bd774e5ea7';
+  var BUILD = '5aefd91a80';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2753,7 +2753,7 @@
       if (!r || r.offline) { admin.error = 'مش قادر أوصل للسيرفر دلوقتي.'; }
       else if (r.error === 'not_admin') { admin.error = 'الحساب ده مش مشرف.'; }
       else { admin.users = r.users; admin.questions = r.questions; admin.materials = r.materials; admin.chat_open = !!r.chat_open; admin.error = ''; }
-      if (view === 'admin') render();
+      if (view === 'admin' || view === 'chat') render();
     });
   }
 
