@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'e3076ca51e';
+  var BUILD = '27a749a287';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3253,7 +3253,7 @@
     var items = '';
     if (msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmCopy"><span>نسخ</span>' + ic.copy + '</button>';
     items += '<button class="mm-item" type="button" data-act="mmFwd"><span>مشاركة</span>' + ic.share + '</button>';
-    if (mine && msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmEdit"><span>تعديل</span>' + ic.edit + '</button>';
+    if (mine && msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmEditSheet"><span>تعديل</span>' + ic.edit + '</button>';
     if (mine || (kind === 'chat' && staff)) {
       items += '<button class="mm-item danger" type="button" data-act="mmDel"><span>' + (mine ? 'حذف' : 'حذف للجميع') + '</span>' + ic.del + '</button>';
     }
@@ -4915,13 +4915,30 @@
       else toast('النسخ مش متاح على المتصفح ده');
       return;
     }
-    if (act === 'mmEdit') {
+    if (act === 'mmEditSheet') {
+      var et = msgTarget;
+      closeMsgMenu();
+      if (!et) return;
+      var sh = document.createElement('div');
+      sh.id = 'msgMenu';
+      sh.className = 'msg-menu';
+      sh.innerHTML = '<div class="mm-sheet"><div class="mm-head">تعديل الرسالة</div>' +
+        '<textarea id="mmEditBox" class="mm-edit" rows="3" dir="auto"></textarea>' +
+        '<div class="mm-row"><button class="btn sm ghost" type="button" data-act="mmClose">إلغاء</button>' +
+        '<button class="btn sm primary" type="button" data-act="mmEditSave">حفظ</button></div></div>';
+      document.body.appendChild(sh);
+      var box = document.getElementById('mmEditBox');
+      box.value = et.text || '';
+      setTimeout(function () { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }, 60);
+      sh.addEventListener('click', function (e) { if (e.target === sh) closeMsgMenu(); });
+      return;
+    }
+    if (act === 'mmEditSave') {
       var tgt = msgTarget;
+      var box2 = document.getElementById('mmEditBox');
+      var newText = box2 ? String(box2.value).trim() : '';
       closeMsgMenu();
       if (!tgt) return;
-      var newText = prompt('عدّل رسالتك:', tgt.text || '');
-      if (newText == null) return;
-      newText = String(newText).trim();
       if (!newText) { toast('الرسالة مش فاضية'); return; }
       if (tgt.kind === 'bot') {
         chat[tgt.id] = Object.assign({}, chat[tgt.id], { text: newText });
