@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '27a749a287';
+  var BUILD = '188b33d16a';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2206,7 +2206,10 @@
       var bot = m.who !== 'me';
       return '<div class="msg ' + (bot ? 'bot' : 'me') + '" data-i="' + i + '" data-kind="bot">' +
         (bot ? '<span class="who" aria-hidden="true">' + botAvatar(26, m.typing) + '</span>' : '') +
-        '<div class="bubble">' + (m.typing ? '<span class="typing"><i></i><i></i><i></i></span>' : ((m.file ? '<span class="asst-file">' + (m.file.image ? '🖼️' : '📄') + ' ' + esc(m.file.name) + '</span>' : '') + botText(m.text || ''))) +
+        '<div class="bubble">' + (m.typing ? '<span class="typing"><i></i><i></i><i></i></span>' : (
+          (m.reply ? '<div class="qt"><b>' + esc(m.reply.name || 'رسالة') + '</b><span>' + esc(m.reply.snippet || 'رسالة') + '</span></div>' : '') +
+          (m.voice ? '<div class="att-voice"><audio controls preload="metadata" src="' + esc(m.voice) + '"></audio></div>' : '') +
+          ((m.file ? '<span class="asst-file">' + (m.file.image ? '🖼️' : '📄') + ' ' + esc(m.file.name) + '</span>' : '') + botText(m.text || '')))) +
         (m.link ? '<a class="mlink" href="' + esc(m.link) + '" target="_blank" rel="noopener">افتح اللينك</a>' : '') + '</div>' +
         (function () {
           var cs = (m.chips || []).filter(chipAllowed);
@@ -2214,10 +2217,11 @@
         })() +
         '</div>';
     }).join('') + '</div>';
-    html += '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد">' +
+    html += '<form class="ask-form" id="askForm">' + replyBarHTML('bot') + '<input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد">' +
       '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="askInput" aria-label="إيموجي">😊</button>' +
       '<button class="emoji-btn" type="button" data-act="asstAttach" aria-label="إرفاق ملف">📎</button>' +
       '<input type="file" id="asstFile" accept="image/*,application/pdf,.txt,.doc,.docx" style="display:none">' +
+      '<button class="emoji-btn" type="button" data-act="voiceStart" data-kind="bot" aria-label="رسالة صوتية">🎙️</button>' +
       '<button class="btn primary sendbtn" type="submit" aria-label="اسأل"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>';
     html += '<p class="tiny" style="margin-top:10px">نورو بيشرح من المنهج وبنك الأسئلة، وبيجاوب على أسئلتك العامة. لو مش متأكد بيقولك، وبيحيلك للكتاب في المسائل الشرعية.</p>';
     html += footerHTML() + '</section>';
@@ -2227,7 +2231,9 @@
   function ask(q) {
     if (!q || !q.trim()) return;
     var text = q.trim();
-    chat.push({ who: 'me', text: text });
+    var rep = chat.reply || null;
+    chat.reply = null;
+    chat.push({ who: 'me', text: text, reply: rep });
     chat.push({ who: 'bot', typing: true, text: '' });
     render();
     setTimeout(function () { var box = $('.chat'); if (box) box.scrollTop = box.scrollHeight; }, 30);
@@ -3199,6 +3205,9 @@
 
   function attachHTML(m) {
     if (!m || !m.file_path) return '';
+    if (/^audio\//.test(m.file_type || '')) {
+      return '<div class="att-voice"><audio controls preload="metadata" src="' + esc(fileUrl(m)) + '"></audio></div>';
+    }
     var isImg = /^image\//.test(m.file_type || '');
     if (isImg) {
       return '<button type="button" class="att-img-btn" data-act="openFile" data-url="' + esc(fileUrl(m)) + '">' +
@@ -3207,6 +3216,23 @@
     return '<button type="button" class="att-file" data-act="openFile" data-url="' + esc(fileUrl(m)) + '">' +
       '<span class="att-ic">📄</span><span class="att-meta"><b>' + esc(m.file_name || 'ملف') + '</b>' +
       '<small>' + sizeLabel(m.file_size) + '</small></span></button>';
+  }
+
+  function quoteHTML(m) {
+    if (!m || !m.reply_snippet) return '';
+    return '<div class="qt"><b>' + esc(m.reply_name || 'رسالة') + '</b><span>' + esc(m.reply_snippet) + '</span></div>';
+  }
+
+  function replyBarHTML(kind) {
+    var r = chat.reply;
+    if (!r || r.kind !== kind) return '';
+    return '<div class="reply-bar"><div class="rb-txt"><b>' + esc(r.name || 'رسالة') + '</b><span>' + esc(r.snippet || 'رسالة') + '</span></div>' +
+      '<button type="button" class="rb-x" data-act="replyClear" aria-label="إلغاء الرد">×</button></div>';
+  }
+
+  function replyIdFor(kind) {
+    var r = chat.reply;
+    return (r && r.kind === kind) ? r.id : null;
   }
 
   function reactionsHTML(m, kind) {
@@ -3248,9 +3274,11 @@
       copy: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg>',
       share: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>',
       edit: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5 4 20Z"/></svg>',
-      del: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9.5 7V5h5v2M7 7l1 13h8l1-13M10.5 11v6M13.5 11v6"/></svg>'
+      del: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9.5 7V5h5v2M7 7l1 13h8l1-13M10.5 11v6M13.5 11v6"/></svg>',
+      reply: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a6 6 0 0 1 6 6v1"/></svg>'
     };
     var items = '';
+    if (msgTarget.id || msgTarget.id === 0) items += '<button class="mm-item" type="button" data-act="mmReply"><span>رد</span>' + ic.reply + '</button>';
     if (msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmCopy"><span>نسخ</span>' + ic.copy + '</button>';
     items += '<button class="mm-item" type="button" data-act="mmFwd"><span>مشاركة</span>' + ic.share + '</button>';
     if (mine && msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmEditSheet"><span>تعديل</span>' + ic.edit + '</button>';
@@ -3311,7 +3339,7 @@
       (staff ? '<button class="cm-del" type="button" data-act="chatDel" data-id="' + m.id + '" aria-label="حذف الرسالة" title="حذف الرسالة">' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>' : '') +
       '</div>' +
-      '<div class="bubble"><div class="bubble-in">' + attachHTML(m) +
+      '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
       (m.body ? '<p dir="auto">' + esc(m.body) + '</p>' : '') +
       '<span class="cm-time">' + timeOf(m.created_at) + (m.edited_at ? ' · اتعدلت' : '') + '</span></div></div>' +
       reactionsHTML(m, 'chat') + '</div></div>';
@@ -3466,11 +3494,12 @@
       (chat.dmLoaded ? (chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة، وقوله مين إنت وبتذاكر إيه.</p>') : '<p class="tiny">بنحمّل الرسايل…</p>') +
       '</div>' +
       '<div class="typing-line" id="dmTypingLine"></div>' +
-      '<form class="chat-form" id="dmForm" autocomplete="off">' +
+      '<form class="chat-form" id="dmForm" autocomplete="off">' + replyBarHTML('dm') +
       '<textarea id="dmInput" rows="1" maxlength="400" placeholder="اكتب رسالة لـ' + esc(peerName) + '…" enterkeyhint="send"></textarea>' +
       '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="dmInput" aria-label="إيموجي">😊</button>' +
       '<button class="emoji-btn" type="button" data-act="dmAttach" aria-label="إرفاق صورة أو ملف">📎</button>' +
       '<input type="file" id="dmFile" accept="image/*,application/pdf,.doc,.docx,.txt" style="display:none">' +
+      '<button class="emoji-btn" type="button" data-act="voiceStart" data-kind="dm" aria-label="رسالة صوتية">🎙️</button>' +
       '<button class="btn primary sendbtn" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>' +
       '<p class="tiny" style="margin-top:6px">محادثة خاصة بينك وبين ' + esc(peerName) + '. ممنوع السب أو نشر أرقام تليفون.</p></div>';
     return html;
@@ -3484,7 +3513,7 @@
       avatarHTML({ display_name: avName, avatar_url: av }, 'av sm') +
       '<div class="cm-body"><div class="cm-top">' +
       '<b>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer) + ownerNameBadge(chat.peer)) + '</b></div>' +
-      '<div class="bubble"><div class="bubble-in">' + attachHTML(m) +
+      '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
       (m.b ? '<p dir="auto">' + esc(m.b) + '</p>' : '') +
       '<span class="cm-time">' + timeOf(m.at) + (m.edited_at ? ' · اتعدلت' : '') + '</span></div></div>' +
       reactionsHTML(m, 'dm') + '</div></div>';
@@ -3505,11 +3534,12 @@
       html += '';
     } else {
       html += '<div class="typing-line" id="typingLine"></div>';
-      html += '<form class="chat-form" id="chatForm" autocomplete="off">' +
+      html += '<form class="chat-form" id="chatForm" autocomplete="off">' + replyBarHTML('chat') +
         '<textarea id="chatInput" rows="1" maxlength="400" placeholder="اكتب رسالة…" enterkeyhint="send"></textarea>' +
         '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="chatInput" aria-label="إيموجي">😊</button>' +
         '<button class="emoji-btn" type="button" data-act="chatAttach" aria-label="إرفاق صورة أو ملف">📎</button>' +
         '<input type="file" id="chatFile" accept="image/*,application/pdf,.doc,.docx,.txt" style="display:none">' +
+        '<button class="emoji-btn" type="button" data-act="voiceStart" data-kind="chat" aria-label="رسالة صوتية">🎙️</button>' +
         '<button class="btn primary sendbtn" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>' +
         '<p class="tiny" style="margin-top:6px">ممنوع السب، أو نشر أرقام تليفون، أو بيانات شخصية. الإدارة بتحذف اللي يخرج عن القواعد.</p>';
     }
@@ -3790,11 +3820,13 @@
       if (/\d{9,}/.test(txt.replace(/[\s-]/g, ''))) { toast('ممنوع تنشر أرقام تليفون في الشات'); return; }
       inp.value = '';
       inp.style.height = '';
-      db().dmSend(chat.peer, txt).then(function (r) {
+      var rid = replyIdFor('dm');
+      db().dmSend(chat.peer, txt, null, rid).then(function (r) {
         if (!r || r.offline) { toast('مش قادر أبعت دلوقتي'); inp.value = txt; return; }
         if (r.error === 'slow') { toast('استنى شوية — الحد ٣٠ رسالة في الساعة'); inp.value = txt; return; }
         if (r.error === 'no_session') { toast('سجّل دخول تاني عشان تبعت'); return; }
         if (r.error) { toast('الرسالة مبعتتش'); inp.value = txt; return; }
+        chat.reply = null;
         loadDm(chat.dmLast);
       });
     });
@@ -3808,15 +3840,102 @@
       if (/\d{9,}/.test(txt.replace(/[\s-]/g, ''))) { toast('ممنوع تنشر أرقام تليفون في الشات'); return; }
       inp.value = '';
       inp.style.height = '';
-      db().chatSend(txt).then(function (r) {
+      var crid = replyIdFor('chat');
+      db().chatSend(txt, null, crid).then(function (r) {
         if (!r || r.offline) { toast('مش قادر أبعت دلوقتي'); inp.value = txt; return; }
         if (r.error === 'banned') { chat.banned = true; toast('إنت موقوف من الشات'); render(); return; }
         if (r.error === 'closed') { chat.open = false; chat.stateKnown = true; toast('الشات مقفول دلوقتي'); syncChatState(true); render(); return; }
         if (r.error === 'slow') { toast('استنى شوية قبل ما تبعت تاني'); inp.value = txt; return; }
         if (r.error === 'empty') { return; }
         if (r.error) { toast('الرسالة مبعتتش'); inp.value = txt; return; }
+        chat.reply = null;
         fetchChat(false);
       });
+    });
+  }
+
+  /* ============ الرسايل الصوتية ============ */
+  var rec = { mr: null, chunks: [], kind: null, t0: 0, tick: null, stream: null };
+  function recBar() {
+    var b = document.getElementById('recBar');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'recBar';
+      b.className = 'rec-bar';
+      b.innerHTML = '<span class="rec-dot"></span><span id="recTime">0:00</span>' +
+        '<button type="button" class="btn sm ghost" data-act="voiceCancel">إلغاء</button>' +
+        '<button type="button" class="btn sm primary" data-act="voiceSend">إرسال</button>';
+      document.body.appendChild(b);
+    }
+    b.style.display = 'flex';
+  }
+  function recHide() { var b = document.getElementById('recBar'); if (b) b.style.display = 'none'; }
+  function voiceStart(kind) {
+    if (rec.mr) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      toast('جهازك مش بيدعم الرسايل الصوتية'); return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+      rec.stream = st;
+      var mr = new MediaRecorder(st);
+      rec.mr = mr; rec.chunks = []; rec.kind = kind; rec.t0 = Date.now();
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
+      mr.onstop = function () { voiceDone(); };
+      mr.start();
+      recBar();
+      rec.tick = setInterval(function () {
+        var s2 = Math.floor((Date.now() - rec.t0) / 1000);
+        var el = document.getElementById('recTime');
+        if (el) el.textContent = Math.floor(s2 / 60) + ':' + ('0' + (s2 % 60)).slice(-2);
+        if (s2 >= 60) voiceStop();
+      }, 400);
+    }).catch(function () { toast('مش قادر أفتح المايك — اسمح للتسجيل من إعدادات المتصفح'); });
+  }
+  function voiceStop() { if (rec.mr) { try { rec.mr.stop(); } catch (e) {} } }
+  function voiceAbort() {
+    if (rec.tick) { clearInterval(rec.tick); rec.tick = null; }
+    if (rec.mr) { try { rec.mr.onstop = null; rec.mr.stop(); } catch (e) {} }
+    if (rec.stream) { rec.stream.getTracks().forEach(function (t) { t.stop(); }); }
+    rec.mr = null; rec.stream = null; rec.chunks = []; rec.kind = null;
+    recHide();
+  }
+  function voiceDone() {
+    var secs = Math.round((Date.now() - rec.t0) / 1000);
+    var kind = rec.kind;
+    var mt = (rec.mr && rec.mr.mimeType) || 'audio/webm';
+    var blob = new Blob(rec.chunks, { type: mt });
+    if (rec.tick) { clearInterval(rec.tick); rec.tick = null; }
+    if (rec.stream) { rec.stream.getTracks().forEach(function (t) { t.stop(); }); }
+    rec.mr = null; rec.stream = null; rec.chunks = []; rec.kind = null;
+    recHide();
+    if (secs < 1 || blob.size < 600) { toast('التسجيل قصير جدًا'); return; }
+    if (kind === 'bot') {
+      var rep = chat.reply || null;
+      chat.push({ who: 'me', text: '', voice: URL.createObjectURL(blob), reply: rep });
+      chat.reply = null;
+      render();
+      setTimeout(function () {
+        chat.push({ who: 'bot', text: 'وصلتني رسالة صوتية 🎙️\nالاستماع ليها متاح، لكن الرد الصوتي في نورو لسه مش متاح — اكتبلي سؤالك وأنا أجاوبك.' });
+        render();
+      }, 600);
+      return;
+    }
+    if (!window.TanwirDB || !window.TanwirDB.chatUpload) { toast('الرفع مش متاح دلوقتي'); return; }
+    var ext = /mp4|m4a/.test(mt) ? 'm4a' : 'webm';
+    var user = (me && me.username) || 'u';
+    var path = 'v/' + user + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+    var rid = replyIdFor(kind);
+    toast('بنرفع الرسالة الصوتية…');
+    window.TanwirDB.chatUpload(blob, path).then(function (up) {
+      if (!up || up.error) { toast('الرسالة الصوتية مرفعتش — جرّب تاني'); return; }
+      var file = { path: up.path, name: 'رسالة صوتية.' + ext, type: mt, size: blob.size };
+      var done = function (r) {
+        if (!r || r.error) { toast('مبعتتش — جرّب تاني'); return; }
+        chat.reply = null;
+        if (kind === 'dm') loadDm(chat.dmLast); else fetchChat(false);
+      };
+      if (kind === 'dm') window.TanwirDB.dmSend(chat.peer, '', file, rid).then(done);
+      else window.TanwirDB.chatSend('', file, rid).then(done);
     });
   }
 
@@ -5241,6 +5360,21 @@
     if (act === 'examNext') { saveEssay(); examAsk = null; if (examRun.i < examRun.exam.questions.length - 1) { examRun.i++; render(); } return; }
     if (act === 'examPrev') { saveEssay(); examAsk = null; if (examRun.i > 0) { examRun.i--; render(); } return; }
     if (act === 'askAboutQ') { askAboutExamQ(); return; }
+    if (act === 'mmReply') {
+      var rt = msgTarget;
+      closeMsgMenu();
+      if (!rt) return;
+      var nm = rt.kind === 'bot' ? 'نورو' : (rt.mine ? 'أنت' : (rt.kind === 'dm' ? (chat.peerDisplay || chat.peer) : 'طالب'));
+      chat.reply = { kind: rt.kind, id: rt.id, name: nm, snippet: (rt.text || 'رسالة').slice(0, 120) };
+      render();
+      var rin = document.getElementById(rt.kind === 'dm' ? 'dmInput' : (rt.kind === 'bot' ? 'askInput' : 'chatInput'));
+      if (rin) rin.focus();
+      return;
+    }
+    if (act === 'replyClear') { chat.reply = null; render(); return; }
+    if (act === 'voiceStart') { voiceStart(b.getAttribute('data-kind') || 'chat'); return; }
+    if (act === 'voiceSend') { voiceStop(); return; }
+    if (act === 'voiceCancel') { voiceAbort(); return; }
     if (act === 'chatAttach') { var cf = document.getElementById('chatFile'); if (cf) cf.click(); return; }
     if (act === 'dmAttach') { var dfi = document.getElementById('dmFile'); if (dfi) dfi.click(); return; }
     if (act === 'openFile') { var u = b.getAttribute('data-url'); if (u) window.open(u, '_blank', 'noopener'); return; }
