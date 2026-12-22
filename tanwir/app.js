@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '28709b475a';
+  var BUILD = 'ba1f6e2834';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1383,6 +1383,17 @@
     return html + '</div>' + soonHTML();
   }
 
+  function loadAdminMats() {
+    if (!db() || !db().materialsPublic) return;
+    if (admin.matsLoading) return;
+    admin.matsLoading = true;
+    db().materialsPublic().then(function (r) {
+      admin.matsLoading = false;
+      admin.mats = (r && !r.error && Object.prototype.toString.call(r) === '[object Array]') ? r : [];
+      if (view === 'admin' && admin.tab === 'm') render();
+    }).catch(function () { admin.matsLoading = false; });
+  }
+
   function matHTML() {
     if (!matsFetched) loadMaterialsInto();
     var list = (state.materials || []).slice().sort(function (a, b) { return b.at - a.at; });
@@ -2733,7 +2744,7 @@
   }
 
   /* ============ admin ============ */
-  var admin = { users: null, questions: 0, materials: 0, error: '', loaded: false, tab: 's', stats: null, ratings: null, chat: null, chat_open: true };
+  var admin = { users: null, questions: 0, materials: 0, error: '', loaded: false, tab: 's', stats: null, ratings: null, chat: null, chat_open: true, mats: null, matsLoading: false };
 
   function loadAdmin() {
     if (!db() || !db().session) return;
@@ -2967,6 +2978,17 @@
         '<div class="field"><label for="amUrl">اللينك</label><input type="url" id="amUrl" placeholder="https://…" inputmode="url" required></div>' +
         '<div class="field"><label for="amType">النوع</label><select id="amType"><option value="note">ملخص</option><option value="memo">مذكرة</option><option value="video">فيديو</option><option value="exam">امتحان</option></select></div>' +
         '<button class="btn primary" type="submit">أضف ملخص</button></form>';
+      if (!admin.mats && !admin.matsLoading) loadAdminMats();
+      if (admin.mats && admin.mats.length) {
+        html += '<div class="card admin-list"><div class="arow"><b>الملخصات المنشورة</b><span class="muted">' + admin.mats.length + '</span></div>' +
+          admin.mats.map(function (m) {
+            return '<div class="arow"><b>' + esc(m.title) + '</b><small>' + esc(m.subject || 'عام') + (m.chapter ? ' · ' + esc(m.chapter) : '') + '</small>' +
+              '<span class="row" style="gap:6px"><a class="btn sm ghost" href="' + esc(m.url) + '" target="_blank" rel="noopener">فتح</a>' +
+              '<button class="btn sm danger" type="button" data-act="admMatDel" data-id="' + esc(m.id) + '">حذف</button></span></div>';
+          }).join('') + '</div>';
+      } else if (admin.mats && !admin.mats.length) {
+        html += '<div class="card"><p class="tiny" style="margin:0">مفيش ملخصات منشورة لسه — أي ملخص تضيفه هنا بيظهر للطلبة على طول.</p></div>';
+      }
     } else {
       html += '<form class="card add-form" id="admQ"><div class="grid2">' +
         '<div class="field"><label for="aqSubj">المادة</label><input type="text" id="aqSubj" placeholder="مثال: الفيزياء" required></div>' +
@@ -3014,7 +3036,7 @@
         url: $('#amUrl').value.trim(), type: $('#amType').value
       }).then(function (r) {
         if (!r || r.offline || r.error) { toast('مش قادر أحفظ دلوقتي'); return; }
-        toast('اتضاف الملخص'); admin.loaded = false; loadAdmin(); refreshContent();
+        toast('اتضاف الملخص'); admin.loaded = false; admin.mats = null; admin.matsLoading = false; loadAdmin(); refreshContent();
       });
     });
   }
@@ -5872,6 +5894,22 @@
         var to = target === 'public' ? null : target.slice(3);
         if (to) db().dmSend(to, ft.text || '').then(fin); else db().chatSend(ft.text || '').then(fin);
       }
+      return;
+    }
+    if (act === 'admMatDel') {
+      var mid = b.getAttribute('data-id');
+      if (!mid) return;
+      db().deleteMaterial(mid).then(function (r) {
+        if (!r || r.error) { toast('مش قادر أحذف الملخص'); return; }
+        admin.mats = (admin.mats || []).filter(function (m) { return m.id !== mid; });
+        admin.materials = Math.max(0, (admin.materials || 1) - 1);
+        if (window.__content && window.__content.materials) {
+          window.__content.materials = window.__content.materials.filter(function (m) { return m.id !== mid; });
+        }
+        logAct('mat_del', mid);
+        toast('الملخص اتحذف');
+        render();
+      }).catch(function () { toast('مش قادر أحذف الملخص'); });
       return;
     }
     if (act === 'chatDel') {
