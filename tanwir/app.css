@@ -1249,3 +1249,14 @@ input.date-one:invalid{color:var(--muted)}
 .support-row .sr-main b{font-size:.84rem}
 .support-row .sr-main small{font-size:.75rem;color:var(--muted)}
 .support-row .sr-meta{font-size:.68rem;color:var(--muted)}
+
+/* ===== صورة ورقة السؤال المقالي + تصحيح نورو ===== */
+.essay-photo{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.essay-grade{width:100%}
+.eg{display:flex;flex-direction:column;gap:4px;border-radius:14px;padding:10px 12px;font-size:.82rem;line-height:1.7;border:1px solid rgba(0,0,0,.08)}
+.eg b{font-weight:700}
+.eg small{opacity:.7;font-size:.72rem}
+.eg-right{background:rgba(37,120,70,.10);border-color:rgba(37,120,70,.28)}
+.eg-partial{background:rgba(138,102,32,.12);border-color:rgba(138,102,32,.30)}
+.eg-wrong{background:rgba(140,35,50,.10);border-color:rgba(140,35,50,.26)}
+.eg-warn{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.12)}
