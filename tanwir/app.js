@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '503fdc647c';
+  var BUILD = '5190352985';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3064,7 +3064,6 @@
         }
       }).catch(function () {});
     };
-    loadMaterialsInto();
     /* لو فيه نسخة محفوظة حديثة: منجيبش المحتوى تاني على طول، وبنحدّثه في وقت فراغ المتصفح */
     if (cached && cacheAge() < 120000) return;
     if (cached) {
@@ -5485,6 +5484,17 @@
   window.addEventListener('popstate', function () {
     var r = readRoute();
     if (!r.view || !ROUTED[r.view]) return;
+    routeLock = true;
+    try { applyRoute(r); } catch (e) {}
+    routeLock = false;
+    render();
+  });
+  /* لو الرابط اتغير من برّه التطبيق (لينك مفتوح في نفس التاب أو عنوان اتكتب بالإيد) */
+  window.addEventListener('hashchange', function () {
+    if (routeLock) return;
+    var r = readRoute();
+    if (!r.view || !ROUTED[r.view]) return;
+    if (r.view === view && routeHash() === (location.hash || '')) return;
     routeLock = true;
     try { applyRoute(r); } catch (e) {}
     routeLock = false;
