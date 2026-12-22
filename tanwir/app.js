@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'd204d8d2b6';
+  var BUILD = '5304dbf8fe';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2217,7 +2217,7 @@
         })() +
         '</div>';
     }).join('') + '</div>';
-    html += '<form class="ask-form" id="askForm">' + replyBarHTML('bot') + '<input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد">' +
+    html += replyBarHTML('bot') + '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد">' +
       '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="askInput" aria-label="إيموجي">😊</button>' +
       '<button class="emoji-btn" type="button" data-act="asstAttach" aria-label="إرفاق ملف">📎</button>' +
       '<input type="file" id="asstFile" accept="image/*,application/pdf,.txt,.doc,.docx" style="display:none">' +
@@ -3494,7 +3494,8 @@
       (chat.dmLoaded ? (chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة، وقوله مين إنت وبتذاكر إيه.</p>') : '<p class="tiny">بنحمّل الرسايل…</p>') +
       '</div>' +
       '<div class="typing-line" id="dmTypingLine"></div>' +
-      '<form class="chat-form" id="dmForm" autocomplete="off">' + replyBarHTML('dm') +
+      replyBarHTML('dm') +
+      '<form class="chat-form" id="dmForm" autocomplete="off">' +
       '<textarea id="dmInput" rows="1" maxlength="400" placeholder="اكتب رسالة لـ' + esc(peerName) + '…" enterkeyhint="send"></textarea>' +
       '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="dmInput" aria-label="إيموجي">😊</button>' +
       '<button class="emoji-btn" type="button" data-act="dmAttach" aria-label="إرفاق صورة أو ملف">📎</button>' +
@@ -3534,7 +3535,7 @@
       html += '';
     } else {
       html += '<div class="typing-line" id="typingLine"></div>';
-      html += '<form class="chat-form" id="chatForm" autocomplete="off">' + replyBarHTML('chat') +
+      html += replyBarHTML('chat') + '<form class="chat-form" id="chatForm" autocomplete="off">' +
         '<textarea id="chatInput" rows="1" maxlength="400" placeholder="اكتب رسالة…" enterkeyhint="send"></textarea>' +
         '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="chatInput" aria-label="إيموجي">😊</button>' +
         '<button class="emoji-btn" type="button" data-act="chatAttach" aria-label="إرفاق صورة أو ملف">📎</button>' +
