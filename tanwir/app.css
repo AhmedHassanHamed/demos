@@ -1288,7 +1288,7 @@ input.date-one:invalid{color:var(--muted)}
 .qt b{display:block;color:var(--accent);font-size:.8rem;font-weight:700;line-height:1.5;letter-spacing:normal;margin-bottom:1px}
 .qt span{display:block;opacity:.78;line-height:1.6;letter-spacing:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .att-voice audio{width:100%;max-width:240px;height:34px;display:block}
-.reply-bar{display:flex;align-items:center;gap:10px;background:rgba(110,31,46,.06);border-right:3px solid var(--accent);border-radius:11px;padding:8px 11px;margin:0 0 8px;width:100%;box-sizing:border-box;direction:rtl;text-align:right;font-family:inherit;letter-spacing:normal}
+.reply-bar{display:flex;align-items:center;gap:10px;background:rgba(110,31,46,.06);border-right:3px solid var(--accent);border-radius:11px;padding:9px 11px;margin:0 0 8px;width:100%;box-sizing:border-box;direction:rtl;text-align:right;font-family:inherit;letter-spacing:normal;min-height:52px}
 .reply-bar .rb-txt{min-width:0;flex:1;font-size:.85rem;line-height:1.6;letter-spacing:normal}
 .reply-bar .rb-txt b{display:block;color:var(--accent);font-size:.8rem;font-weight:700;line-height:1.5;letter-spacing:normal}
 .reply-bar .rb-txt span{display:block;opacity:.75;line-height:1.6;letter-spacing:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
