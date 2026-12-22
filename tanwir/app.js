@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '29b2432efd';
+  var BUILD = 'bcf27e1fb8';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -386,6 +386,16 @@
     return arr;
   }
   function madhabFirst(list) { return madhabFirstBy(list, null); }
+  /* الطالب يدرس فقه مذهبه بس — باقي المذاهب متخفى */
+  var FIQH_SUBJECTS = ['الفقه الحنفي', 'الفقه الشافعي', 'الفقه المالكي', 'الفقه الحنبلي'];
+  function madhabAllowed(name) {
+    if (!MADHAB_SUBJ[state.madhab]) return true;   /* المذهب لسه مش معروف → منخبيش حاجة */
+    var s = String(name || '').trim();
+    if (FIQH_SUBJECTS.indexOf(s) < 0) return true;
+    return s === MADHAB_SUBJ[state.madhab];
+  }
+  function contentAllowed(name) { return branchAllowed(name) && madhabAllowed(name); }
+
 
   function quickSubjects() {
     /* كل مواد الفرع من خريطة المواد، واللي لسه ملهاش محتوى بيظهر «قريبًا» */
@@ -815,7 +825,7 @@
         out.push({ id: q.s, name: q.sn || q.s, color: COLORS[out.length % COLORS.length] });
       }
     });
-    return madhabFirstBy(out.filter(function (s) { return branchAllowed(s.name); }), function (s) { return s.name; });
+    return madhabFirstBy(out.filter(function (s) { return contentAllowed(s.name); }), function (s) { return s.name; });
   }
   function qsBySubject(sid) { return allQuestions().filter(function (q) { return q.s === sid; }); }
   function diffOf(q) { return (q && (q.d === 'سهل' || q.d === 'متوسط' || q.d === 'صعب')) ? q.d : 'متوسط'; }
@@ -1789,13 +1799,13 @@
 
   function remoteMaterials() {
     return ((window.__content && window.__content.materials) || []).filter(function (m) {
-      return !isHiddenSubject(m.subject) && branchAllowed(m.subject);
+      return !isHiddenSubject(m.subject) && contentAllowed(m.subject);
     });
   }
   function remoteQuestions() {
     return ((window.__content && window.__content.questions) || []).map(function (q) {
       return { id: q.id, s: q.subject, c: q.chapter, q: q.q, o: q.options, a: q.a, w: q.why, d: q.difficulty || 'متوسط', remote: true };
-    }).filter(function (q) { return branchAllowed(q.s) && !isHiddenSubject(q.s); });
+    }).filter(function (q) { return contentAllowed(q.s) && !isHiddenSubject(q.s); });
   }
   function subNameOf(sid) {
     var list = quizSubjects();
@@ -4500,7 +4510,7 @@
       else {
         stagesData = r;
         if (stagesData && Array.isArray(stagesData.subjects)) {
-          stagesData.subjects = madhabFirstBy(stagesData.subjects.filter(function (s) { return !isHiddenSubject(s.subject) && branchAllowed(s.subject); }), function (s) { return s.subject; });
+          stagesData.subjects = madhabFirstBy(stagesData.subjects.filter(function (s) { return !isHiddenSubject(s.subject) && contentAllowed(s.subject); }), function (s) { return s.subject; });
         }
       }
       if (!stageSubj) {
