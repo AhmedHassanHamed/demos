@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'c8fc324e20';
+  var BUILD = 'b544f1f4e8';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4175,6 +4175,7 @@
     r.questions.forEach(function (q) { if (isEssayQ(q)) { var t = essayText(r.essays[q.id]); if (t) essays[q.id] = t; } });
     window.TanwirDB.stageSubmit(r.subject, r.idx, r.answers, essays).then(function (res) {
       if (res && res.error === 'essay_missing') { toast('لسه فيه ' + (res.missing || '') + ' سؤال مقالي من غير إجابة'); render(); return; }
+      if (res && String(res.error).indexOf('too_many_attempts') >= 0) { toast('جرّبت المرحلة دي كتير النهاردة — جرّب تاني بكرة'); render(); return; }
       if (!res || res.offline || res.error) { toast('مش قادر أسلّم دلوقتي'); return; }
       r.res = res;
       clearAttempt('stage', attemptKeyStage(r));
