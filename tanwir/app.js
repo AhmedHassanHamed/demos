@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'd72f12fafc';
+  var BUILD = '66779c03a5';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2458,6 +2458,7 @@
         '<p class="tiny">' + (me.joined ? 'معانا من ' + AR_MD.format(new Date(me.joined)) : '') + '</p>' +
         '<div class="row" style="margin-top:12px">' +
         (isStaff(me) ? '<button class="btn sm primary" type="button" data-act="goAdmin">افتح لوحة التحكم</button>' : '') +
+        (!isTeamAcct(me) ? '<button class="btn sm" type="button" data-act="openDm" data-u="tanwir_team">كلّم فريق تنوير</button>' : '') +
         '<button class="btn sm danger" type="button" data-act="logout">خروج</button>' +
         '</div></div>';
       if (isStaff(me)) {
