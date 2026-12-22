@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '5304dbf8fe';
+  var BUILD = '793719907c';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3334,8 +3334,8 @@
     var staff = me && isStaff(me);
     var mine = me && m.username === me.username;
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="chat">' +
-      avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm') +
-      '<div class="cm-body"><div class="cm-top"><b>' + esc(m.display_name) + '</b>' + roleBadge(m.role) +
+      avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm' + (mine ? myFrameClass() : '')) +
+      '<div class="cm-body"><div class="cm-top"><b' + (mine ? myNameStyle() : '') + '>' + esc(m.display_name) + '</b>' + roleBadge(m.role) + (mine ? myPerkBadge() : '') +
       (staff ? '<button class="cm-del" type="button" data-act="chatDel" data-id="' + m.id + '" aria-label="حذف الرسالة" title="حذف الرسالة">' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>' : '') +
       '</div>' +
@@ -3511,9 +3511,9 @@
     var av = mine ? ((me && me.avatar_url) || '') : (m.avatar_url || chat.peerAvatar || '');
     var avName = mine ? ((me && me.display_name) || 'أنا') : (chat.peerDisplay || chat.peer);
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="dm">' +
-      avatarHTML({ display_name: avName, avatar_url: av }, 'av sm') +
+      avatarHTML({ display_name: avName, avatar_url: av }, 'av sm' + (mine ? myFrameClass() : '')) +
       '<div class="cm-body"><div class="cm-top">' +
-      '<b>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer) + ownerNameBadge(chat.peer)) + '</b></div>' +
+      '<b' + (mine ? myNameStyle() : '') + '>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer) + ownerNameBadge(chat.peer)) + '</b>' + (mine ? myPerkBadge() : '') + '</div>' +
       '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
       (m.b ? '<p dir="auto">' + esc(m.b) + '</p>' : '') +
       '<span class="cm-time">' + timeOf(m.at) + (m.edited_at ? ' · اتعدلت' : '') + '</span></div></div>' +
@@ -4455,7 +4455,7 @@
   }
 
   /* ============ النقاط والشارات والمتجر ============ */
-  var gam = { stats: null, rewards: null, redemptions: null, loading: false, err: '' };
+  var gam = { stats: null, rewards: null, redemptions: null, shop: null, perks: null, loading: false, err: '' };
 
   var BADGE_CATALOG = [
     { k: 'first_stage', t: 'أول مرحلة', d: 'خلّصت أول مرحلة في أي مادة', i: '🎯' },
@@ -4476,13 +4476,18 @@
     if (gam.stats && !force) return;
     gam.loading = true;
     var DB = window.TanwirDB;
-    Promise.all([DB.myStats(), DB.rewardsList(), DB.myRedemptions()]).then(function (r) {
+    Promise.all([DB.myStats(), DB.shopList ? DB.shopList() : null, DB.shopHistory ? DB.shopHistory() : null, DB.perksMe ? DB.perksMe() : null]).then(function (r) {
       gam.loading = false;
-      var s = r[0], rw = r[1], rd = r[2];
+      var s = r[0], shop = r[1], hist = r[2], perks = r[3];
       if (!s || s.offline || s.error) { gam.err = 'مش قادر أجيب نقاطك دلوقتي'; }
       else { gam.stats = s; gam.err = ''; }
-      gam.rewards = (!rw || rw.offline || rw.error) ? [] : rw;
-      gam.redemptions = (!rd || rd.offline || rd.error || !rd.items) ? [] : rd.items;
+      if (shop && !shop.error && !shop.offline) {
+        gam.shop = shop.items || [];
+        gam.points = shop.points;
+        if (gam.stats && shop.points != null) gam.stats.points = shop.points;
+      } else { gam.shop = []; }
+      gam.redemptions = (hist && !hist.error && !hist.offline && Array.isArray(hist)) ? hist : [];
+      gam.perks = (perks && !perks.error && !perks.offline && Array.isArray(perks)) ? perks : [];
       if (view === 'rank' || view === 'profile') render();
     });
   }
@@ -4527,30 +4532,94 @@
     return html;
   }
 
+  var POINT_RULES = [
+    { t: 'نجاح مرحلة', d: 'من ٣٠ لـ٥٠ نقطة حسب صعوبة المرحلة', i: '✅' },
+    { t: 'الدرجة الكاملة', d: 'بونص إضافي لما تجيب ١٠٠٪ في مرحلة', i: '💯' },
+    { t: 'سلسلة الأيام', d: 'بتزيد كل ما تذاكر أيام ورا بعض', i: '🔥' },
+    { t: 'أول مرة في مادة', d: 'أول مرحلة تنجحها في أي مادة', i: '🎓' }
+  ];
+
+  function perkOf(kind) {
+    var list = gam.perks || [];
+    for (var i = 0; i < list.length; i++) if (list[i].kind === kind) return list[i];
+    return null;
+  }
+  function myNameStyle() {
+    return perkOf('name_color') ? ' style="color:#8A6620;font-weight:800"' : '';
+  }
+  function myFrameClass() {
+    return perkOf('frame') ? ' av-frame' : '';
+  }
+  function myPerkBadge() {
+    var b = perkOf('badge');
+    if (!b) return '';
+    var label = b.value === 'founder' ? 'المؤسس' : 'مذاكر محترف';
+    return '<span class="badge perk-badge">' + esc(label) + '</span>';
+  }
+
   function storeHTML() {
-    var rw = gam.rewards || [];
-    var bal = gam.stats ? (gam.stats.points || 0) : 0;
-    var html = '<div class="card store-card"><div class="badges-head"><b>متجر المكافآت</b><span class="muted">رصيدك ' + bal + '</span></div>';
-    if (!rw.length) return html + '<p class="tiny">المتجر لسه فاضي — المشرف بيضيف المكافآت.</p></div>';
-    html += '<div class="store-grid">' + rw.map(function (r) {
-      var can = bal >= r.cost;
-      return '<div class="store-item' + (can ? '' : ' locked') + '">' +
-        '<span class="si-icon"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 10.5h16v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 19.7v-9.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 7.2h18v3.3H3zM12 7.2v13.8M12 7.2S10.6 3 8.4 3a2.2 2.2 0 0 0 0 4.2H12Zm0 0s1.4-4.2 3.6-4.2a2.2 2.2 0 0 1 0 4.2H12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>' +
-        '<b>' + esc(r.title) + '</b>' +
-        '<small>' + esc(r.note || '') + '</small>' +
-        '<div class="si-foot"><span class="si-cost">' + r.cost + ' نقطة</span>' +
-        '<button class="btn sm ' + (can ? 'primary' : 'ghost') + '" type="button" data-act="redeem" data-id="' + r.id + '"' + (can ? '' : ' disabled') + '>' + (can ? 'استبدل' : 'مش كفاية') + '</button></div></div>';
+    var items = gam.shop || [];
+    var bal = (gam.points != null ? gam.points : (gam.stats ? gam.stats.points : 0)) || 0;
+    var html = '<div class="card store-card"><div class="badges-head"><b>متجر المكافآت</b>' +
+      '<span class="muted">رصيدك <b class="pts">' + bal + '</b> نقطة</span></div>';
+    if (!items.length) {
+      html += '<p class="tiny">' + (gam.shop === null ? 'بنحمّل المتجر…' : 'المتجر فاضي دلوقتي — الإدارة بتجهّز أصناف جديدة.') + '</p></div>';
+    } else {
+      html += '<div class="store-grid">' + items.map(function (r) {
+        var can = r.can_buy && bal >= r.cost;
+        var limited = r.per_student_limit && r.owned >= r.per_student_limit;
+        var out = (r.stock != null && r.stock <= 0);
+        var label = out ? 'خلص' : (limited ? 'وصلت الحد' : (can ? 'استبدل' : 'مش كفاية'));
+        var meta = [];
+        if (r.stock != null) meta.push('باقي ' + r.stock);
+        if (r.per_student_limit) meta.push('حد ' + r.per_student_limit + ' للطالب');
+        return '<div class="store-item' + (can ? '' : ' locked') + '">' +
+          '<span class="si-icon">' + esc(r.icon || '🎁') + '</span>' +
+          '<b>' + esc(r.title) + '</b>' +
+          '<small>' + esc(r.note || '') + '</small>' +
+          (meta.length ? '<span class="si-meta">' + esc(meta.join(' · ')) + '</span>' : '') +
+          '<div class="si-foot"><span class="si-cost">' + r.cost + ' نقطة</span>' +
+          '<button class="btn sm ' + (can ? 'primary' : 'ghost') + '" type="button" data-act="shopBuy" data-id="' + esc(r.id) + '"' + (can ? '' : ' disabled') + '>' + label + '</button></div></div>';
+      }).join('') + '</div>';
+    }
+    html += '<div class="rules-box"><b>إزاي تكسب نقاط؟</b>' + POINT_RULES.map(function (x) {
+      return '<div class="rule-row"><span class="ri">' + x.i + '</span><span><b>' + esc(x.t) + '</b><i>' + esc(x.d) + '</i></span></div>';
     }).join('') + '</div>';
     var mine = gam.redemptions || [];
     if (mine.length) {
-      html += '<div class="redemptions"><b>اللي استبدلته</b>' + mine.slice(0, 5).map(function (x) {
+      html += '<div class="redemptions"><b>اللي استبدلته</b>' + mine.slice(0, 8).map(function (x) {
         return '<div class="rd"><span>' + esc(x.title) + '</span><i>' + x.cost + ' نقطة</i></div>';
       }).join('') + '</div>';
     }
     return html + '</div>';
   }
 
+  function newIdem() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return 'i' + Date.now() + Math.random().toString(36).slice(2, 10);
+  }
+
   function gamAct(act, b) {
+    if (act === 'shopBuy') {
+      var sid = b.getAttribute('data-id');
+      if (!sid || !window.TanwirDB || !window.TanwirDB.shopBuy) return;
+      var item = (gam.shop || []).filter(function (x) { return String(x.id) === String(sid); })[0];
+      if (!item) return;
+      if (!confirm('تستبدل «' + item.title + '» بـ' + item.cost + ' نقطة؟')) return;
+      b.disabled = true;
+      window.TanwirDB.shopBuy(sid, newIdem()).then(function (r) {
+        if (!r || r.offline) { toast('مش قادر أوصل للسيرفر'); b.disabled = false; return; }
+        if (r.error === 'no_points') { toast('محتاج ' + (r.need || '') + ' نقطة كمان'); b.disabled = false; return; }
+        if (r.error === 'out_of_stock') { toast('الصنف ده خلص'); b.disabled = false; return; }
+        if (r.error === 'limit_reached') { toast('وصلت الحد المسموح للصنف ده'); b.disabled = false; return; }
+        if (r.error) { toast('مش عارف أستبدل دلوقتي'); b.disabled = false; return; }
+        toast(r.dup ? 'الطلب ده اتنفذ قبل كده' : 'تم: ' + r.title);
+        if (me && r.points_total != null) me.total = r.points_total;
+        gam.stats = null; gam.shop = null;
+        loadGam(true);
+      });
+      return;
+    }
     if (act === 'redeem') {
       var id = b.getAttribute('data-id');
       if (!id || !window.TanwirDB) return;
@@ -4972,7 +5041,7 @@
     if (!b) return;
     var act = b.getAttribute('data-act');
     if (act && act.indexOf('stage') === 0) { stageAct(act, b); return; }
-    if (act === 'redeem') { gamAct(act, b); return; }
+    if (act === 'redeem' || act === 'shopBuy') { gamAct(act, b); return; }
     if (act === 'copyRecovery' || act === 'downloadRecovery' || act === 'recDone') { recAct(act, b); return; }
     if (act === 'adminRecovery') { adminRecovery(b.getAttribute('data-u')); return; }
     if (act === 'copyInvite') { stageAct(act, b); return; }
