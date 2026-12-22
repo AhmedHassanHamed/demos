@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '3df832d79c';
+  var BUILD = '4552826866';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1685,7 +1685,7 @@
           return '<div class="brow' + (isMe ? ' is-me' : '') + top + '">' +
             '<span class="brank">' + rank + '</span>' +
             avatarHTML({ display_name: r.display_name, avatar_url: r.avatar_url }, 'bavatar') +
-            '<span class="bname">' + esc(r.display_name) + badgeIconsFor(r.username, 2) + (isMe ? ' <em>أنت</em>' : '') + '</span>' +
+            '<span class="bname"' + (isMe ? myNameStyle() : '') + '>' + esc(r.display_name) + badgeIconsFor(r.username, 2) + (isMe ? myPerkBadge() : '') + (isMe ? ' <em>أنت</em>' : '') + '</span>' +
             '<span class="bpts">' + r.points + '<i>نقطة</i></span>' +
             '<span class="bstreak">' + days + '</span>' +
             '</div>';
