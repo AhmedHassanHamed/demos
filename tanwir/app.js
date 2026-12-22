@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '6dc144f190';
+  var BUILD = '81b7b24cd1';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1052,6 +1052,21 @@
       if (el) el.textContent = fmtClock(examRun.endsAt - Date.now());
       if (Date.now() > examRun.endsAt) { clearInterval(examRun.timer); submitExam(true); }
     }, 1000);
+    attemptLast = '';
+    (function () {
+      var _er = examRun, _id = String(e.id);
+      if (!window.TanwirDB || !me) return;
+      window.TanwirDB.attemptGet('exam', _id).then(function (a) {
+        if (!a || a.offline || a.error || !a.payload || typeof a.payload !== 'object') return;
+        var pl = a.payload;
+        if (!pl.endsAt || pl.endsAt <= Date.now()) { clearAttempt('exam', _id); return; }
+        if (Array.isArray(pl.answers) && pl.answers.length === _er.answers.length) _er.answers = pl.answers;
+        if (typeof pl.i === 'number' && pl.i >= 0 && pl.i < _er.exam.questions.length) _er.i = pl.i;
+        _er.endsAt = pl.endsAt;
+        toast('رجعتك لنفس السؤال — الوقت المتبقي زي ما هو');
+        render();
+      });
+    })();
     render();
   }
 
@@ -1075,6 +1090,7 @@
     if (me && window.TanwirDB && graded) {
       window.TanwirDB.submit(e.subject, 'امتحان ' + e.year, graded, correct).then(function () {});
     }
+    clearAttempt('exam', String(e.id));
     examRun = null;
     if (auto) toast('خلص الوقت — اتسلّم الامتحان');
     render();
@@ -4023,7 +4039,7 @@
   function stageAct(act, b) {
     if (act === 'stageSubjAll') { stageSubjAll = !stageSubjAll; render(); return; }
     if (act === 'stageSubj') { stageSubj = b.getAttribute('data-s') || stageSubj; stageSubjAll = false; render(); return; }
-    if (act === 'stageBack') { stageRun = null; loadStages(true); render(); return; }
+    if (act === 'stageBack') { if (stageRun && !stageRun.res) clearAttempt('stage', attemptKeyStage(stageRun)); stageRun = null; loadStages(true); render(); return; }
     if (act === 'stageOpen') {
       if (!window.TanwirDB || !me) { toast('سجّل دخول الأول'); return; }
       var s = b.getAttribute('data-s'), i = parseInt(b.getAttribute('data-i'), 10);
@@ -4034,6 +4050,17 @@
         if (r.error) { toast('مش عارف أفتح المرحلة'); return; }
         stageRun = { subject: r.subject, idx: r.idx, title: r.title, chapter: r.chapter, difficulty: r.difficulty,
           pass_pct: r.pass_pct, questions: r.questions || [], answers: {}, essays: {}, i: 0, res: null, help: null };
+        attemptLast = '';
+        var _sr = stageRun;
+        window.TanwirDB.attemptGet('stage', attemptKeyStage(_sr)).then(function (a) {
+          if (!a || a.offline || a.error || !a.payload || typeof a.payload !== 'object') return;
+          var pl = a.payload, n = _sr.questions.length;
+          if (pl.answers && typeof pl.answers === 'object') _sr.answers = pl.answers;
+          if (pl.essays && typeof pl.essays === 'object') _sr.essays = pl.essays;
+          if (typeof pl.i === 'number' && pl.i >= 0 && pl.i < n) _sr.i = pl.i;
+          toast('رجعتك لنفس السؤال اللي وقفت عنده');
+          render();
+        });
         go('stages');
       });
       return;
@@ -4046,7 +4073,7 @@
       submitStage();
       return;
     }
-    if (act === 'stageRetry') { stageRun.res = null; stageRun.i = 0; stageRun.answers = {}; stageRun.essays = {}; stageRun.help = null; render(); return; }
+    if (act === 'stageRetry') { if (stageRun) clearAttempt('stage', attemptKeyStage(stageRun)); stageRun.res = null; stageRun.i = 0; stageRun.answers = {}; stageRun.essays = {}; stageRun.help = null; render(); return; }
     if (act === 'stageHelp') {
       var rr = stageRun;
       if (rr.help) { rr.help = null; render(); return; }
@@ -4089,6 +4116,7 @@
       if (res && res.error === 'essay_missing') { toast('لسه فيه ' + (res.missing || '') + ' سؤال مقالي من غير إجابة'); render(); return; }
       if (!res || res.offline || res.error) { toast('مش قادر أسلّم دلوقتي'); return; }
       r.res = res;
+      clearAttempt('stage', attemptKeyStage(r));
       if (me && res.points_total != null) { me.total = res.points_total; me.level = levelFromPoints(me.total); }
       if (res.passed) { addXp(0); }
       if (me) {
@@ -4451,6 +4479,39 @@
     render();
   });
 
+  /* ============ حفظ المحاولة على السيرفر (مرحلة / امتحان) ============ */
+  var attemptTimer = null, attemptLast = '';
+
+  function attemptKeyStage(r) { return String(r.subject) + '|' + String(r.idx); }
+
+  function saveAttemptNow() {
+    if (!window.TanwirDB || !me) return;
+    var kind = '', key = '', payload = null;
+    if (stageRun && !stageRun.res) {
+      kind = 'stage'; key = attemptKeyStage(stageRun);
+      payload = { i: stageRun.i, answers: stageRun.answers, essays: stageRun.essays };
+    } else if (examRun && examRun.exam) {
+      kind = 'exam'; key = String(examRun.exam.id);
+      payload = { i: examRun.i, answers: examRun.answers, endsAt: examRun.endsAt };
+    }
+    if (!payload) return;
+    var sig = kind + '|' + key + '|' + JSON.stringify(payload);
+    if (sig === attemptLast) return;
+    attemptLast = sig;
+    window.TanwirDB.attemptSave(kind, key, payload);
+  }
+
+  function scheduleAttemptSave() {
+    if (!stageRun && !examRun) return;
+    if (attemptTimer) return;
+    attemptTimer = setTimeout(function () { attemptTimer = null; saveAttemptNow(); }, 1200);
+  }
+
+  function clearAttempt(kind, key) {
+    attemptLast = '';
+    if (window.TanwirDB && me) window.TanwirDB.attemptClear(kind, key);
+  }
+
   var view = 'plan';
 
   function render() {
@@ -4493,6 +4554,7 @@
     }
     syncHash();
     saveQuizState();
+    scheduleAttemptSave();
   }
 
   function go(v) {
@@ -4911,7 +4973,7 @@
     if (act === 'dmAttach') { var dfi = document.getElementById('dmFile'); if (dfi) dfi.click(); return; }
     if (act === 'openFile') { var u = b.getAttribute('data-url'); if (u) window.open(u, '_blank', 'noopener'); return; }
     if (act === 'examSubmit') { submitExam(false); return; }
-    if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { stopExamTimer(); examRun = null; render(); } return; }
+    if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { if (examRun && examRun.exam) clearAttempt('exam', String(examRun.exam.id)); stopExamTimer(); examRun = null; render(); } return; }
     if (act === 'startQuiz') { startQuiz(b.getAttribute('data-sid'), b.getAttribute('data-ch') || '', null); return; }
     if (act === 'toggleImp') { impOnly = !impOnly; render(); return; }
     if (act === 'subsToggle') {
