@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '6020765759';
+  var BUILD = '0f3251e47d';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3800,7 +3800,8 @@
     if (!db() || !db().chatMark || !window.TanwirDB || !window.TanwirDB.session) return;
     var upto = chat.lastId || 0;
     if (!upto) return;
-    db().chatMark(upto);
+    /* بنعلّم "مقروء" مرة واحدة لكل رسالة جديدة — قبل كده كان بيتبعت مع كل رسمة صفحة */
+    if (upto > (chat.markedUpTo || 0)) { chat.markedUpTo = upto; db().chatMark(upto); }
     chat.pubUnread = 0;
     paintUnread();
     paintPubBadge();
@@ -4050,7 +4051,7 @@
       }
       if (arr.length && arr[arr.length - 1].id > chat.lastId) chat.lastId = arr[arr.length - 1].id;
       loadBadgeMap(chat.items.map(function (m) { return m.username; }));
-      if (db().chatReaders) db().chatReaders().then(function (rs) { chat.readers = rs || []; if (view === 'chat' && !chat.peer) paintChat(); }).catch(function () {});
+      if (db().chatReaders && (first || (chat.tickN || 0) % 2 === 0)) db().chatReaders().then(function (rs) { chat.readers = rs || []; if (view === 'chat' && !chat.peer) paintChat(); }).catch(function () {});
       pollsFor((arr || []).map(function (m) { return m.id; }));
       if (view === 'chat') {
         if (first) render();
@@ -4186,7 +4187,7 @@
       /* عدّاد "غير المقروء" وقايمة المحادثات مش محتاجين نفس سرعة الرسايل نفسها —
          كل دورتين (٨ ثواني) كفاية، وده بيقلل نداءات السيرفر للنص تقريبًا */
       var _slow = chat.tickN % 2 === 0;
-      if (_slow) loadUnread();
+      if (chat.tickN % 4 === 0) loadUnread();
   /* عدّاد الرسايل الجديدة بيتحدث في الخلفية على أي شاشة، وكل ما الطالب يرجع للتاب */
   setInterval(function () { if (!document.hidden && window.TanwirDB && window.TanwirDB.session) loadUnread(); }, 25000);
   document.addEventListener('visibilitychange', function () {
