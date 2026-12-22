@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'ba1f6e2834';
+  var BUILD = 'bd774e5ea7';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3541,6 +3541,16 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeMsgMenu();
   });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || t.id !== 'pickSearch') return;
+    var box = document.getElementById('pickList');
+    if (!box) return;
+    var q = normAr(t.value);
+    Array.prototype.forEach.call(box.querySelectorAll('.pick-row'), function (row) {
+      row.style.display = (!q || normAr(row.textContent).indexOf(q) >= 0) ? '' : 'none';
+    });
+  });
 
   function seekVoice(host, clientX) {
     var wave = host.querySelector('.v-wave');
@@ -3618,8 +3628,6 @@
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="chat">' +
       avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm' + (mine ? myFrameClass() : '')) +
       '<div class="cm-body"><div class="cm-top"><b class="cm-name" data-act="openProfile" data-u="' + esc(m.username) + '"' + (mine ? myNameStyle() : '') + '>' + esc(m.display_name) + '</b>' + badgeIconsFor(m.username) + roleBadge(m.role) + (mine ? myPerkBadge() + myTitleChip() : '') +
-      (staff ? '<button class="cm-del" type="button" data-act="chatDel" data-id="' + m.id + '" aria-label="حذف الرسالة" title="حذف الرسالة">' +
-        '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>' : '') +
       '</div>' +
       '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
       (m.body ? '<p dir="auto">' + esc(m.body) + '</p>' : '') +
@@ -3794,14 +3802,22 @@
       }).join('') + '</div>';
     }
     if (staff) {
-      var others = (admin.users || []).filter(function (u) { return u.username !== me.username; });
+      var others = (admin.users || []).filter(function (u) { return u.username !== me.username; })
+        .slice().sort(function (a, b2) {
+          return String(a.display || a.username).localeCompare(String(b2.display || b2.username), 'ar');
+        });
       html += '<div class="card" style="margin-bottom:12px"><div class="arow" style="border:0;padding:0 0 8px"><b>ابدأ محادثة</b>' +
         '<span class="muted">' + (others.length ? others.length + ' طالب' : '') + '</span></div>';
       if (!admin.loaded) { loadAdmin(); html += '<p class="tiny">بنحمّل الحسابات…</p>'; }
       else if (!others.length) html += '<p class="tiny">مفيش طلبة مسجلين لسه.</p>';
-      else html += '<div class="row" style="flex-wrap:wrap;gap:6px">' + others.map(function (u) {
-        return '<button class="chip-btn" type="button" data-act="openDm" data-u="' + esc(u.username) + '">' + esc(u.display || u.username) + '</button>';
-      }).join('') + '</div>';
+      else {
+        html += '<input type="search" id="pickSearch" class="pick-search" placeholder="دوّر على اسم…" aria-label="ابحث عن حساب" autocomplete="off">';
+        html += '<div class="pick-list" id="pickList">' + others.map(function (u) {
+          return '<button class="pick-row" type="button" data-act="openDm" data-u="' + esc(u.username) + '">' +
+            avatarHTML({ display_name: u.display || u.username, avatar_url: u.avatar_url }, 'av') +
+            '<span class="pick-txt"><b>' + esc(u.display || u.username) + '</b><small>@' + esc(u.username) + '</small></span></button>';
+        }).join('') + '</div>';
+      }
       html += '</div>';
     }
     return html;
@@ -5857,10 +5873,22 @@
       return;
     }
     if (act === 'mmDel') {
+      var dtp = msgTarget;
+      var sheet = document.getElementById('msgMenu');
+      if (!dtp || !sheet) { closeMsgMenu(); return; }
+      sheet.innerHTML = '<div class="mm-sheet">' +
+        '<div class="mm-head">' + (dtp.mine ? 'هتحذف الرسالة دي؟' : 'هتحذف الرسالة دي للجميع؟') + '</div>' +
+        '<div class="mm-prev">' + esc(String(dtp.text || '').slice(0, 150) || 'رسالة') + '</div>' +
+        '<p class="tiny" style="text-align:center;margin:0 0 10px">مش هينفع ترجعها تاني.</p>' +
+        '<div class="mm-2"><button class="btn ghost" type="button" data-act="mmDelNo">إلغاء</button>' +
+        '<button class="btn danger" type="button" data-act="mmDelYes">أيوه، احذف</button></div></div>';
+      return;
+    }
+    if (act === 'mmDelNo') { closeMsgMenu(); return; }
+    if (act === 'mmDelYes') {
       var dt = msgTarget;
       closeMsgMenu();
       if (!dt) return;
-      if (!confirm(dt.mine ? 'هتحذف الرسالة دي؟ مش هينفع ترجعها.' : 'هتحذف الرسالة دي للجميع؟ مش هينفع ترجعها.')) return;
       if (dt.kind === 'bot') {
         chat.splice(dt.id, 1);
         render();

@@ -1170,11 +1170,11 @@ input.date-one:invalid{color:var(--muted)}
 .ubadge-inline{background:#B3261E;color:#fff;border-radius:9px;padding:1px 7px;font-size:11px;font-weight:700;line-height:1.5;margin-inline-start:6px}
 /* ===== شكل الشات: فقاعات زي واتساب + إيموجي + تعليقات ===== */
 .chat-msg{align-items:flex-end}
-.cm-body{max-width:78%;min-width:0}
-.bubble{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 11px 6px;box-shadow:0 1px 2px rgba(60,30,20,.06)}
+.cm-body{max-width:84%;min-width:0}
+.bubble{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 16px 5px;padding:10px 13px 7px;box-shadow:0 1px 2px rgba(60,30,20,.06)}
 .chat-msg.mine .bubble{background:#E8F5E9;border-color:#CFE8D1;border-radius:14px 14px 4px 14px}
 .bubble-in{display:flex;flex-direction:column;gap:4px}
-.bubble-in p{margin:0;font-size:.9rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.bubble-in p{margin:0;font-size:.95rem;line-height:1.8;white-space:pre-wrap;word-break:break-word}
 .cm-time{font-size:.63rem;color:var(--muted);align-self:flex-end;margin-top:1px}
 .cm-top{display:flex;align-items:center;gap:6px;margin-bottom:3px}
 .cm-top b{font-size:.78rem;color:var(--ink-2);font-weight:700}
@@ -1464,3 +1464,15 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 /* لقب مدفوع جنب الاسم */
 .title-chip{display:inline-block;font-size:.66rem;font-weight:700;padding:1px 7px;border-radius:8px;margin-inline-start:6px;background:rgba(110,31,46,.10);color:var(--accent);border:1px solid rgba(110,31,46,.22)}
 [data-theme="dark"] .title-chip{background:rgba(210,161,92,.14);color:#E3C58A;border-color:rgba(210,161,92,.3)}
+
+/* ---- قائمة اختيار شخص للمحادثة + تأكيد الحذف ---- */
+.pick-search{width:100%;margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-family:var(--font);font-size:.9rem;color:var(--ink)}
+.pick-search:focus{outline:none;border-color:var(--accent)}
+.pick-list{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.pick-row{display:flex;align-items:center;gap:10px;width:100%;padding:7px 6px;border:0;border-radius:12px;background:transparent;cursor:pointer;text-align:start;color:var(--ink);font-family:var(--font)}
+.pick-row:hover,.pick-row:active{background:var(--surface-2)}
+.pick-txt{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.pick-txt b{font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-txt small{font-size:.72rem;color:var(--muted)}
+.mm-prev{padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.85rem;color:var(--ink-2);margin:0 0 8px;max-height:92px;overflow:hidden}
+.mm-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
