@@ -1173,6 +1173,9 @@ input.date-one:invalid{color:var(--muted)}
 .rx{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:1px 6px;font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
 .rx b{font-size:.68rem;color:var(--muted)}
 .rx.on{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, transparent)}
+.bic{vertical-align:-2px;margin-inline-start:3px;opacity:.95;flex:none}
+.pub-bic{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;border:1px solid var(--line);background:var(--surface)}
+.pub-badges{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px}
 .rx-add{border:1px dashed var(--line);background:none;border-radius:12px;padding:1px 5px;font-size:.72rem;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:1px;line-height:1;opacity:.55;transition:opacity .15s}
 .rx-add:hover,.rx-add:focus-visible,.rx-row:hover .rx-add{opacity:1}
 @media (hover:none){.rx-add{opacity:.7}}
