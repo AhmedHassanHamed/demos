@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'd80f5db0e1';
+  var BUILD = '5c9f3a61aa';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3606,6 +3606,17 @@
     return html;
   }
 
+  var TICK_D = 'M2.5 12.5l4 4 9-9';
+  var TICK_D2 = 'M8.5 12.5l4 4 9-9';
+  function dmTick(id) {
+    var t = chat.ticks || { delivered: 0, read: 0 };
+    var cls = 'dmtick' + (t.read >= id ? ' read' : (t.delivered >= id ? ' del' : ''));
+    var second = (t.delivered >= id) || (t.read >= id);
+    return '<svg class="' + cls + '" viewBox="0 0 22 22" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' +
+      (t.read >= id ? 'اتقرأت' : (t.delivered >= id ? 'اتوصلت' : 'اتبعتت')) + '">' +
+      '<path d="' + TICK_D + '"/>' + (second ? '<path d="' + TICK_D2 + '"/>' : '') + '</svg>';
+  }
+
   function dmRow(m) {
     var mine = m.f === (me && me.username);
     var av = mine ? ((me && me.avatar_url) || '') : (m.avatar_url || chat.peerAvatar || '');
@@ -3616,7 +3627,7 @@
       '<b class="cm-name" data-act="openProfile" data-u="' + esc(mine ? ((me && me.username) || '') : (chat.peer || '')) + '"' + (mine ? myNameStyle() : '') + '>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer) + ownerNameBadge(chat.peer)) + '</b>' + (mine ? myPerkBadge() : '') + '</div>' +
       '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
       (m.b ? '<p dir="auto">' + esc(m.b) + '</p>' : '') +
-      '<span class="cm-time">' + timeOf(m.at) + (m.edited_at ? ' · اتعدلت' : '') + '</span></div></div>' +
+      '<span class="cm-time">' + timeOf(m.at) + (m.edited_at ? ' · اتعدلت' : '') + (mine ? dmTick(m.id) : '') + '</span></div></div>' +
       reactionsHTML(m, 'dm') + '</div></div>';
   }
 
@@ -3675,6 +3686,17 @@
         chat.dm = chat.dm.concat(arr.filter(function (m) { return !have[m.id]; }));
       }
       if (arr.length) chat.dmLast = arr[arr.length - 1].id;
+      if (chat.peer) {
+        if (!since && db().dmDelivered) db().dmDelivered(chat.peer);
+        chat.tickN = (chat.tickN || 0) + 1;
+        if (!since || chat.tickN % 3 === 0) {
+          if (db().dmTicks) db().dmTicks(chat.peer).then(function (t) {
+            if (!t || t.error || t.offline) return;
+            chat.ticks = { delivered: t.delivered || 0, read: t.read || 0 };
+            if (view === 'chat' && chat.peer && !chatTyping()) paintDm();
+          }).catch(function () {});
+        }
+      }
       if (view === 'chat') { if (!since && !chatTyping()) render(); else paintDm(); }
     });
   }
