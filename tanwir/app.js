@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '168422bed3';
+  var BUILD = '3ef4b4e32a';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -6544,6 +6544,39 @@
     };
     if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
     else setTimeout(run, 400);
+  })();
+
+  /* ============ شريط "مفيش نت" ============ */
+  (function bootNetBar() {
+    var el = null, hideT = null;
+    function bar() {
+      if (el) return el;
+      el = document.createElement('div');
+      el.id = 'netBar';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.style.cssText = 'position:fixed;inset-inline:0;bottom:84px;margin:0 auto;width:max-content;max-width:86vw;' +
+        'background:#6E1F2E;color:#FAF5EC;border-radius:999px;padding:7px 14px;' +
+        'font:600 12.5px/1.5 system-ui,Tahoma,sans-serif;z-index:9998;' +
+        'box-shadow:0 6px 18px rgba(0,0,0,.18);display:none;text-align:center';
+      document.body.appendChild(el);
+      return el;
+    }
+    function show(msg, autoHide) {
+      var b = bar();
+      b.textContent = msg;
+      b.style.display = 'block';
+      clearTimeout(hideT);
+      if (autoHide) hideT = setTimeout(function () { b.style.display = 'none'; }, autoHide);
+    }
+    function hide() { clearTimeout(hideT); if (el) el.style.display = 'none'; }
+    function sync() {
+      if (navigator.onLine === false) show('مفيش نت — بتشوف النسخة المحفوظة');
+      else hide();
+    }
+    window.addEventListener('online', function () { show('رجع النت', 2200); });
+    window.addEventListener('offline', sync);
+    sync();
   })();
 
   /* ============ ستايلات الشات والصور + زرار الشات ============ */
