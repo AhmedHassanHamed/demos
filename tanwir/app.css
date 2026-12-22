@@ -1296,3 +1296,10 @@ input.date-one:invalid{color:var(--muted)}
 .rec-bar{position:fixed;left:12px;right:12px;bottom:14px;z-index:90;display:flex;align-items:center;gap:10px;background:var(--surface,#fff);border:1px solid rgba(0,0,0,.12);box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:14px;padding:10px 12px}
 .rec-dot{width:10px;height:10px;border-radius:50%;background:#c62828;animation:recpulse 1s infinite}
 @keyframes recpulse{50%{opacity:.25}}
+.rec-bar .rec-lbl{font-size:.82rem;font-weight:600}
+.rec-bar.rec-err{border-color:rgba(198,40,40,.35);background:#fff8f7;align-items:flex-start;flex-wrap:wrap;gap:8px}
+.rec-warn{width:22px;height:22px;border-radius:50%;background:#c62828;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex:0 0 auto;margin-top:2px}
+.rec-msg{flex:1 1 190px;min-width:0;text-align:right;line-height:1.45}
+.rec-msg b{display:block;font-size:.86rem;color:#8d1f1f;margin-bottom:2px}
+.rec-msg span{display:block;font-size:.78rem;color:#5c4a4a}
+@media (max-width:420px){.rec-bar.rec-err .btn{flex:1 1 auto}}
