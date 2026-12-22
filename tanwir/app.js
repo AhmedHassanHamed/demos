@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '75bdccbc7a';
+  var BUILD = 'c020267150';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -6388,14 +6388,14 @@
     if (act === 'toggleImp') { impOnly = !impOnly; render(); return; }
     if (act === 'subsToggle') {
       var on = b.getAttribute('data-on') === '1';
-      db().adminSetSubs(api.session.token, on).then(function (r) {
+      db().adminSetSubs((db().session || {}).token, on).then(function (r) {
         if (r && !r.error) { subs.enabled = on; if (!on) subs.plans = null; logAct('subs', on ? 'on' : 'off'); toast(on ? 'الاشتراكات اتفعّلت' : 'الاشتراكات اتقفلت'); render(); }
         else toast('مش قادر أغيّر الحالة');
       });
       return;
     }
     if (act === 'setPlan') {
-      db().adminSetPlan(api.session.token, b.getAttribute('data-u'), b.getAttribute('data-p'), 30).then(function (r) {
+      db().adminSetPlan((db().session || {}).token, b.getAttribute('data-u'), b.getAttribute('data-p'), 30).then(function (r) {
         if (r && !r.error) logAct('plan', b.getAttribute('data-u') + ':' + b.getAttribute('data-p'));
         toast(r && !r.error ? 'الباقة اتظبطت' : 'مش قادر أظبط الباقة');
       });
