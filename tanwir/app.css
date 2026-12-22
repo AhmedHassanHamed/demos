@@ -1476,3 +1476,13 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 .pick-txt small{font-size:.72rem;color:var(--muted)}
 .mm-prev{padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.85rem;color:var(--ink-2);margin:0 0 8px;max-height:92px;overflow:hidden}
 .mm-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ---- نورو: مدخل أوضح + ردود طويلة قابلة للفتح ---- */
+.asst-start{border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.asst-start b{display:block;font-size:.85rem;margin-bottom:8px;color:var(--ink)}
+.asst-start .mchips{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.asst-start .mchips button{font-size:.8rem;padding:7px 11px}
+.bot-long{position:relative;max-height:7.4em;overflow:hidden}
+.bot-long:not(.open)::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2.2em;background:linear-gradient(to bottom,transparent,var(--surface))}
+.bot-long.open{max-height:none}
+.more-btn{display:block;margin-top:4px;border:0;background:none;color:var(--accent);font-family:var(--font);font-size:.78rem;font-weight:700;cursor:pointer;padding:2px 0}

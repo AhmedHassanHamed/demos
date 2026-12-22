@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '5aefd91a80';
+  var BUILD = '6e952b2933';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2256,11 +2256,18 @@
     if (!chat.length) {
       chat = [{
         who: 'bot',
-        text: 'أهلاً! أنا نورو 🌟 مساعدك في تنوير.\nأشرحلك أي حاجة في المنهج، أرتّبلك مذاكرتك، وأختبرك وأقولك إيه اللي محتاج مراجعة.\nاسألني أي حاجة — من المنهج أو برّه.',
-        chips: ['خطتي النهاردة', 'اشرحلي البلاغة', 'فهرس المنهج', 'اختبرني في الفيزياء']
+        text: 'أهلاً! أنا نورو 🌟\nاسألني عن أي حاجة في المنهج، أو عن خطتك، أو خلّيني أختبرك.\nمش عارف تبدأ بإيه؟ دوس على أي مثال تحت.',
+        chips: ['أذاكر إيه النهاردة؟', 'إزاي أجيب نقاط؟', 'اشرحلي البلاغة', 'اختبرني في الفيزياء']
       }];
     }
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2 class="bothead">' + botAvatar(28) + '<span>نورو</span></h2><span class="muted">مساعدك الدراسي</span></div>';
+    if (chat.length <= 1) {
+      html += '<div class="asst-start"><b>تقدر تسألني زي ما بتسأل صاحبك</b>' +
+        '<div class="mchips asst-ex">' +
+        ['أذاكر إيه النهاردة؟', 'إزاي أجيب نقاط؟', 'اشرحلي القصر في البلاغة', 'اختبرني في الفقه', 'إزاي أضيف مادة في خطتي؟', 'إيه أهم حاجة أراجعها قبل الامتحان؟']
+          .map(function (q) { return '<button type="button" data-act="ask" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') +
+        '</div></div>';
+    }
     html += '<div class="chat">' + chat.map(function (m, i) {
       var bot = m.who !== 'me';
       return '<div class="msg ' + (bot ? 'bot' : 'me') + '" data-i="' + i + '" data-kind="bot">' +
@@ -2268,7 +2275,15 @@
         '<div class="bubble">' + (m.typing ? '<span class="typing"><i></i><i></i><i></i></span>' : (
           (m.reply ? '<div class="qt"><b>' + esc(m.reply.name || 'رسالة') + '</b><span>' + esc(m.reply.snippet || 'رسالة') + '</span></div>' : '') +
           (m.voice ? voiceBubbleHTML(m.voice, 0) : '') +
-          ((m.file ? '<span class="asst-file">' + (m.file.image ? '🖼️' : '📄') + ' ' + esc(m.file.name) + '</span>' : '') + botText(m.text || '')))) +
+          ((m.file ? '<span class="asst-file">' + (m.file.image ? '🖼️' : '📄') + ' ' + esc(m.file.name) + '</span>' : '') +
+            (function () {
+              var raw = String(m.text || '');
+              var html2 = botText(raw);
+              if (!bot || raw.length <= 340) return html2;
+              var open = !!m.open;
+              return '<div class="bot-long' + (open ? ' open' : '') + '" data-i="' + i + '">' + html2 + '</div>' +
+                '<button class="more-btn" type="button" data-act="botMore" data-i="' + i + '">' + (open ? 'اقفل' : 'كمّل القراءة') + '</button>';
+            })()))) +
         (m.link ? '<a class="mlink" href="' + esc(m.link) + '" target="_blank" rel="noopener">افتح اللينك</a>' : '') + '</div>' +
         (function () {
           var cs = (m.chips || []).filter(chipAllowed);
@@ -2276,13 +2291,13 @@
         })() +
         '</div>';
     }).join('') + '</div>';
-    html += replyBarHTML('bot') + '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اسأل عن مادة أو باب أو خطتك…" autocomplete="off" aria-label="سؤالك للمساعد">' +
+    html += replyBarHTML('bot') + '<form class="ask-form" id="askForm"><input type="text" id="askInput" placeholder="اكتب سؤالك لنورو…" autocomplete="off" aria-label="سؤالك للمساعد">' +
       '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="askInput" aria-label="إيموجي">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.6 14.2a4.2 4.2 0 0 0 6.8 0"/><circle cx="9.2" cy="9.8" r=".9" fill="currentColor" stroke="none"/><circle cx="14.8" cy="9.8" r=".9" fill="currentColor" stroke="none"/></svg>' + '</button>' +
       '<button class="emoji-btn" type="button" data-act="asstAttach" aria-label="إرفاق ملف">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5 12.3 19a4.6 4.6 0 0 1-6.5-6.5l7.4-7.4a3.1 3.1 0 0 1 4.4 4.4l-7.4 7.4a1.6 1.6 0 0 1-2.2-2.2l6.8-6.8"/></svg>' + '</button>' +
       '<input type="file" id="asstFile" accept="image/*,application/pdf,.txt,.doc,.docx" style="display:none">' +
       '<button class="emoji-btn" type="button" data-act="voiceStart" data-kind="bot" aria-label="رسالة صوتية">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' + '</button>' +
       '<button class="btn primary sendbtn" type="submit" aria-label="اسأل"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>';
-    html += '<p class="tiny" style="margin-top:10px">نورو بيشرح من المنهج وبنك الأسئلة، وبيجاوب على أسئلتك العامة. لو مش متأكد بيقولك، وبيحيلك للكتاب في المسائل الشرعية.</p>';
+    html += '<p class="tiny" style="margin-top:10px">نورو بيجاوب من المنهج وبنك الأسئلة. لو مش متأكد بيقولك، ويرجعك للكتاب في المسائل الشرعية.</p>';
     html += footerHTML() + '</section>';
     return html;
   }
@@ -5870,6 +5885,12 @@
       };
       if (tgt.kind === 'dm') db().dmEdit(tgt.id, newText).then(done);
       else db().chatEdit(tgt.id, newText).then(done);
+      return;
+    }
+    if (act === 'botMore') {
+      var bi = parseInt(b.getAttribute('data-i'), 10);
+      if (chat[bi]) chat[bi].open = !chat[bi].open;
+      render();
       return;
     }
     if (act === 'mmDel') {
