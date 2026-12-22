@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'df729d9687';
+  var BUILD = 'd72f12fafc';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3103,7 +3103,7 @@
   }
 
   /* ============ شات المنصة ============ */
-  var chat = { items: [], lastId: 0, open: null, stateKnown: false, stateLoading: false, loading: false, loaded: false, timer: null, err: '', banned: false,
+  var chat = { support: null, supportLoaded: false, supportLoading: false, items: [], lastId: 0, open: null, stateKnown: false, stateLoading: false, loading: false, loaded: false, timer: null, err: '', banned: false,
     peer: null, peerDisplay: '', threads: [], threadsLoaded: false, threadsLoading: false, dm: [], dmLast: 0, dmLoaded: false, dmLoading: false,
     unread: {}, unreadTotal: 0, pubUnread: 0, pubLast: 0 };
 
@@ -3270,11 +3270,45 @@
     b.textContent = total > 9 ? '9+' : String(total);
   }
 
+  function loadSupport() {
+    if (!db() || !db().supportList) return;
+    chat.supportLoading = true;
+    db().supportList().then(function (r) {
+      chat.supportLoading = false;
+      chat.supportLoaded = true;
+      chat.support = (!r || r.offline || r.error || !Array.isArray(r)) ? [] : r;
+      if (view === 'chat' && !chatTyping()) render();
+    });
+  }
+
   /* ===== المحادثات الخاصة ===== */
   function dmListHTML(staff) {
     if (!chat.threadsLoaded && !chat.threadsLoading) loadThreads();
-    var html = '<div class="card" style="margin-bottom:12px"><div class="arow" style="border:0;padding:0 0 8px">' +
-      '<b>المحادثات</b><span class="muted">' + ((chat.threads || []).length ? (chat.threads.length + ' محادثة') : '') + '</span></div>';
+    var isTeam = !!(me && me.username === 'tanwir_team');
+    if (isTeam && !chat.supportLoaded && !chat.supportLoading) loadSupport();
+    var html = '';
+    if (!isTeam) {
+      html += '<div class="card support-cta"><div><b>محتاج مساعدة؟</b><span>كلّم فريق تنوير — حساب أو عطل أو أي مشكلة في المنصة، وحد من الفريق يرد عليك هنا.</span></div>' +
+        '<button class="btn primary sm" type="button" data-act="openDm" data-u="tanwir_team">كلّم فريق تنوير</button></div>';
+    } else {
+      var sup = chat.support || [];
+      html += '<div class="card"><div class="arow" style="border:0;padding:0 0 8px"><b>صندوق فريق تنوير</b>' +
+        '<span class="muted">' + (chat.supportLoaded ? (sup.filter(function (t) { return t.status !== 'closed'; }).length + ' مفتوحة من ' + sup.length) : '') + '</span></div>';
+      if (!chat.supportLoaded) html += '<p class="tiny">بنحمّل التذاكر…</p>';
+      else if (!sup.length) html += '<p class="tiny">مفيش رسايل دعم لسه.</p>';
+      else html += sup.map(function (t) {
+        var closed = t.status === 'closed';
+        return '<div class="support-row' + (closed ? ' closed' : '') + '">' +
+          '<button class="sr-main" type="button" data-act="openDm" data-u="' + esc(t.student) + '">' +
+          '<b>' + esc(t.display || t.student) + '</b>' +
+          '<small>' + esc(String(t.last_text || '').slice(0, 48)) + '</small>' +
+          '<span class="sr-meta">' + (t.last_from === 'team' ? 'آخر رد: الفريق' : 'آخر رسالة: الطالب') + ' · ' + timeOf(t.last_at) + '</span></button>' +
+          '<button class="btn sm ' + (closed ? 'ghost' : 'primary') + '" type="button" data-act="supportToggle" data-u="' + esc(t.student) + '" data-s="' + (closed ? 'open' : 'closed') + '">' + (closed ? 'افتح' : 'اقفل') + '</button></div>';
+      }).join('');
+      html += '</div>';
+    }
+    html += '<div class="card" style="margin-bottom:12px"><div class="arow" style="border:0;padding:0 0 8px">' +
+      '<b>' + (isTeam ? 'كل المحادثات' : 'المحادثات') + '</b><span class="muted">' + ((chat.threads || []).length ? (chat.threads.length + ' محادثة') : '') + '</span></div>';
     if (!chat.threadsLoaded) {
       html += '<p class="tiny">بنحمّل المحادثات…</p></div>';
     } else if (!(chat.threads || []).length) {
@@ -4479,6 +4513,17 @@
     if (act === 'emojiPut') { putEmoji(b.getAttribute('data-e')); return; }
     if (act === 'reactOpen') { reactPicker(b.getAttribute('data-id'), b.getAttribute('data-kind'), b); return; }
     if (act === 'reactMore') { reactMore(b.getAttribute('data-id'), b.getAttribute('data-kind')); return; }
+    if (act === 'supportToggle') {
+      var su = b.getAttribute('data-u'), ss = b.getAttribute('data-s');
+      b.disabled = true;
+      db().supportSet(su, ss).then(function (r) {
+        b.disabled = false;
+        if (!r || r.error) { toast('مش قادر أغير الحالة'); return; }
+        toast(ss === 'closed' ? 'التذكرة اتقفلت' : 'التذكرة اتفتحت');
+        chat.supportLoaded = false; loadSupport();
+      });
+      return;
+    }
     if (act === 'reactPick') {
       var rid = parseInt(b.getAttribute('data-id'), 10);
       var rkind = b.getAttribute('data-kind');
