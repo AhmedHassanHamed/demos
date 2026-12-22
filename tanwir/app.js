@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '188b33d16a';
+  var BUILD = 'd204d8d2b6';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3862,19 +3862,52 @@
       b = document.createElement('div');
       b.id = 'recBar';
       b.className = 'rec-bar';
-      b.innerHTML = '<span class="rec-dot"></span><span id="recTime">0:00</span>' +
+      b.innerHTML = '<span class="rec-dot"></span><span class="rec-lbl">جاري التسجيل</span><span id="recTime">0:00</span>' +
         '<button type="button" class="btn sm ghost" data-act="voiceCancel">إلغاء</button>' +
         '<button type="button" class="btn sm primary" data-act="voiceSend">إرسال</button>';
       document.body.appendChild(b);
     }
+    b.className = 'rec-bar';
     b.style.display = 'flex';
   }
   function recHide() { var b = document.getElementById('recBar'); if (b) b.style.display = 'none'; }
+  var VOICE_ERR = {
+    denied: { t: 'المتصفح مش سامح بالميكروفون', d: 'دوس على علامة القفل جنب اللينك فوق، واختار «السماح» للميكروفون، وبعدها دوس جرّب تاني.', r: true },
+    nodevice: { t: 'مفيش مايك على الجهاز', d: 'مش لاقي ميكروفون متاح. تقدر تكتب رسالتك عادي بدل التسجيل.', r: true },
+    busy: { t: 'المايك مشغول', d: 'فيه تطبيق تاني بيستخدم الميكروفون. اقفله وجرّب تاني.', r: true },
+    unsupported: { t: 'المتصفح مش بيدعم التسجيل', d: 'جرّب تفتح المنصة من Chrome أو Safari وتحدّثه لآخر نسخة.', r: false },
+    other: { t: 'مش قادر أفتح المايك', d: 'حصلت مشكلة غير متوقعة. جرّب تاني، ولو كمّلت جرّب تعيد تحميل الصفحة.', r: true }
+  };
+  function voiceErrCode(err) {
+    var n = String((err && (err.name || err.code)) || '');
+    if (/NotAllowed|SecurityError|Permission/i.test(n)) return 'denied';
+    if (/NotFound|DevicesNotFound|Overconstrained/i.test(n)) return 'nodevice';
+    if (/NotReadable|TrackStart|Abort/i.test(n)) return 'busy';
+    return 'other';
+  }
+  function voiceErrBar(code, kind) {
+    var e = VOICE_ERR[code] || VOICE_ERR.other;
+    var b = document.getElementById('recBar');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'recBar';
+      b.className = 'rec-bar rec-err';
+      document.body.appendChild(b);
+    }
+    b.className = 'rec-bar rec-err';
+    b.innerHTML = '<span class="rec-warn" aria-hidden="true">!</span>' +
+      '<div class="rec-msg"><b>' + esc(e.t) + '</b><span>' + esc(e.d) + '</span></div>' +
+      (e.r ? '<button type="button" class="btn sm primary" data-act="voiceRetry" data-kind="' + esc(kind || 'chat') + '">جرّب تاني</button>' : '') +
+      '<button type="button" class="btn sm ghost" data-act="voiceErrClose">تمام</button>';
+    b.style.display = 'flex';
+  }
   function voiceStart(kind) {
     if (rec.mr) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-      toast('جهازك مش بيدعم الرسايل الصوتية'); return;
+      voiceErrBar('unsupported', kind); return;
     }
+    var b0 = document.getElementById('recBar');
+    if (b0) b0.style.display = 'none';
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
       rec.stream = st;
       var mr = new MediaRecorder(st);
@@ -3889,7 +3922,7 @@
         if (el) el.textContent = Math.floor(s2 / 60) + ':' + ('0' + (s2 % 60)).slice(-2);
         if (s2 >= 60) voiceStop();
       }, 400);
-    }).catch(function () { toast('مش قادر أفتح المايك — اسمح للتسجيل من إعدادات المتصفح'); });
+    }).catch(function (err) { voiceErrBar(voiceErrCode(err), kind); });
   }
   function voiceStop() { if (rec.mr) { try { rec.mr.stop(); } catch (e) {} } }
   function voiceAbort() {
@@ -5374,6 +5407,8 @@
     if (act === 'replyClear') { chat.reply = null; render(); return; }
     if (act === 'voiceStart') { voiceStart(b.getAttribute('data-kind') || 'chat'); return; }
     if (act === 'voiceSend') { voiceStop(); return; }
+    if (act === 'voiceRetry') { recHide(); voiceStart(b.getAttribute('data-kind') || 'chat'); return; }
+    if (act === 'voiceErrClose') { recHide(); return; }
     if (act === 'voiceCancel') { voiceAbort(); return; }
     if (act === 'chatAttach') { var cf = document.getElementById('chatFile'); if (cf) cf.click(); return; }
     if (act === 'dmAttach') { var dfi = document.getElementById('dmFile'); if (dfi) dfi.click(); return; }
