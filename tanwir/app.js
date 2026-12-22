@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '9a05a9d4fb';
+  var BUILD = 'e24bc5da42';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3286,7 +3286,7 @@
   }
 
   document.addEventListener('pointerdown', function (e) {
-    var row = e.target && e.target.closest ? e.target.closest('.chat-msg') : null;
+    var row = e.target && e.target.closest ? e.target.closest('.chat-msg, .msg[data-kind]') : null;
     if (!row) return;
     if (msgPress) clearTimeout(msgPress);
     msgPress = setTimeout(function () { msgPress = null; openMsgMenu(row); }, 480);
@@ -3298,7 +3298,7 @@
   });
 
   document.addEventListener('contextmenu', function (e) {
-    var row = e.target && e.target.closest ? e.target.closest('.chat-msg') : null;
+    var row = e.target && e.target.closest ? e.target.closest('.chat-msg, .msg[data-kind]') : null;
     if (row) { e.preventDefault(); openMsgMenu(row); }
   });
 
