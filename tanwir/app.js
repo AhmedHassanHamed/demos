@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'b95bbb6ae9';
+  var BUILD = '2c9ef79eab';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -576,8 +576,9 @@
       if (!subs.enabled) return;
       db().plans().then(function (pl) {
         subs.plans = (!pl || pl.error) ? [] : pl;
-        if (me && api && api.session && api.session.token) {
-          db().planMe(api.session.token).then(function (pm) {
+        var ses = (window.TanwirDB && TanwirDB.session) || null;
+        if (me && ses && ses.token) {
+          db().planMe(ses.token).then(function (pm) {
             subs.mine = (pm && !pm.error) ? pm : null;
             if (view === 'profile' || view === 'admin') render();
           });
