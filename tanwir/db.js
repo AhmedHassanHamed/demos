@@ -220,6 +220,17 @@
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_profile_public', { p_token: api.session.token, p_username: username });
     },
+    profilePrivacyGet: function () {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_profile_privacy_get', { p_token: api.session.token });
+    },
+    profilePrivacySet: function (bio, showBio, showBadges, showBranch) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_profile_privacy_set', {
+        p_token: api.session.token, p_bio: bio || '', p_show_bio: !!showBio,
+        p_show_badges: !!showBadges, p_show_branch: !!showBranch
+      });
+    },
     adminDeleteAccount: function (username) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_admin_delete_account', { p_token: api.session.token, p_username: username });
