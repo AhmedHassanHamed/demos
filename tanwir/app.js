@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '327b75a04b';
+  var BUILD = 'fdc7488921';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4958,23 +4958,39 @@
     for (var i = 0; i < list.length; i++) if (list[i].kind === kind) return list[i];
     return null;
   }
+  function perkVal(kind) {
+    var p = perkOf(kind);
+    return p ? String(p.value || '') : '';
+  }
   function myNameStyle() {
-    return perkOf('name_color') ? ' style="color:#8A6620;font-weight:800"' : '';
+    var v = perkVal('name_color');
+    if (!v) return '';
+    var c = v === 'burgundy' ? '#8A3140' : (v === 'emerald' ? '#2F6B4F' : '#8A6620');
+    return ' style="color:' + c + ';font-weight:800"';
   }
   function myFrameClass() {
-    return perkOf('frame') ? ' av-frame' : '';
+    var v = perkVal('frame');
+    if (!v) return '';
+    return ' av-frame av-frame-' + v.replace(/[^a-z]/gi, '');
   }
   function myPerkBadge() {
     var b = perkOf('badge');
     if (!b) return '';
-    var label = b.value === 'founder' ? 'المؤسس' : 'مذاكر محترف';
-    return '<span class="badge perk-badge">' + esc(label) + '</span>';
+    var label = badgeLabel(b.value);
+    return '<span class="badge perk-badge">' + medalSVG(b.value === 'founder' ? 'points1000' : 'twelve_stages', true) + esc(label) + '</span>';
   }
 
   /* رسم الصنف جوه المتجر */
   function shopArt(r) {
     var kind = String((r && r.kind) || '');
-    var v = String((r && r.value) || '');
+    var v = String((r && (r.value || (r.payload && r.payload.value))) || '');
+    if (!kind) {
+      var tt = String((r && r.title) || '');
+      if (/شارة/.test(tt)) kind = 'badge';
+      else if (/إطار/.test(tt)) kind = 'frame';
+      else if (/لقب/.test(tt)) kind = 'badge';
+      else if (/لون/.test(tt)) kind = 'name_color';
+    }
     var common = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
     if (kind === 'name_color') {
       return '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
