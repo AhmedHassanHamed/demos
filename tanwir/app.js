@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '2c9ef79eab';
+  var BUILD = 'b0dd71d8c5';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3520,6 +3520,31 @@
     return '<svg class="dmtick" viewBox="0 0 22 22" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="اتبعتت"><path d="M2.5 12.5l4 4 9-9"/></svg>';
   }
 
+  /* فاصل اليوم بين الرسايل (اليوم / أمس / التاريخ) */
+  function dayKeyOf(ts) {
+    var d = new Date(ts || Date.now());
+    return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+  }
+  var AR_DAYS = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function dayLabelOf(ts) {
+    var d = new Date(ts || Date.now());
+    var now = new Date();
+    var k = dayKeyOf(ts), kn = dayKeyOf(now);
+    if (k === kn) return 'اليوم';
+    var y = new Date(now.getTime() - 86400000);
+    if (k === dayKeyOf(y.getTime())) return 'أمس';
+    return AR_DAYS[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1);
+  }
+  function rowsWithDays(items, fn) {
+    var out = [], last = '';
+    (items || []).forEach(function (m) {
+      var k = dayKeyOf(m.created_at);
+      if (k !== last) { out.push('<div class="day-sep"><span>' + esc(dayLabelOf(m.created_at)) + '</span></div>'); last = k; }
+      out.push(fn(m));
+    });
+    return out.join('');
+  }
+
   function chatRow(m) {
     var staff = me && isStaff(me);
     var mine = me && m.username === me.username;
@@ -3722,7 +3747,7 @@
       '<button class="btn sm ghost" type="button" data-act="closeDm">رجوع</button>' +
       '<b>' + esc(peerName) + ownerNameBadge(chat.peer) + badgeIconsFor(chat.peer) + '</b><span class="muted">@' + esc(chat.peer) + '</span></div>' +
       '<div class="chat-list" id="dmList"' + ((chat.dmLoaded && !(chat.dm || []).length) ? ' style="min-height:0;padding:6px 0"' : '') + '>' +
-      (chat.dmLoaded ? (chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة، وقوله مين إنت وبتذاكر إيه.</p>') : '<p class="tiny">بنحمّل الرسايل…</p>') +
+      (chat.dmLoaded ? (chat.dm.length ? rowsWithDays(chat.dm, dmRow) : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة، وقوله مين إنت وبتذاكر إيه.</p>') : '<p class="tiny">بنحمّل الرسايل…</p>') +
       '</div>' +
       '<div class="typing-line" id="dmTypingLine"></div>' +
       replyBarHTML('dm') +
@@ -3769,7 +3794,7 @@
     if (chat.err) html += '<div class="note warn"><div><b>الشات مش متاح</b><span>' + esc(chat.err) + '</span></div></div>';
     if (chat.open === false && !staff) html += '<div class="note"><div><b>الشات مقفول دلوقتي</b><span>الإدارة قفلته مؤقتًا. تقدر تقرا الرسايل القديمة بس.</span></div></div>';
     html += '<div class="chat-list" id="chatList"' + (((chat.items || []).length) ? '' : ' style="min-height:0;padding:6px 0"') + '>' +
-      ((chat.items || []).length ? (chat.items || []).map(chatRow).join('') : '<p class="tiny" id="chatEmpty">مفيش رسايل في الشات العام لسه — ابدأ إنت.</p>') +
+      ((chat.items || []).length ? rowsWithDays(chat.items, chatRow) : '<p class="tiny" id="chatEmpty">مفيش رسايل في الشات العام لسه — ابدأ إنت.</p>') +
       '</div>';
     if (chat.banned) {
       html += '<div class="note warn"><div><b>إنت موقوف من الشات</b><span>كلّم الإدارة لو ده حصل بالغلط.</span></div></div>';
@@ -3838,7 +3863,7 @@
     var el = document.getElementById('dmList');
     if (!el) return;
     var stick = nearBottom(el);
-    el.innerHTML = chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة.</p>';
+    el.innerHTML = chat.dm.length ? rowsWithDays(chat.dm, dmRow) : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة.</p>';
     if (stick) el.scrollTop = el.scrollHeight;
   }
 
@@ -3996,7 +4021,7 @@
     var list = document.getElementById('chatList');
     if (!list) return;
     var stick = nearBottom(list);
-    list.innerHTML = chat.items.length ? chat.items.map(chatRow).join('') : '<p class="tiny" id="chatEmpty">مفيش رسايل لسه — ابدأ إنت.</p>';
+    list.innerHTML = chat.items.length ? rowsWithDays(chat.items, chatRow) : '<p class="tiny" id="chatEmpty">مفيش رسايل لسه — ابدأ إنت.</p>';
     if (stick) list.scrollTop = list.scrollHeight;
   }
 
