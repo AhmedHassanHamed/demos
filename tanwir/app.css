@@ -1238,3 +1238,14 @@ input.date-one:invalid{color:var(--muted)}
 /* سطر «بيكتب…» */
 .typing-line{font-size:.72rem;color:var(--muted);min-height:0;padding:0 6px;transition:opacity .2s}
 .typing-line.on{min-height:18px;padding:2px 6px 4px;color:var(--accent);font-weight:600}
+
+/* قناة الدعم */
+.support-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:12px 14px;border-radius:var(--r);background:var(--accent-soft);border:1px solid var(--line)}
+.support-cta b{font-size:.86rem;display:block}
+.support-cta span{font-size:.75rem;color:var(--muted);display:block;margin-top:2px}
+.support-row{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.support-row.closed{opacity:.62}
+.support-row .sr-main{flex:1;text-align:start;background:none;border:0;cursor:pointer;display:grid;gap:2px}
+.support-row .sr-main b{font-size:.84rem}
+.support-row .sr-main small{font-size:.75rem;color:var(--muted)}
+.support-row .sr-meta{font-size:.68rem;color:var(--muted)}
