@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '1fa80f42fd';
+  var BUILD = '75bdccbc7a';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -6582,7 +6582,8 @@
     }
     window.addEventListener('error', function (e) {
       if (!e) return;
-      send(e.message || 'error', (e.filename || '') + ':' + (e.lineno || '') + ':' + (e.colno || ''));
+      var st = e.error && e.error.stack ? String(e.error.stack).replace(/\s+/g, ' ').slice(0, 320) : '';
+      send(e.message || 'error', (e.filename || '') + ':' + (e.lineno || '') + ':' + (e.colno || '') + (st ? ' >> ' + st : ''));
     });
     window.addEventListener('unhandledrejection', function (e) {
       var r = e && e.reason;
