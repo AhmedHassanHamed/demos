@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '6609bc698e';
+  var BUILD = 'd80f5db0e1';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3845,6 +3845,7 @@
 
   function startChatPoll() {
     if (chat.timer) return;
+    chat.tickN = 0;
     chat.timer = setInterval(function () {
       if (view !== 'chat') { stopChatPoll(); return; }
       if (document.hidden) return;
@@ -3852,9 +3853,17 @@
       loadUnread();
   /* عدّاد الرسايل الجديدة بيتحدث في الخلفية على أي شاشة، وكل ما الطالب يرجع للتاب */
   setInterval(function () { if (!document.hidden && window.TanwirDB && window.TanwirDB.session) loadUnread(); }, 25000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && window.TanwirDB && window.TanwirDB.session) loadUnread(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || !window.TanwirDB || !window.TanwirDB.session) return;
+    loadUnread();
+    /* رجوع للتاب: إعادة تحميل كاملة عشان الرسايل الممحوّة تختفي على طول */
+    if (view === 'chat') {
+      if (chat.peer) { chat.dm = []; chat.dmLast = 0; loadDm(0); }
+      else fetchChat(true);
+    }
+  });
       if (chat.peer) { loadDm(chat.dmLast); if (db() && db().dmMark) db().dmMark(chat.peer); }
-      else { fetchChat(false); loadThreads(); }
+      else { chat.tickN = (chat.tickN || 0) + 1; fetchChat(chat.tickN % 8 === 0); loadThreads(); }
       paintTyping();
     }, 4000);
   }
