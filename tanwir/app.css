@@ -328,6 +328,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .qbtn{
   padding:7px 12px;border-radius:999px;border:1px dashed var(--line-2);background:transparent;
   color:var(--ink-2);font-size:.8rem;font-weight:600;cursor:pointer;transition:.2s;
+  flex:0 0 auto;white-space:nowrap;max-width:100%;
 }
 .qbtn:hover{border-style:solid;color:var(--accent-ink);background:var(--accent-soft);border-color:transparent}
 .srow{display:grid;grid-template-columns:1fr 150px 36px;gap:8px;align-items:center;margin-top:8px}
