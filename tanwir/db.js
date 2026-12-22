@@ -220,6 +220,10 @@
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_profile_public', { p_token: api.session.token, p_username: username });
     },
+    badgesMap: function (names) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_badges_map', { p_token: api.session.token, p_names: names || [] });
+    },
     profilePrivacyGet: function () {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_profile_privacy_get', { p_token: api.session.token });
