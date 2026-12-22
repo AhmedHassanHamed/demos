@@ -1357,6 +1357,11 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 .rule-row i{display:block;font-style:normal;font-size:.78rem;color:var(--muted);line-height:1.5}
 .perk-badge{background:rgba(138,102,32,.14);color:#7a5a1c;border:1px solid rgba(138,102,32,.3);font-size:.66rem;padding:1px 6px;border-radius:8px;margin-inline-start:6px}
 .av-frame{box-shadow:0 0 0 2px #d8b45a, 0 0 0 4px rgba(216,180,90,.25)}
+.av-frame-emerald{box-shadow:0 0 0 2px #2F6B4F, 0 0 0 4px rgba(47,107,79,.22)}
+.av-frame-silver{box-shadow:0 0 0 2px #9BA3AE, 0 0 0 4px rgba(155,163,174,.22)}
+.perk-badge svg{width:13px;height:13px;vertical-align:-2px;margin-inline-end:4px}
+.perk-badge .medal-shield{fill:none;stroke:currentColor;stroke-width:1.6}
+.perk-badge .medal-glyph{stroke:currentColor;stroke-width:3.6;opacity:1}
 
 .store-card{grid-column:1/-1}
 .store-bal{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:var(--muted)}
