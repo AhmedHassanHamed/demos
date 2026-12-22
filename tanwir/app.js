@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'c743070e1d';
+  var BUILD = '773df453fa';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -6215,7 +6215,7 @@
     '.big-avatar{overflow:hidden;padding:0}',
     '.big-avatar img{width:100%;height:100%;object-fit:cover}',
     '.av-edit{position:relative;border:0;background:none;padding:0;cursor:pointer;flex:none;border-radius:16px}',
-    '.av-badge{position:absolute;inset-inline-start:-2px;bottom:-5px;font-size:.56rem;font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 5px;border:2px solid var(--surface);line-height:1.4}',
+    '.av-badge{position:absolute;inset-inline-start:-2px;bottom:-5px;font-size:.56rem;font-weight:700;background:var(--accent);color:var(--accent-ink-on);border-radius:6px;padding:1px 5px;border:2px solid var(--surface);line-height:1.4}',
     '.arow-av{flex:none;display:flex}',
     '.badge.ban{background:color-mix(in srgb,#C0392B 16%,transparent);color:#B23A2E}',
     '/* ===== شات المنصة ===== */',
