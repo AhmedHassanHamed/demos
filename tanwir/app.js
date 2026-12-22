@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '8ac5b617a4';
+  var BUILD = 'f8b3d0b966';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2825,6 +2825,7 @@
         }
         if (isStaff(me) && r !== ROLES.OWNER) {
           acts += '<button class="btn sm ' + (u.banned ? 'ghost' : 'danger') + '" type="button" data-act="banUser" data-u="' + esc(u.username) + '" data-b="' + (u.banned ? '0' : '1') + '">' + (u.banned ? 'شيل الإيقاف' : 'إيقاف') + '</button>';
+          acts += '<button class="btn sm danger" type="button" data-act="delUser" data-u="' + esc(u.username) + '" data-d="' + esc(u.display) + '">حذف نهائي</button>';
         }
         if (isStaff(me) && u.avatar_url) {
           acts += '<button class="btn sm ghost" type="button" data-act="clearAvatar" data-u="' + esc(u.username) + '">امسح الصورة</button>';
@@ -3358,7 +3359,7 @@
     var mine = me && m.username === me.username;
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="chat">' +
       avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm' + (mine ? myFrameClass() : '')) +
-      '<div class="cm-body"><div class="cm-top"><b' + (mine ? myNameStyle() : '') + '>' + esc(m.display_name) + '</b>' + roleBadge(m.role) + (mine ? myPerkBadge() : '') +
+      '<div class="cm-body"><div class="cm-top"><b class="cm-name" data-act="openProfile" data-u="' + esc(m.username) + '"' + (mine ? myNameStyle() : '') + '>' + esc(m.display_name) + '</b>' + roleBadge(m.role) + (mine ? myPerkBadge() : '') +
       (staff ? '<button class="cm-del" type="button" data-act="chatDel" data-id="' + m.id + '" aria-label="حذف الرسالة" title="حذف الرسالة">' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>' : '') +
       '</div>' +
@@ -3536,7 +3537,7 @@
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="dm">' +
       avatarHTML({ display_name: avName, avatar_url: av }, 'av sm' + (mine ? myFrameClass() : '')) +
       '<div class="cm-body"><div class="cm-top">' +
-      '<b' + (mine ? myNameStyle() : '') + '>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer) + ownerNameBadge(chat.peer)) + '</b>' + (mine ? myPerkBadge() : '') + '</div>' +
+      '<b class="cm-name" data-act="openProfile" data-u="' + esc(mine ? ((me && me.username) || '') : (chat.peer || '')) + '"' + (mine ? myNameStyle() : '') + '>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer) + ownerNameBadge(chat.peer)) + '</b>' + (mine ? myPerkBadge() : '') + '</div>' +
       '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
       (m.b ? '<p dir="auto">' + esc(m.b) + '</p>' : '') +
       '<span class="cm-time">' + timeOf(m.at) + (m.edited_at ? ' · اتعدلت' : '') + '</span></div></div>' +
@@ -4758,6 +4759,49 @@
     return html + '</div>';
   }
 
+  function openPublicProfile(username) {
+    if (!username || !window.TanwirDB || !window.TanwirDB.profilePublic) return;
+    var old = document.getElementById('pubProfile');
+    if (old) old.remove();
+    var el = document.createElement('div');
+    el.id = 'pubProfile';
+    el.className = 'msg-menu';
+    el.innerHTML = '<div class="mm-sheet pub-sheet"><div class="tiny" style="padding:18px 12px;text-align:center">بنحمّل البروفايل…</div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) { if (e.target === el) el.remove(); });
+    window.TanwirDB.profilePublic(username).then(function (p) {
+      var sheet = el.querySelector('.mm-sheet');
+      if (!p || p.error || p.offline) {
+        sheet.innerHTML = '<div class="mm-head">البروفايل</div><p class="tiny" style="padding:10px 12px">مش قادر أجيب بيانات الحساب ده.</p>' +
+          '<button class="mm-item ghost" type="button" data-act="closePub">تمام</button>';
+        return;
+      }
+      var roleTxt = p.role === 'owner' ? 'مالك المنصة' : (p.role === 'admin' ? 'مشرف' : '');
+      var badges = (p.badges || []).map(function (b) { return '<span class="badge perk-badge">' + esc(badgeLabel(b)) + '</span>'; }).join('');
+      sheet.innerHTML =
+        '<div class="pub-top">' + avatarHTML({ display_name: p.display_name, avatar_url: p.avatar_url }, 'av big-av') +
+        '<div class="pub-id"><b>' + esc(p.display_name) + '</b><small>@' + esc(p.username) + (roleTxt ? ' · ' + roleTxt : '') + '</small></div></div>' +
+        (p.bio ? '<p class="pub-bio">' + esc(p.bio) + '</p>' : '') +
+        '<div class="pub-stats">' +
+          '<div><b>' + (p.points || 0) + '</b><span>نقطة</span></div>' +
+          '<div><b>' + (p.stages_done || 0) + '</b><span>مرحلة خلّصها</span></div>' +
+          '<div><b>' + joinedLabel(p.joined) + '</b><span>معانا من</span></div>' +
+        '</div>' +
+        '<div class="pub-rows">' +
+          '<div><span>الشعبة</span><b>' + esc(branchLabel(p.branch)) + '</b></div>' +
+          '<div><span>المذهب</span><b>' + esc(madhabLabel(p.madhab)) + '</b></div>' +
+        '</div>' +
+        (badges ? '<div class="pub-badges">' + badges + '</div>' : '') +
+        '<button class="mm-item ghost" type="button" data-act="closePub">تمام</button>';
+    });
+  }
+  function badgeLabel(k) {
+    for (var i = 0; i < BADGE_CATALOG.length; i++) if (BADGE_CATALOG[i].k === k) return BADGE_CATALOG[i].t;
+    if (k === 'pro') return 'مذاكر محترف';
+    if (k === 'founder') return 'المؤسس';
+    return String(k || '');
+  }
+
   function newIdem() {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
     return 'i' + Date.now() + Math.random().toString(36).slice(2, 10);
@@ -5642,6 +5686,25 @@
       return;
     }
     if (act === 'replyClear') { chat.reply = null; render(); return; }
+    if (act === 'openProfile') { openPublicProfile(b.getAttribute('data-u')); return; }
+    if (act === 'closePub') { var pp = document.getElementById('pubProfile'); if (pp) pp.remove(); return; }
+    if (act === 'delUser') {
+      var du = b.getAttribute('data-u'), dd = b.getAttribute('data-d') || du;
+      if (!du || !window.TanwirDB || !window.TanwirDB.adminDeleteAccount) return;
+      if (!confirm('هتحذف حساب «' + dd + '» وكل بياناته — النقاط والمحاولات والرسايل والشارات. مش هينفع ترجع.')) return;
+      if (!confirm('تأكيد أخير: حذف نهائي لحساب ' + du + '؟')) return;
+      b.disabled = true;
+      window.TanwirDB.adminDeleteAccount(du).then(function (r) {
+        if (!r || r.offline) { toast('مش قادر أوصل للسيرفر'); b.disabled = false; return; }
+        if (r.error === 'cannot_delete_owner') { toast('مش مسموح تحذف حساب المالك'); b.disabled = false; return; }
+        if (r.error === 'cannot_delete_self') { toast('مش مسموح تحذف حسابك إنت'); b.disabled = false; return; }
+        if (r.error) { toast('الحذف مرفوض'); b.disabled = false; return; }
+        toast('اتحذف: ' + du + ' (' + (r.rows || 0) + ' صف)');
+        admin.loaded = false;
+        loadAdmin();
+      });
+      return;
+    }
     if (act === 'voiceStart') { voiceStart(b.getAttribute('data-kind') || 'chat'); return; }
     if (act === 'voiceSend') { voiceStop(); return; }
     if (act === 'voiceRetry') { recHide(); voiceStart(b.getAttribute('data-kind') || 'chat'); return; }
