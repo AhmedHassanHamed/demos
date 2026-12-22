@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '5190352985';
+  var BUILD = 'd7cf7acf9c';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1699,19 +1699,18 @@
     } else if (!rows.length) {
       html += '<div class="empty"><b>مفيش طلبة في الترتيب لسه</b><p>أول ما حد يعمل حساب ويحل اختبار، اسمه هيظهر هنا.</p></div>';
     } else {
-      html += '<div class="board"><div class="bhead"><span></span><span></span><span>الطالب</span><span>النقاط</span><span>أيام</span></div><div class="stagger">' +
+      html += '<div class="board"><div class="bhead"><span></span><span></span><span>الطالب</span><span>النقاط</span><span>المستوى</span></div><div class="stagger">' +
         rows.map(function (r, i) {
           var rank = i + 1;
           var top = rank <= 3 ? ' top top-' + rank : '';
           var isMe = !!me && r.username === me.username;
           var b = badgeOf(r.joined, r.points);
-          var days = r.joined ? Math.max(0, Math.floor((Date.now() - new Date(r.joined).getTime()) / 86400000)) : 0;
           return '<div class="brow' + (isMe ? ' is-me' : '') + top + '">' +
             '<span class="brank">' + rank + '</span>' +
             avatarHTML({ display_name: r.display_name, avatar_url: r.avatar_url }, 'bavatar' + (isMe ? myFrameClass() : '')) +
             '<span class="bname"' + (isMe ? myNameStyle() : '') + '>' + esc(r.display_name) + badgeIconsFor(r.username, 2) + (isMe ? myPerkBadge() + myTitleChip() : '') + (isMe ? ' <em>أنت</em>' : '') + '</span>' +
             '<span class="bpts">' + r.points + '<i>نقطة</i></span>' +
-            '<span class="bstreak">' + days + '</span>' +
+            '<span class="bstreak">' + (r.level || 1) + '</span>' +
             '</div>';
         }).join('') + '</div></div>';
     }
