@@ -530,6 +530,22 @@
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_dm_delivered', { p_token: api.session.token, p_peer: peer });
     },
+    pollCreate: function (kind, question, options, refId) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_poll_create', { p_token: api.session.token, p_kind: kind, p_question: question, p_options: options, p_ref: refId || null });
+    },
+    pollVote: function (id, choice) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_poll_vote', { p_token: api.session.token, p_poll: id, p_choice: choice });
+    },
+    pollClose: function (id) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_poll_close', { p_token: api.session.token, p_poll: id });
+    },
+    pollsGet: function (ids) {
+      if (!api.session) return Promise.resolve([]);
+      return rpc('tanwir_polls_get', { p_token: api.session.token, p_ids: ids || [] });
+    },
     dmTicks: function (peer) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_dm_ticks', { p_token: api.session.token, p_peer: peer });
@@ -592,6 +608,9 @@
       return rpc('tanwir_dm_react', { p_token: api.session.token, p_id: id, p_emoji: emoji });
     },
 
+    chatReaders: function () {
+      return rpc('tanwir_chat_readers', {});
+    },
     chatList: function (since) {
       return rpc('tanwir_chat_list', { p_since: since || 0, p_token: (api.session && api.session.token) || null });
     },
