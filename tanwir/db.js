@@ -531,7 +531,8 @@
       if (!api.session) return Promise.resolve({ error: 'guest' });
       var b = { p_token: api.session.token, p_to: peer, p_body: body || '', p_reply_to: replyTo || null };
       if (file && file.path) { b.p_file_path = file.path; b.p_file_name = file.name || ''; b.p_file_type = file.type || ''; b.p_file_size = file.size || null; }
-      return rpc('tanwir_dm_send', b);
+      if (!b.p_file_path) { b.p_file_path = null; b.p_file_name = null; b.p_file_type = null; b.p_file_size = null; }
+      return rpc(replyTo ? 'tanwir_dm_send2' : 'tanwir_dm_send', b);
     },
 
     chatReact: function (id, emoji) {
