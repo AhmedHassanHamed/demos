@@ -216,6 +216,22 @@
       return rpc('tanwir_leaderboard', { p_period: period || 'week' });
     },
     rewardsList: function () { return rpc('tanwir_rewards_list', {}); },
+    shopList: function () {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_shop_list', { p_token: api.session.token });
+    },
+    shopBuy: function (rewardId, idem) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_shop_buy', { p_token: api.session.token, p_reward: rewardId, p_idem: idem });
+    },
+    shopHistory: function () {
+      if (!api.session) return Promise.resolve([]);
+      return rpc('tanwir_shop_history', { p_token: api.session.token });
+    },
+    perksMe: function () {
+      if (!api.session) return Promise.resolve([]);
+      return rpc('tanwir_perks_me', { p_token: api.session.token });
+    },
     redeem: function (id) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_redeem', { p_token: api.session.token, p_reward: id });
