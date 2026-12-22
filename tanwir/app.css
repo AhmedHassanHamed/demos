@@ -821,7 +821,14 @@ html[data-theme="dark"], body.dark, .dark{
 }
 
 /* أسطح فيها عمق: تدرّج خفيف + حد شعرة + لمعة داخلية */
-.card, .block > .card, .subj-card, .qcard, .admin-list, .settings, .tblock{
+.card, .block > .card, .subj-card, .qcard, .admin-list, .settings, .tsubj{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--surface);overflow:hidden}
+.tsubj>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;font-size:.98rem}
+.tsubj>summary::-webkit-details-marker{display:none}
+.tsubj>summary::after{content:'+';font-weight:700;color:var(--muted);font-size:1.05rem}
+.tsubj[open]>summary::after{content:'−'}
+.tsubj>summary b{flex:1}
+.tsubj .tgroup,.tsubj .topic{margin:0 10px 8px}
+.tblock{
   background-image: var(--grad-surface);
   border-color: var(--hair);
   box-shadow: var(--sh-1), inset 0 1px 0 var(--sheen);
