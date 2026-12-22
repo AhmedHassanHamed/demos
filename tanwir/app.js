@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'c106ac645e';
+  var BUILD = 'b95bbb6ae9';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1372,7 +1372,8 @@
   function matHTML() {
     var list = (state.materials || []).slice().sort(function (a, b) { return b.at - a.at; });
     if (matFilter !== 'all') list = list.filter(function (m) { return m.sid === matFilter; });
-    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>الملخصات والمذكرات</h2><span class="muted">' + (state.materials || []).length + ' ' + ar((state.materials || []).length, 'عنصر', 'عنصرين', 'عناصر', 'عنصرًا') + '</span></div>';
+    var matTotal = (state.materials || []).length + remoteMaterials().length;
+    var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>الملخصات والمذكرات</h2><span class="muted">' + matTotal + ' ' + ar(matTotal, 'عنصر', 'عنصرين', 'عناصر', 'عنصرًا') + '</span></div>';
 
     var subs = state.subjects;
     if (subs.length) {
