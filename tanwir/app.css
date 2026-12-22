@@ -1369,3 +1369,22 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 @keyframes recspin{to{transform:rotate(360deg)}}
 [data-theme="dark"] .rec-level{background:rgba(255,255,255,.1)}
 [data-theme="dark"] .rec-sending .rec-spin{border-color:rgba(255,255,255,.18);border-top-color:var(--accent)}
+/* بروفايل عام للطالب */
+.pub-sheet{padding:14px 14px 16px}
+.pub-top{display:flex;align-items:center;gap:12px;direction:rtl;text-align:right}
+.pub-top .big-av{width:56px;height:56px;flex:0 0 56px}
+.pub-id b{display:block;font-size:1.05rem;line-height:1.5}
+.pub-id small{display:block;font-size:.8rem;color:var(--muted)}
+.pub-bio{margin:10px 0 0;font-size:.85rem;line-height:1.7;color:var(--ink-2);text-align:right}
+.pub-stats{display:flex;gap:8px;margin:12px 0 8px}
+.pub-stats>div{flex:1;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.pub-stats b{display:block;font-size:.95rem;line-height:1.5}
+.pub-stats span{display:block;font-size:.68rem;color:var(--muted)}
+.pub-rows{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.pub-rows>div{display:flex;justify-content:space-between;font-size:.82rem;padding:4px 2px;border-bottom:1px dashed rgba(0,0,0,.06)}
+.pub-rows span{color:var(--muted)}
+.pub-badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.cm-name{cursor:pointer}
+.cm-name:hover{text-decoration:underline}
+[data-theme="dark"] .pub-stats>div{background:var(--surface-3)}
+[data-theme="dark"] .pub-rows>div{border-bottom-color:rgba(255,255,255,.08)}
