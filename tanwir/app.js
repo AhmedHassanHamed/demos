@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'a9b95e1e15';
+  var BUILD = '6e2f35a373';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1627,7 +1627,7 @@
       board2.loading = false;
       if (!rows || rows.offline) { board2.offline = true; board2.error = 'مش قادر أوصل للسيرفر دلوقتي — الترتيب هيظهر لما النت يرجع.'; }
       else if (rows.error) { board2.error = 'حصل خطأ في تحميل الترتيب.'; }
-      else { board2.rows = rows; board2.offline = false; board2.error = ''; }
+      else { board2.rows = rows; board2.offline = false; board2.error = ''; loadBadgeMap((rows || []).map(function (r) { return r.username; })); }
       if (view === 'rank') render();
     });
   }
@@ -1684,7 +1684,7 @@
           return '<div class="brow' + (isMe ? ' is-me' : '') + top + '">' +
             '<span class="brank">' + rank + '</span>' +
             avatarHTML({ display_name: r.display_name, avatar_url: r.avatar_url }, 'bavatar') +
-            '<span class="bname">' + esc(r.display_name) + ' <span class="badge ' + b.k + '">' + b.t + '</span>' + (isMe ? ' <em>أنت</em>' : '') + '</span>' +
+            '<span class="bname">' + esc(r.display_name) + badgeIconsFor(r.username, 2) + (isMe ? ' <em>أنت</em>' : '') + '</span>' +
             '<span class="bpts">' + r.points + '<i>نقطة</i></span>' +
             '<span class="bstreak">' + days + '</span>' +
             '</div>';
@@ -3393,7 +3393,7 @@
     var mine = me && m.username === me.username;
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="chat">' +
       avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm' + (mine ? myFrameClass() : '')) +
-      '<div class="cm-body"><div class="cm-top"><b class="cm-name" data-act="openProfile" data-u="' + esc(m.username) + '"' + (mine ? myNameStyle() : '') + '>' + esc(m.display_name) + '</b>' + roleBadge(m.role) + (mine ? myPerkBadge() : '') +
+      '<div class="cm-body"><div class="cm-top"><b class="cm-name" data-act="openProfile" data-u="' + esc(m.username) + '"' + (mine ? myNameStyle() : '') + '>' + esc(m.display_name) + '</b>' + badgeIconsFor(m.username) + roleBadge(m.role) + (mine ? myPerkBadge() : '') +
       (staff ? '<button class="cm-del" type="button" data-act="chatDel" data-id="' + m.id + '" aria-label="حذف الرسالة" title="حذف الرسالة">' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>' : '') +
       '</div>' +
@@ -3587,7 +3587,7 @@
     var peerName = chat.peerDisplay || chat.peer;
     var html = '<div class="card" style="margin-bottom:12px"><div class="arow" style="border:0;padding:0 0 8px">' +
       '<button class="btn sm ghost" type="button" data-act="closeDm">رجوع</button>' +
-      '<b>' + esc(peerName) + ownerNameBadge(chat.peer) + '</b><span class="muted">@' + esc(chat.peer) + '</span></div>' +
+      '<b>' + esc(peerName) + ownerNameBadge(chat.peer) + badgeIconsFor(chat.peer) + '</b><span class="muted">@' + esc(chat.peer) + '</span></div>' +
       '<div class="chat-list" id="dmList"' + ((chat.dmLoaded && !(chat.dm || []).length) ? ' style="min-height:0;padding:6px 0"' : '') + '>' +
       (chat.dmLoaded ? (chat.dm.length ? chat.dm.map(dmRow).join('') : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة، وقوله مين إنت وبتذاكر إيه.</p>') : '<p class="tiny">بنحمّل الرسايل…</p>') +
       '</div>' +
@@ -3717,6 +3717,7 @@
         chat.items = chat.items.concat(arr.filter(function (m) { return !have[m.id]; }));
       }
       if (arr.length && arr[arr.length - 1].id > chat.lastId) chat.lastId = arr[arr.length - 1].id;
+      loadBadgeMap(chat.items.map(function (m) { return m.username; }));
       if (view === 'chat') {
         if (first) render();
         else paintChat();
@@ -4853,7 +4854,10 @@
       }
       var roleTxt = p.role === 'owner' ? 'مالك المنصة' : (p.role === 'admin' ? 'مشرف' : '');
       pubLast = p;
-      var badges = (p.badges || []).map(function (b) { return '<span class="badge perk-badge">' + esc(badgeLabel(b)) + '</span>'; }).join('');
+      var badges = (p.badges || []).map(function (b) {
+        var m = BADGE_ICON[b] || ['shield', '#8A6620'];
+        return '<span class="pub-bic" title="' + esc(badgeLabel(b)) + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="' + m[1] + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + BADGE_PATH[m[0]] + '"/></svg></span>';
+      }).join('');
       sheet.innerHTML =
         '<div class="pub-top">' + avatarHTML({ display_name: p.display_name, avatar_url: p.avatar_url }, 'av big-av') +
         '<div class="pub-id"><b>' + esc(p.display_name) + '</b><small>@' + esc(p.username) + (roleTxt ? ' · ' + roleTxt : '') + '</small></div></div>' +
@@ -4865,13 +4869,52 @@
         '<button class="mm-item ghost" type="button" data-act="closePub">تمام</button>';
     });
   }
+  /* ===== شارات كأيقونات صغيرة جنب الاسم ===== */
+  var BADGE_ICON = {
+    first_stage: ['star', '#8A6620'], five_stages: ['flame', '#B4552B'], twelve_stages: ['medal', '#8A6620'],
+    ten_tries: ['book', '#3F5E4B'], fifty_tries: ['book', '#3F5E4B'], perfect: ['check', '#2E7D5B'],
+    inviter1: ['hand', '#6E1F2E'], inviter3: ['star', '#8A6620'], week300: ['bolt', '#8A6620'],
+    points1000: ['crown', '#8A6620'], pro: ['shield', '#6E1F2E'], founder: ['crown', '#8A6620']
+  };
+  var BADGE_PATH = {
+    star: 'M12 3.4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.1l5.4-.8z',
+    flame: 'M12 3c3 3.4 4.6 5.7 4.6 8.1A4.6 4.6 0 0 1 12 15.7a4.6 4.6 0 0 1-4.6-4.6C7.4 8.7 9 6.4 12 3z',
+    medal: 'M9 3h6v5.2A3.6 3.6 0 0 1 12 11.8 3.6 3.6 0 0 1 9 8.2zM11 13h2l1 4h-4zM7.5 19h9v2h-9z',
+    book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5zM6.5 3v13',
+    check: 'M4 12.5l5 5L20 6.5',
+    hand: 'M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6H9a5 5 0 0 1-4.5-3L3 13.5a1.6 1.6 0 0 1 2.8-1.5L8 15',
+    bolt: 'M13 2 5 13h5l-1 9 8-11h-5z',
+    crown: 'M3 17l2-9 4.5 4L12 6l2.5 6L19 8l2 9zM3 19h18v2H3z',
+    shield: 'M12 3l8 3.5v5c0 5-3.4 8.4-8 9.5-4.6-1.1-8-4.5-8-9.5v-5z'
+  };
+  var bmap = {}, bmapAsked = {};
+  function loadBadgeMap(names) {
+    if (!db() || !db().badgesMap || !me) return;
+    var need = [];
+    (names || []).forEach(function (n) { if (n && !bmapAsked[n]) { bmapAsked[n] = 1; need.push(n); } });
+    if (!need.length) return;
+    db().badgesMap(need).then(function (r) {
+      if (!r || r.error || r.offline) { need.forEach(function (n) { delete bmapAsked[n]; }); return; }
+      need.forEach(function (n) { bmap[n] = r[n] || []; });
+      if (view === 'chat' || view === 'rank' || view === 'profile') render();
+    }).catch(function () { need.forEach(function (n) { delete bmapAsked[n]; }); });
+  }
+  function badgeIconsFor(username, max) {
+    var ks = bmap[username] || [];
+    if (!ks.length) return '';
+    return ks.slice(0, max || 3).map(function (k) {
+      var m = BADGE_ICON[k] || ['shield', '#8A6620'];
+      var t = badgeLabel(k);
+      return '<svg class="bic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="' + m[1] + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + esc(t) + '"><title>' + esc(t) + '</title><path d="' + BADGE_PATH[m[0]] + '"/></svg>';
+    }).join('');
+  }
+
   function badgeLabel(k) {
     for (var i = 0; i < BADGE_CATALOG.length; i++) if (BADGE_CATALOG[i].k === k) return BADGE_CATALOG[i].t;
     if (k === 'pro') return 'مذاكر محترف';
     if (k === 'founder') return 'المؤسس';
     return String(k || '');
   }
-
   function newIdem() {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
     return 'i' + Date.now() + Math.random().toString(36).slice(2, 10);
