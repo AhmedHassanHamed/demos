@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'b0dd71d8c5';
+  var BUILD = 'e3f0b53ea2';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1158,7 +1158,8 @@
   }
 
   function quizRunHTML() {
-    var q = quiz.list[quiz.i];
+    var q = quiz.list[quiz.i] || {};
+    q.o = q.o || [];
     var ans = quiz.answers[quiz.i];
     var sub = quizSubjects().filter(function (s) { return s.id === quiz.sid; })[0] || { name: '', color: COLORS[0] };
     var pct = Math.round((quiz.i + 1) / quiz.list.length * 100);
@@ -1220,6 +1221,7 @@
   function startQuiz(sid, chapter, onlyIds) {
     if (examLimitReached()) { toast('وصلت لحد الامتحانات في باقتك النهاردة'); return; }
     var list = qsBySubject(sid).filter(function (q) {
+      if (!q.o || !q.o.length) return false; /* الأسئلة المقالية بتتحل في المراحل، مش في الاختيار من متعدد */
       if (impOnly && !onlyIds && !isImp(q)) return false;
       if (diffFilter !== 'all' && !onlyIds && diffOf(q) !== diffFilter) return false;
       if (chapter && q.c !== chapter) return false;
