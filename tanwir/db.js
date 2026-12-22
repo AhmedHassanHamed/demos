@@ -527,9 +527,9 @@
       return rpc('tanwir_typing_get', { p_token: api.session.token, p_scope: scope || 'public' });
     },
 
-    dmSend: function (peer, body, file) {
+    dmSend: function (peer, body, file, replyTo) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
-      var b = { p_token: api.session.token, p_to: peer, p_body: body || '' };
+      var b = { p_token: api.session.token, p_to: peer, p_body: body || '', p_reply_to: replyTo || null };
       if (file && file.path) { b.p_file_path = file.path; b.p_file_name = file.name || ''; b.p_file_type = file.type || ''; b.p_file_size = file.size || null; }
       return rpc('tanwir_dm_send', b);
     },
@@ -570,13 +570,14 @@
       });
     },
 
-    chatSend: function (body, file) {
+    chatSend: function (body, file, replyTo) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       var f = file || {};
       return rpc('tanwir_chat_send', {
         p_token: api.session.token, p_body: body || '',
         p_file_path: f.path || null, p_file_name: f.name || null,
-        p_file_type: f.type || null, p_file_size: f.size || null
+        p_file_type: f.type || null, p_file_size: f.size || null,
+        p_reply_to: replyTo || null
       });
     },
 
