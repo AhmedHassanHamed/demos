@@ -163,6 +163,19 @@
     stages: function () {
       return rpc('tanwir_stages_get', { p_token: (api.session && api.session.token) || null });
     },
+    attemptGet: function (kind, key) {
+      if (!api.session || !api.session.token) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_attempt_get', { p_token: api.session.token, p_kind: kind, p_key: key });
+    },
+    attemptSave: function (kind, key, payload) {
+      if (!api.session || !api.session.token) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_attempt_save', { p_token: api.session.token, p_kind: kind, p_key: key, p_payload: payload || {} });
+    },
+    attemptClear: function (kind, key) {
+      if (!api.session || !api.session.token) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_attempt_clear', { p_token: api.session.token, p_kind: kind, p_key: key });
+    },
+
     stageStart: function (subject, idx) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_stage_start', { p_token: api.session.token, p_subject: subject, p_idx: idx });
