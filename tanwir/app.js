@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'e0a69d4267';
+  var BUILD = '004522162c';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -678,7 +678,7 @@
 
   function footerHTML() {
     return '<div class="foot"><span>بياناتك على جهازك، ولو سجّلت بتتزامن مع حسابك.</span>' +
-      '<span><a href="#" data-act="introOpen">إزاي تستخدم المنصة</a> · <a href="#" data-act="rules">قواعد المنصة</a> · <a href="#" data-act="about">عن الموقع</a> · تم تطوير بواسطة <a href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">Ahmed Hassan</a></span></div>';
+      '<span><a href="#" data-act="introOpen">إزاي تستخدم المنصة</a> · <a href="#" data-act="rules">قواعد المنصة</a> · <a href="#" data-act="about">عن المنصة</a> · تم تطوير بواسطة <a href="https://ahmedhassanhamed.github.io/AhmedHassanHamed/" target="_blank" rel="noopener">Ahmed Hassan</a></span></div>';
   }
 
 
@@ -4176,6 +4176,7 @@
     window.TanwirDB.stageSubmit(r.subject, r.idx, r.answers, essays).then(function (res) {
       if (res && res.error === 'essay_missing') { toast('لسه فيه ' + (res.missing || '') + ' سؤال مقالي من غير إجابة'); render(); return; }
       if (res && String(res.error).indexOf('too_many_attempts') >= 0) { toast('جرّبت المرحلة دي كتير النهاردة — جرّب تاني بكرة'); render(); return; }
+      if (res && String(res.error).indexOf('too_fast') >= 0) { toast('استنى شوية — لسه بدأت المرحلة. سلّم بعد ما تقرا الأسئلة'); render(); return; }
       if (!res || res.offline || res.error) { toast('مش قادر أسلّم دلوقتي'); return; }
       r.res = res;
       clearAttempt('stage', attemptKeyStage(r));
