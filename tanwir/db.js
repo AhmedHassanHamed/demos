@@ -580,6 +580,27 @@
       });
     },
 
+    chatEdit: function (id, body) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_chat_edit', { p_token: api.session.token, p_id: id, p_body: body || '' });
+    },
+    chatDeleteMine: function (id) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_chat_delete', { p_token: api.session.token, p_id: id });
+    },
+    chatForward: function (id, target) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_chat_forward', { p_token: api.session.token, p_id: id, p_target: target || 'public' });
+    },
+    dmEdit: function (id, body) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_dm_edit', { p_token: api.session.token, p_id: id, p_body: body || '' });
+    },
+    dmDelete: function (id) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_dm_delete', { p_token: api.session.token, p_id: id });
+    },
+
     chatDelete: function (id) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_admin_chat_delete', { p_token: api.session.token, p_id: id });
