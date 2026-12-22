@@ -8,6 +8,7 @@
 
 /* تنوير — design system (كحلي/إنديجو + ذهبي على كريمي) */
 :root{
+  --accent-ink-on:#FFFFFF;
   --bg:#FAF5EC;
   --bg-2:#F3EBDD;
   --surface:#FFFCF6;
@@ -35,6 +36,7 @@
   --ease:cubic-bezier(.22,.61,.36,1);
 }
 [data-theme="dark"]{
+  --accent-ink-on:#2A1518;
   --bg:#140F10;
   --bg-2:#181113;
   --surface:#1E1618;
@@ -42,7 +44,7 @@
   --surface-3:#2B2023;
   --ink:#F6EFE6;
   --ink-2:#D9C9BE;
-  --muted:#A89189;
+  --muted:#B39C93;
   --line:#33262A;
   --line-2:#42323A;
   --accent:#D2A15C;
@@ -309,7 +311,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 10px 24px -14px color-mix(in srgb, var(--accent) 90%, transparent)}
 [data-theme="dark"] .btn.primary{color:#2A1518}
-[data-theme="dark"] .star-btn{color:#8A737C}
+[data-theme="dark"] .star-btn{color:#9C848D}
 [data-theme="dark"] .star-btn.on{color:var(--gold)}
 .btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
 .btn.ghost{background:transparent;border-color:var(--line)}
