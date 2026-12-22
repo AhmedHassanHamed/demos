@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'e24bc5da42';
+  var BUILD = 'e3076ca51e';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3251,9 +3251,9 @@
       del: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9.5 7V5h5v2M7 7l1 13h8l1-13M10.5 11v6M13.5 11v6"/></svg>'
     };
     var items = '';
-    if (text) items += '<button class="mm-item" type="button" data-act="mmCopy"><span>نسخ</span>' + ic.copy + '</button>';
+    if (msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmCopy"><span>نسخ</span>' + ic.copy + '</button>';
     items += '<button class="mm-item" type="button" data-act="mmFwd"><span>مشاركة</span>' + ic.share + '</button>';
-    if (mine && text) items += '<button class="mm-item" type="button" data-act="mmEdit"><span>تعديل</span>' + ic.edit + '</button>';
+    if (mine && msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmEdit"><span>تعديل</span>' + ic.edit + '</button>';
     if (mine || (kind === 'chat' && staff)) {
       items += '<button class="mm-item danger" type="button" data-act="mmDel"><span>' + (mine ? 'حذف' : 'حذف للجميع') + '</span>' + ic.del + '</button>';
     }
