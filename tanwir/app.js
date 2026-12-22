@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'c122c5c8b4';
+  var BUILD = '8eff62dae7';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2762,8 +2762,8 @@
   var admin = { users: null, questions: 0, materials: 0, error: '', loaded: false, tab: 's', stats: null, ratings: null, chat: null, chat_open: true, mats: null, matsLoading: false };
 
   function loadAdmin() {
-    if (!db() || !db().session) return;
-    db().adminOverview().then(function (r) {
+    if (!db() || !db().session) return null;
+    return db().adminOverview().then(function (r) {
       admin.loaded = true;
       if (!r || r.offline) { admin.error = 'مش قادر أوصل للسيرفر دلوقتي.'; }
       else if (r.error === 'not_admin') { admin.error = 'الحساب ده مش مشرف.'; }
@@ -3542,10 +3542,16 @@
   function openMembersSheet() {
     var staff = me && isStaff(me);
     if (!staff) { sheetShell('<div class="mm-head">أعضاء الشات العام</div><p class="tiny" style="text-align:center">قايمة الأعضاء بتظهر للمشرفين بس.</p><button class="mm-item ghost" type="button" data-act="mmClose">إلغاء</button>'); return; }
-    if (!admin.loaded) loadAdmin();
+    if (!admin.loaded) {
+      sheetShell('<div class="mm-head">أعضاء الشات العام</div><p class="tiny" style="text-align:center;margin:12px 0">بنجهّز القايمة…</p><button class="mm-item ghost" type="button" data-act="mmClose">إغلاق</button>');
+      var p = loadAdmin();
+      if (p && p.then) p.then(function () { openMembersSheet(); });
+      return;
+    }
     var others = (admin.users || []).filter(function (u) { return u.username !== (me && me.username); })
       .slice().sort(function (a, b) { return String(a.display || a.username).localeCompare(String(b.display || b.username), 'ar'); });
     var inner = '<div class="mm-head">أعضاء الشات العام (' + others.length + ')</div>' +
+      (others.length ? '' : '<p class="tiny" style="text-align:center;margin:10px 0">لسه مفيش أعضاء تانيين.</p>') +
       '<input type="search" id="pickSearch" class="pick-search" placeholder="دوّر على اسم…" aria-label="ابحث عن عضو" autocomplete="off">' +
       '<div class="pick-list" id="pickList">' + others.map(function (u) {
         return '<button class="pick-row" type="button" data-act="openDm" data-u="' + esc(u.username) + '">' +
