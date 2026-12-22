@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'e6341cba8c';
+  var BUILD = '6e310f7f48';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1099,7 +1099,8 @@
     var xp = graded ? correct * 12 : 0;
     examRes = { correct: correct, total: graded, graded: graded, answered: answered, answers: examRun.answers.slice(), xp: xp, exam: e, training: graded === 0 };
     if (me && window.TanwirDB && graded) {
-      window.TanwirDB.submit(e.subject, 'امتحان ' + e.year, graded, correct).then(function () {});
+      var eItems = e.questions.map(function (q, i) { return { id: q.id, a: examRun.answers[i] }; });
+      window.TanwirDB.submit(e.subject, 'امتحان ' + e.year, graded, correct, eItems).then(function () {});
     }
     clearAttempt('exam', String(e.id));
     examRun = null;
