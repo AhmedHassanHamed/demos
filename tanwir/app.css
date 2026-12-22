@@ -1262,3 +1262,13 @@ input.date-one:invalid{color:var(--muted)}
 .eg-warn{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.12)}
 .dev-avatar{overflow:hidden}
 .dev-avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+
+/* ===== قائمة الرسالة (ضغط مطوّل) ===== */
+.msg-menu{position:fixed;inset:0;background:rgba(20,14,10,.28);display:flex;align-items:flex-end;justify-content:center;z-index:80;animation:mmIn .14s ease-out}
+@keyframes mmIn{from{opacity:0}to{opacity:1}}
+.mm-sheet{width:100%;max-width:520px;background:var(--card,#fff);border-radius:18px 18px 0 0;padding:8px 10px 14px;box-shadow:0 -8px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:2px}
+.mm-head{font-size:.78rem;color:var(--ink-2,#6b6b6b);padding:8px 10px 4px;font-weight:700}
+.mm-item{background:none;border:0;text-align:right;padding:13px 12px;font:inherit;font-size:.95rem;color:var(--ink,#241a14);border-radius:12px;cursor:pointer}
+.mm-item:active{background:rgba(110,31,46,.08)}
+.mm-item.danger{color:#B3261E}
+.mm-item.ghost{color:var(--ink-2,#6b6b6b);border-top:1px solid rgba(0,0,0,.07);border-radius:0;margin-top:4px}
