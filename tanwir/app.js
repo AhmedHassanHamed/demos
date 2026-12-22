@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '4edcf5474e';
+  var BUILD = '122fa8e108';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3119,12 +3119,19 @@
       html += '<div class="note"><div><b>الملخصات قيد المراجعة</b><span>بنكتب ملخص كل موضوع من كتاب المقرر نفسه (بالنص والصفحة)، وأول ما يخلص بينزل هنا. لحد ساعتها بتضيف لينك أي ملخص تحت.</span></div></div></div>';
       return html;
     }
-    var groups = [], index = {};
+    /* نجمع: مادة ← وحدة (باب) ← دروس، عشان الأكورديون يبقى ٣ مستويات */
+    var bySubj = [], sIdx = {};
     items.forEach(function (t) {
-      var key = t.chapter || 'موضوعات';
-      if (!index[key]) { index[key] = { title: key, items: [] }; groups.push(index[key]); }
-      index[key].items.push(t);
+      var sn = t.subject || 'عام';
+      if (!sIdx[sn]) { sIdx[sn] = { name: sn, items: [] }; bySubj.push(sIdx[sn]); }
+      sIdx[sn].items.push(t);
     });
+    var sOrder = (state.subjects || []).map(function (x) { return x.name; });
+    bySubj.sort(function (a, b) {
+      var ia = sOrder.indexOf(a.name), ib = sOrder.indexOf(b.name);
+      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+    });
+    var single = bySubj.length === 1;
     function topicBodyHTML(t) {
       var defs = t.definitions || [];
       var qs = t.questions || [];
@@ -3143,35 +3150,50 @@
         '<p class="tiny tsrc">من كتاب المقرر — ' + esc(t.book || '') + (t.pages ? ' — صفحة ' + esc(t.pages) : '') + '</p>' +
         '</div>';
     }
-
-    groups.forEach(function (g) {
-      var solo = g.items.length === 1 && (function () {
-        function nt(x) {
-          return String(x || '').replace(/[\u064B-\u0652\u0640]/g, '')
-            .replace(/[\s«»"'.:،؛\-–—()\[\]]+/g, '').replace(/^[٠-٩0-9]+/, '');
-        }
-        var a = nt(topicTitle(g.items[0].topic)), b = nt(g.title);
-        if (!a || !b) return false;
-        return a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0;
-      })();
-      if (solo) {
-        var t1 = g.items[0];
-        html += '<details class="topic topic-solo"><summary><b>' + esc(g.title) + '</b>' +
-          (t1.pages ? '<span class="tpage">ص ' + esc(t1.pages) + '</span>' : '') + '</summary>' +
-          topicBodyHTML(t1) + '</details>';
-        return;
-      }
-      html += '<details class="tgroup" open><summary><b>' + esc(g.title) + '</b>' +
-        '<span class="muted">' + g.items.length + ' موضوع</span></summary>';
-      g.items.forEach(function (t) {
-        var defs = t.definitions || [];
-        var qs = t.questions || [];
-        var sum = String(t.summary || '').trim();
-        html += '<details class="topic"><summary><b>' + esc(topicTitle(t.topic)) + '</b>' +
-          (t.pages ? '<span class="tpage">ص ' + esc(t.pages) + '</span>' : '') + '</summary>' +
-          topicBodyHTML(t) + '</details>';
+    function unitsHTML(list) {
+      var groups = [], index = {};
+      list.forEach(function (t) {
+        var key = t.chapter || 'موضوعات';
+        if (!index[key]) { index[key] = { title: key, items: [] }; groups.push(index[key]); }
+        index[key].items.push(t);
       });
-      html += '</details>';
+      var out = '';
+      groups.forEach(function (g) {
+        var solo = g.items.length === 1 && (function () {
+          function nt(x) {
+            return String(x || '').replace(/[\u064B-\u0652\u0640]/g, '')
+              .replace(/[\s«»"'.:،؛\-–—()\[\]]+/g, '').replace(/^[٠-٩0-9]+/, '');
+          }
+          var a = nt(topicTitle(g.items[0].topic)), b = nt(g.title);
+          if (!a || !b) return false;
+          return a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0;
+        })();
+        if (solo) {
+          var t1 = g.items[0];
+          out += '<details class="topic topic-solo"><summary><b>' + esc(g.title) + '</b>' +
+            (t1.pages ? '<span class="tpage">ص ' + esc(t1.pages) + '</span>' : '') + '</summary>' +
+            topicBodyHTML(t1) + '</details>';
+          return;
+        }
+        out += '<details class="tgroup"><summary><b>' + esc(g.title) + '</b>' +
+          '<span class="muted">' + g.items.length + ' موضوع</span></summary>';
+        g.items.forEach(function (t) {
+          out += '<details class="topic"><summary><b>' + esc(topicTitle(t.topic)) + '</b>' +
+            (t.pages ? '<span class="tpage">ص ' + esc(t.pages) + '</span>' : '') + '</summary>' +
+            topicBodyHTML(t) + '</details>';
+        });
+        out += '</details>';
+      });
+      return out;
+    }
+    bySubj.forEach(function (sg) {
+      if (single) { html += unitsHTML(sg.items); return; }
+      html += '<details class="tsubj"><summary><b>' + esc(sg.name) + '</b>' +
+        '<span class="muted">' + (function () {
+          var seen = {}, n = 0;
+          sg.items.forEach(function (t) { var k = t.chapter || 'موضوعات'; if (!seen[k]) { seen[k] = 1; n++; } });
+          return n === 1 ? 'وحدة واحدة' : (n === 2 ? 'وحدتين' : n + ' وحدات');
+        })() + '</span></summary>' + unitsHTML(sg.items) + '</details>';
     });
     return html + '</div>';
   }
