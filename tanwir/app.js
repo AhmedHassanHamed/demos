@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'c45fbd9537';
+  var BUILD = '168422bed3';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4036,6 +4036,7 @@
     chat.loading = true;
     syncChatState(false);
     var since = first ? 0 : chat.lastId;
+    var prevLast = chat.lastId || 0;
     db().chatList(since).then(function (rows) {
       chat.loading = false;
       if (!rows || rows.offline) { chat.err = 'مش قادر أوصل للسيرفر دلوقتي'; if (view === 'chat') render(); return; }
@@ -4043,7 +4044,9 @@
       chat.err = '';
       chat.loaded = true;
       var arr = rows || [];
-      chat.quiet = arr.length ? 0 : (chat.quiet || 0) + 1;
+      /* هدوء = مفيش رسالة أحدث من آخر واحدة شوفناها (مش مجرد إن الرد فاضي،
+         لأن الجلب الكامل كل ٨ دورات بيرجع الرسايل القديمة) */
+      chat.quiet = arr.some(function (m) { return m && m.id > prevLast; }) ? 0 : (chat.quiet || 0) + 1;
       if (first) chat.items = arr;
       else if (arr.length) {
         var have = {};
