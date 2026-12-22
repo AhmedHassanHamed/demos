@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'b69841c124';
+  var BUILD = '39faf44380';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3332,7 +3332,7 @@
     }
     el.addEventListener('scroll', upd);
     jumpBtn.addEventListener('click', function () {
-      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+      try { el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); } catch (e) { el.scrollTop = el.scrollHeight; }
       setTimeout(upd, 400);
     });
     upd();
@@ -5034,7 +5034,7 @@
       if (res.points) toast('+' + res.points + ' نقطة · إجمالي ' + (res.points_total || 0));
       else if (res.passed && res.points_total != null) toast('إجمالي ' + res.points_total + ' نقطة');
       render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
     });
   }
 
@@ -5712,7 +5712,7 @@
     view = v;
     routePush = true;
     render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
   /* ============ actions ============ */
