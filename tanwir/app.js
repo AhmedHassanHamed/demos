@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '39faf44380';
+  var BUILD = '23ed39aee1';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -405,7 +405,7 @@
     ((window.__content && window.__content.materials) || []).forEach(function (m) { if (m && m.subject) has[normAr(m.subject)] = 1; });
     var ready = [], soon = [];
     Object.keys(map).forEach(function (n) {
-      if (!branchAllowed(n) || isHiddenSubject(n)) return;
+      if (!branchAllowed(n) || isHiddenSubject(n) || !madhabAllowed(n)) return;
       (has[normAr(n)] ? ready : soon).push({ name: n, soon: !has[normAr(n)] });
     });
     var all = ready.concat(soon);
