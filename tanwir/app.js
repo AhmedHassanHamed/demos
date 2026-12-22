@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'cd3efba9f0';
+  var BUILD = '03d722f3ad';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2472,7 +2472,24 @@
       (INTRO.step === INTRO_STEPS.length - 1 ? 'يلا نبدأ' : 'التالي') + '</button></div>';
   }
 
+  /* ===== اللي يظهر للناس عن الطالب ===== */
+  var priv = { tried: false, loaded: false, bio: '', show_bio: false, show_badges: false, show_branch: false };
+  function loadPriv() {
+    if (priv.tried || !db() || !db().profilePrivacyGet || !me) return;
+    priv.tried = true;
+    db().profilePrivacyGet().then(function (r) {
+      if (!r || r.error || r.offline) { priv.tried = false; return; }
+      priv.loaded = true;
+      priv.bio = r.bio || '';
+      priv.show_bio = !!r.show_bio;
+      priv.show_badges = !!r.show_badges;
+      priv.show_branch = !!r.show_branch;
+      if (view === 'profile') render();
+    }).catch(function () { priv.tried = false; });
+  }
+
   function profileHTML() {
+    if (me) loadPriv();
     if (!subs.loaded) loadSubs();
     var html = '<section class="block" style="margin-top:6px"><div class="block-head"><h2>حسابك</h2>' +
       '<span class="muted">' + (me ? '@' + esc(me.username) : 'زائر') + '</span></div>';
@@ -2493,6 +2510,15 @@
         '<div class="field" style="margin-top:12px"><label>صوت الإشعار</label><div class="row">' +
         '<button type="button" class="chip-btn' + (sndOn() ? ' on' : '') + '" data-act="sndToggle">' + (sndOn() ? 'مفعّل' : 'مكتوم') + '</button>' +
         '</div><p class="tiny">نغمة قصيرة لما تيجي رسالة جديدة في الشات العام أو الخاص. مبتشتغلش غير بعد ما تلمس الصفحة.</p></div>' +
+        '<div class="field" style="margin-top:14px"><label>اللي يظهر للناس عنك</label>' +
+        '<textarea id="bioInput" rows="2" maxlength="200" placeholder="نبذة قصيرة (اختياري)">' + esc(priv.bio || '') + '</textarea>' +
+        '<div class="row" style="margin-top:8px">' +
+        [['show_bio', 'النبذة'], ['show_badges', 'الشارات'], ['show_branch', 'الشعبة']].map(function (t) {
+          return '<button type="button" class="chip-btn' + (priv[t[0]] ? ' on' : '') + '" data-act="privToggle" data-k="' + t[0] + '">' + t[1] + '</button>';
+        }).join('') +
+        '</div>' +
+        '<button class="btn sm" type="button" data-act="privSave" style="margin-top:8px">حفظ اللي يظهر</button>' +
+        '<p class="tiny">كل حاجة مخفية افتراضيًا. اللي بيشوفه غيرك: اسمك وصورتك وتاريخ انضمامك بس. النقاط وعدد المراحل مش بتظهر لأي حد.</p></div>' +
         (isTeamAcct(me)
           ? '<div class="note" style="margin-top:12px"><div><b>' + (isOwner(me) ? 'حساب المالك' : 'حساب من فريق المنصة') + '</b><span>مفيش نقاط ولا مستويات ولا شارات على حسابات الفريق والإشراف، ومش بتظهر في الترتيب ولا في إحصائيات الطلبة. كل الصلاحيات مفتوحة من لوحة التحكم.</span></div></div>'
           : '<div class="me-grid">' +
@@ -4802,6 +4828,7 @@
     return html + '</div>';
   }
 
+  var pubLast = null;
   function openPublicProfile(username) {
     if (!username || !window.TanwirDB || !window.TanwirDB.profilePublic) return;
     var old = document.getElementById('pubProfile');
@@ -4820,21 +4847,16 @@
         return;
       }
       var roleTxt = p.role === 'owner' ? 'مالك المنصة' : (p.role === 'admin' ? 'مشرف' : '');
+      pubLast = p;
       var badges = (p.badges || []).map(function (b) { return '<span class="badge perk-badge">' + esc(badgeLabel(b)) + '</span>'; }).join('');
       sheet.innerHTML =
         '<div class="pub-top">' + avatarHTML({ display_name: p.display_name, avatar_url: p.avatar_url }, 'av big-av') +
         '<div class="pub-id"><b>' + esc(p.display_name) + '</b><small>@' + esc(p.username) + (roleTxt ? ' · ' + roleTxt : '') + '</small></div></div>' +
         (p.bio ? '<p class="pub-bio">' + esc(p.bio) + '</p>' : '') +
-        '<div class="pub-stats">' +
-          '<div><b>' + (p.points || 0) + '</b><span>نقطة</span></div>' +
-          '<div><b>' + (p.stages_done || 0) + '</b><span>مرحلة خلّصها</span></div>' +
-          '<div><b>' + joinedLabel(p.joined) + '</b><span>معانا من</span></div>' +
-        '</div>' +
-        '<div class="pub-rows">' +
-          '<div><span>الشعبة</span><b>' + esc(branchLabel(p.branch)) + '</b></div>' +
-          '<div><span>المذهب</span><b>' + esc(madhabLabel(p.madhab)) + '</b></div>' +
-        '</div>' +
+        '<p class="tiny" style="padding:4px 12px 0">معانا من ' + joinedLabel(p.joined) + '</p>' +
+        (p.branch ? '<div class="pub-rows"><div><span>الشعبة</span><b>' + esc(branchLabel(p.branch)) + '</b></div></div>' : '') +
         (badges ? '<div class="pub-badges">' + badges + '</div>' : '') +
+        '<button class="mm-item" type="button" data-act="pubDm" data-u="' + esc(p.username) + '">مراسلة</button>' +
         '<button class="mm-item ghost" type="button" data-act="closePub">تمام</button>';
     });
   }
@@ -5331,6 +5353,27 @@
     }
     if (act === 'goProfile') { go('profile'); return; }
     if (act === 'sndToggle') { sndSet(!sndOn()); if (sndOn()) { sndArm(); sndPing(); } render(); toast(sndOn() ? 'صوت الإشعار اتفعّل' : 'صوت الإشعار اتكتم'); return; }
+    if (act === 'privToggle') {
+      var pk = b.getAttribute('data-k');
+      var pta = document.getElementById('bioInput'); if (pta) priv.bio = pta.value;
+      if (pk) priv[pk] = !priv[pk];
+      render();
+      return;
+    }
+    if (act === 'privSave') {
+      var bta = document.getElementById('bioInput');
+      var bio = bta ? bta.value : priv.bio;
+      if (!db() || !db().profilePrivacySet) return;
+      b.disabled = true;
+      db().profilePrivacySet(bio, priv.show_bio, priv.show_badges, priv.show_branch).then(function (r) {
+        if (b) b.disabled = false;
+        if (!r || r.offline || r.error) { toast('مش قادر أحفظ دلوقتي'); return; }
+        priv.bio = r.bio || '';
+        toast('اتحفظ — ده اللي هيظهر للناس');
+        render();
+      });
+      return;
+    }
     if (act === 'goChat') { go('chat'); return; }
     if (act === 'openDm') {
       chat.peer = b.getAttribute('data-u');
@@ -5732,6 +5775,18 @@
     if (act === 'replyClear') { chat.reply = null; render(); return; }
     if (act === 'openProfile') { openPublicProfile(b.getAttribute('data-u')); return; }
     if (act === 'closePub') { var pp = document.getElementById('pubProfile'); if (pp) pp.remove(); return; }
+    if (act === 'pubDm') {
+      var pu = b.getAttribute('data-u');
+      var pps = document.getElementById('pubProfile'); if (pps) pps.remove();
+      if (!pu) return;
+      chat.peer = pu;
+      chat.peerDisplay = (pubLast && pubLast.username === pu && pubLast.display_name) || pu;
+      chat.peerAvatar = (pubLast && pubLast.username === pu && pubLast.avatar_url) || '';
+      chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false;
+      go('chat'); render(); loadDm(0);
+      if (db() && db().dmMark) db().dmMark(chat.peer).then(function () { loadUnread(); });
+      return;
+    }
     if (act === 'delUser') {
       var du = b.getAttribute('data-u'), dd = b.getAttribute('data-d') || du;
       if (!du || !window.TanwirDB || !window.TanwirDB.adminDeleteAccount) return;
