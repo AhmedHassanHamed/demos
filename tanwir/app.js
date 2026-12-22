@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '5c9f3a61aa';
+  var BUILD = '049c888936';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3234,6 +3234,70 @@
     return base + '/storage/v1/object/public/tanwir-chat/' + m.file_path;
   }
 
+  /* ===== استفتاءات ===== */
+  var pollMap = {};
+  function pollsFor(ids) {
+    if (!db() || !db().pollsGet || !ids || !ids.length) return;
+    db().pollsGet(ids).then(function (rows) {
+      if (!rows || rows.error || rows.offline) return;
+      rows.forEach(function (p) { if (p && p.ref_id) pollMap[p.ref_id] = p; });
+      if (view === 'chat') { if (chat.peer) paintDm(); else paintChat(); }
+    }).catch(function () {});
+  }
+  function pollHTML(msgId) {
+    var p = pollMap[msgId];
+    if (!p) return '';
+    var opts = p.options || [];
+    var total = p.total || 0;
+    var counts = {};
+    (p.choices || []).forEach(function (c) { counts[c] = (counts[c] || 0) + 1; });
+    var voted = p.mine !== null && p.mine !== undefined;
+    var show = voted || p.closed;
+    var rows = opts.map(function (o, i) {
+      var n = counts[i] || 0;
+      var pct = total ? Math.round(n * 100 / total) : 0;
+      var on = p.mine === i;
+      return '<button type="button" class="poll-opt' + (on ? ' on' : '') + '" data-act="pollVote" data-p="' + p.id + '" data-c="' + i + '"' + (p.closed ? ' disabled' : '') + '>' +
+        (show ? '<span class="poll-fill" style="width:' + pct + '%"></span>' : '') +
+        '<span class="poll-txt">' + esc(String(o)) + (on ? ' ✓' : '') + '</span>' +
+        (show ? '<b class="poll-pct">' + pct + '%</b>' : '') + '</button>';
+    }).join('');
+    var canClose = !p.closed && (p.author === (me && me.username) || isStaff(me));
+    return '<div class="poll" data-pid="' + p.id + '"><div class="poll-q">' + esc(p.question) + '</div>' + rows +
+      '<div class="poll-foot">' + (total ? total + ' صوت' : 'لسه محدش صوّت') + (p.closed ? ' · مقفول' : '') +
+      (canClose ? ' · <button type="button" class="linkish" data-act="pollClose" data-p="' + p.id + '">اقفل الاستفتاء</button>' : '') + '</div></div>';
+  }
+  function openAttachMenu(kind) {
+    var old = document.getElementById('attachMenu');
+    if (old) old.remove();
+    var el = document.createElement('div');
+    el.id = 'attachMenu';
+    el.className = 'msg-menu';
+    el.innerHTML = '<div class="mm-sheet"><div class="mm-head">إرفاق</div>' +
+      '<button class="mm-item" type="button" data-act="attachFile" data-kind="' + kind + '">صورة أو ملف</button>' +
+      '<button class="mm-item" type="button" data-act="pollNew" data-kind="' + kind + '">استفتاء</button>' +
+      '<button class="mm-item ghost" type="button" data-act="attachClose">تمام</button></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) { if (e.target === el) el.remove(); });
+  }
+  function openPollComposer(kind) {
+    var old = document.getElementById('pollSheet');
+    if (old) old.remove();
+    var el = document.createElement('div');
+    el.id = 'pollSheet';
+    el.className = 'msg-menu';
+    el.innerHTML = '<div class="mm-sheet poll-sheet"><div class="mm-head">استفتاء جديد</div>' +
+      '<input id="pollQ" class="poll-in" maxlength="200" placeholder="اكتب سؤالك…" dir="auto">' +
+      '<div id="pollOpts">' +
+      [0, 1].map(function (i) { return '<input class="poll-in poll-opt-in" maxlength="80" placeholder="اختيار ' + (i + 1) + '" dir="auto">'; }).join('') +
+      '</div>' +
+      '<button class="mm-item" type="button" data-act="pollAddOpt" data-kind="' + kind + '">+ اختيار كمان</button>' +
+      '<button class="mm-item" type="button" data-act="pollSend" data-kind="' + kind + '">انشر الاستفتاء</button>' +
+      '<button class="mm-item ghost" type="button" data-act="pollCancel">إلغاء</button></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) { if (e.target === el) el.remove(); });
+  }
+
   function attachHTML(m) {
     if (!m || !m.file_path) return '';
     if (/^audio\//.test(m.file_type || '')) {
@@ -3389,6 +3453,23 @@
     if (row) { e.preventDefault(); openMsgMenu(row); }
   });
 
+  function chatReadCount(msgId, author) {
+    var rs = chat.readers || [];
+    var n = 0;
+    for (var i = 0; i < rs.length; i++) {
+      if (rs[i] && rs[i].u !== author && (rs[i].last || 0) >= msgId) n++;
+    }
+    return n;
+  }
+  function chatTick(msgId, author) {
+    var n = chatReadCount(msgId, author);
+    if (n > 0) {
+      return '<svg class="dmtick read" viewBox="0 0 22 22" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="اتقرأت"><path d="M2.5 12.5l4 4 9-9"/><path d="M8.5 12.5l4 4 9-9"/></svg>' +
+        '<span class="readcnt">اتقرأت من ' + n + '</span>';
+    }
+    return '<svg class="dmtick" viewBox="0 0 22 22" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="اتبعتت"><path d="M2.5 12.5l4 4 9-9"/></svg>';
+  }
+
   function chatRow(m) {
     var staff = me && isStaff(me);
     var mine = me && m.username === me.username;
@@ -3400,8 +3481,8 @@
       '</div>' +
       '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
       (m.body ? '<p dir="auto">' + esc(m.body) + '</p>' : '') +
-      '<span class="cm-time">' + timeOf(m.created_at) + (m.edited_at ? ' · اتعدلت' : '') + '</span></div></div>' +
-      reactionsHTML(m, 'chat') + '</div></div>';
+      '<span class="cm-time">' + timeOf(m.created_at) + (m.edited_at ? ' · اتعدلت' : '') + (mine ? chatTick(m.id, m.username) : '') + '</span></div></div>' +
+      reactionsHTML(m, 'chat') + pollHTML(m.id) + '</div></div>';
   }
 
   function chatHTML() {
@@ -3628,7 +3709,7 @@
       '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
       (m.b ? '<p dir="auto">' + esc(m.b) + '</p>' : '') +
       '<span class="cm-time">' + timeOf(m.at) + (m.edited_at ? ' · اتعدلت' : '') + (mine ? dmTick(m.id) : '') + '</span></div></div>' +
-      reactionsHTML(m, 'dm') + '</div></div>';
+      reactionsHTML(m, 'dm') + pollHTML(m.id) + '</div></div>';
   }
 
   function globalRoomHTML(staff) {
@@ -3686,6 +3767,8 @@
         chat.dm = chat.dm.concat(arr.filter(function (m) { return !have[m.id]; }));
       }
       if (arr.length) chat.dmLast = arr[arr.length - 1].id;
+      pollsFor((arr || []).map(function (m) { return m.id; }));
+      if (db().chatReaders) db().chatReaders().then(function (rs) { chat.readers = rs || []; if (view === 'chat' && !chat.peer) paintChat(); }).catch(function () {});
       if (chat.peer) {
         if (!since && db().dmDelivered) db().dmDelivered(chat.peer);
         chat.tickN = (chat.tickN || 0) + 1;
@@ -3742,6 +3825,7 @@
       }
       if (arr.length && arr[arr.length - 1].id > chat.lastId) chat.lastId = arr[arr.length - 1].id;
       loadBadgeMap(chat.items.map(function (m) { return m.username; }));
+      pollsFor((arr || []).map(function (m) { return m.id; }));
       if (view === 'chat') {
         if (first) render();
         else paintChat();
@@ -5891,8 +5975,78 @@
     if (act === 'voiceErrClose') { recHide(); return; }
     if (act === 'voiceCancel') { voiceAbort(); return; }
     if (act === 'vToggle') { vToggle(b); return; }
-    if (act === 'chatAttach') { var cf = document.getElementById('chatFile'); if (cf) cf.click(); return; }
-    if (act === 'dmAttach') { var dfi = document.getElementById('dmFile'); if (dfi) dfi.click(); return; }
+    if (act === 'chatAttach') { openAttachMenu('chat'); return; }
+    if (act === 'dmAttach') { openAttachMenu('dm'); return; }
+    if (act === 'attachClose') { var am = document.getElementById('attachMenu'); if (am) am.remove(); return; }
+    if (act === 'attachFile') {
+      var ak = b.getAttribute('data-kind') === 'dm' ? 'dmFile' : 'chatFile';
+      var amm = document.getElementById('attachMenu'); if (amm) amm.remove();
+      var fi = document.getElementById(ak); if (fi) fi.click();
+      return;
+    }
+    if (act === 'pollNew') {
+      var pkind = b.getAttribute('data-kind') || 'chat';
+      var am2 = document.getElementById('attachMenu'); if (am2) am2.remove();
+      openPollComposer(pkind);
+      return;
+    }
+    if (act === 'pollCancel') { var ps = document.getElementById('pollSheet'); if (ps) ps.remove(); return; }
+    if (act === 'pollAddOpt') {
+      var box = document.getElementById('pollOpts');
+      if (!box) return;
+      var cnt = box.querySelectorAll('.poll-opt-in').length;
+      if (cnt >= 6) { toast('الاستفتاء بياخد ٦ اختيارات بالكتير'); return; }
+      var inp = document.createElement('input');
+      inp.className = 'poll-in poll-opt-in';
+      inp.maxLength = 80; inp.dir = 'auto';
+      inp.placeholder = 'اختيار ' + (cnt + 1);
+      box.appendChild(inp);
+      return;
+    }
+    if (act === 'pollSend') {
+      var pk = b.getAttribute('data-kind') || 'chat';
+      var q = (document.getElementById('pollQ') || {}).value || '';
+      var opts = [...document.querySelectorAll('.poll-opt-in')].map(function (i) { return (i.value || '').trim(); }).filter(function (v) { return v; });
+      if (q.trim().length < 3) { toast('اكتب سؤال الاستفتاء'); return; }
+      if (opts.length < 2) { toast('محتاج اختيارين على الأقل'); return; }
+      if (!db() || !db().pollCreate) return;
+      b.disabled = true;
+      var sendMsg = pk === 'dm' ? db().dmSend(chat.peer, 'استفتاء: ' + q.trim()) : db().chatSend('استفتاء: ' + q.trim());
+      sendMsg.then(function (m) {
+        if (!m || !m.id) { b.disabled = false; toast('مش قادر أبعت الاستفتاء'); return; }
+        db().pollCreate(pk, q.trim(), opts, m.id).then(function (r) {
+          b.disabled = false;
+          if (!r || r.offline || r.error) { toast('مش قادر أنشر الاستفتاء'); return; }
+          var sheet = document.getElementById('pollSheet'); if (sheet) sheet.remove();
+          toast('الاستفتاء اتنشر');
+          if (pk === 'dm') { chat.dm = []; chat.dmLast = 0; loadDm(0); }
+          else { chat.lastId = 0; fetchChat(true); }
+        });
+      });
+      return;
+    }
+    if (act === 'pollVote') {
+      var pvid = b.getAttribute('data-p'), pvc = parseInt(b.getAttribute('data-c'), 10);
+      if (!db() || !db().pollVote) return;
+      b.disabled = true;
+      db().pollVote(pvid, pvc).then(function (r) {
+        if (!r || r.offline || r.error) { toast(r && r.error === 'closed' ? 'الاستفتاء اتقفل' : 'مش قادر أسجل صوتك'); b.disabled = false; return; }
+        var p = pollMap[Object.keys(pollMap).filter(function (k) { return String(pollMap[k].id) === String(pvid); })[0]];
+        if (p) pollsFor([p.ref_id]);
+        else pollsFor(Object.keys(pollMap).map(Number));
+      });
+      return;
+    }
+    if (act === 'pollClose') {
+      var pcid = b.getAttribute('data-p');
+      if (!db() || !db().pollClose) return;
+      db().pollClose(pcid).then(function (r) {
+        if (!r || r.error) { toast('مش قادر أقفل الاستفتاء'); return; }
+        toast('الاستفتاء اتقفل');
+        pollsFor(Object.keys(pollMap).map(Number));
+      });
+      return;
+    }
     if (act === 'openFile') { var u = b.getAttribute('data-url'); if (u) window.open(u, '_blank', 'noopener'); return; }
     if (act === 'examSubmit') { submitExam(false); return; }
     if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { if (examRun && examRun.exam) clearAttempt('exam', String(examRun.exam.id)); stopExamTimer(); examRun = null; render(); } return; }
