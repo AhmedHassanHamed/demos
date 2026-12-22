@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '6e2f35a373';
+  var BUILD = '6609bc698e';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1638,6 +1638,7 @@
     var guest = !me;
     if (!board2.rows && !board2.loading) loadBoard2();
     var rows = board2.rows || [];
+    if (me && rows.length) loadBadgeMap(rows.map(function (r) { return r.username; }));
     var myRank = 0;
     if (me) rows.forEach(function (r, i) { if (r.username === me.username) myRank = i + 1; });
 
@@ -3405,6 +3406,7 @@
 
   function chatHTML() {
     var staff = me && isStaff(me);
+    if (me && chat.items && chat.items.length) loadBadgeMap(chat.items.map(function (m) { return m.username; }));
     var html = '<section class="block chat-block" style="margin-top:6px"><div class="block-head"><h2>شات المنصة</h2>' +
       '<span class="muted">' + (chat.peer ? 'محادثة خاصة' : (chat.open === null ? '…' : (chat.open ? 'مفتوح' : 'مقفول'))) + '</span></div>';
     if (!me) {
