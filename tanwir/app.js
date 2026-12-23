@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '6cfc07f1f5';
+  var BUILD = 'a8310efdc4';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4195,12 +4195,21 @@
       /* الشات الهادي (مفيش رسايل جديدة من ~٢٠ ثانية) بيتجاب كل دورتين (٨ ثواني)
          بدل كل دورة، وأول ما تيجي رسالة بيرجع ٤ ثواني على طول */
       if ((chat.quiet || 0) >= 5 && chat.tickN % 2 === 1) return;
+      /* وضع هادي: لو السيرفر شغّله وقت زحمة، الشات بيتجاب كل ٢٠ ثانية بدل ٤ */
+      if (window.__calm && window.__calm.chat_poll_off && chat.tickN % 5 !== 0) return;
       /* عدّاد "غير المقروء" وقايمة المحادثات مش محتاجين نفس سرعة الرسايل نفسها —
          كل دورتين (٨ ثواني) كفاية، وده بيقلل نداءات السيرفر للنص تقريبًا */
       var _slow = chat.tickN % 2 === 0;
       if (chat.tickN % 4 === 0) loadUnread();
   /* عدّاد الرسايل الجديدة بيتحدث في الخلفية على أي شاشة، وكل ما الطالب يرجع للتاب */
-  setInterval(function () { if (!document.hidden && window.TanwirDB && window.TanwirDB.session) loadUnread(); }, 25000);
+  var calmN = 0;
+  setInterval(function () {
+    if (!document.hidden && window.TanwirDB && window.TanwirDB.session) loadUnread();
+    /* بنقرا مفتاح "الوضع الهادي" كل ~١٠٠ ثانية عشان يتفعّل على التابات المفتوحة */
+    if (++calmN % 4 === 0 && window.TanwirDB && window.TanwirDB.configGet) {
+      window.TanwirDB.configGet('calm').then(function (r) { if (r && !r.offline && !r.error) window.__calm = r; }).catch(function () {});
+    }
+  }, 25000);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden || !window.TanwirDB || !window.TanwirDB.session) return;
     loadUnread();
@@ -6537,6 +6546,10 @@
       } catch (e) {}
       try { loadHidden(); } catch (e) {}
       try { loadBranchMap(); } catch (e) {}
+      (function loadCalm() {
+        if (!db()) return;
+        db().configGet('calm').then(function (r) { if (r && !r.offline && !r.error) window.__calm = r; }).catch(function () {});
+      })();
       (function loadRules() {
         if (!db()) return;
         db().configGet('rules').then(function (r) { if (r && !r.offline && !r.error) window.__rules = r; }).catch(function () {});
