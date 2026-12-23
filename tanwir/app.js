@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '1f71c3dbe4';
+  var BUILD = '931e82caf2';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2889,7 +2889,9 @@
     subject_hide: 'إخفاء مادة', subject_show: 'إظهار مادة', chat_del: 'حذف رسالة',
     chat_toggle: 'فتح/قفل الشات', avatar_clear: 'مسح صورة', rating_del: 'حذف تقييم',
     mat_del: 'حذف ملخص', plan: 'تغيير باقة', subs: 'الاشتراكات', recovery: 'كود استرجاع جديد',
-    chat_delete: 'حذف رسالة', dm_delete: 'حذف رسالة خاصة', log_hide: 'إخفاء حدث من السجل'
+    chat_delete: 'حذف رسالة', dm_delete: 'حذف رسالة خاصة', log_hide: 'إخفاء حدث من السجل',
+    delete_account: 'حذف حساب', support_reply: 'رد دعم', support_autoreply: 'رد تلقائي',
+    support_handled: 'معالجة طلب دعم', password_reset: 'تصفير كلمة سر', display: 'تغيير اسم ظاهر'
   };
 
   function adminLogLoad() {
@@ -2914,7 +2916,9 @@
       var lbl = LOG_LABEL[x.action] || x.action || '';
       var when = '';
       try { when = new Date(x.at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { when = x.at || ''; }
-      return '<div class="arow"><b>' + esc(lbl) + (x.target ? ' · ' + esc(x.target) : '') + '</b>' +
+      var tgt = x.target || '';
+      if (tgt === 'open') tgt = 'فتح'; else if (tgt === 'closed') tgt = 'قفل';
+      return '<div class="arow"><b>' + esc(lbl) + (tgt ? ' · ' + esc(tgt) : '') + '</b>' +
         '<small>' + esc(x.actor || '') + (x.role ? ' · ' + esc(x.role) : '') + ' · ' + esc(when) + '</small>' +
         (isOwner(me) ? '<button class="btn sm ghost" type="button" data-act="logHide" data-id="' + x.id + '">إخفاء</button>' : '') +
         '</div>';
