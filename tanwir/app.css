@@ -1583,3 +1583,6 @@ button.qt{background:none;border:0;padding:0;text-align:inherit;font:inherit;cur
 .csearch-item i{font-size:.7rem;color:var(--muted);font-style:normal}
 .chat-msg.flash .bubble{animation:flashRow 1.6s ease}
 @keyframes flashRow{0%,100%{box-shadow:none}20%,60%{box-shadow:0 0 0 3px var(--accent-soft)}}
+
+/* أرقام المراحل: في الليلي الذهبي فاتح، فالنص يبقى غامق */
+[data-theme="dark"] .stage-card.open .stage-no{background:var(--accent);color:var(--accent-ink-on)}
