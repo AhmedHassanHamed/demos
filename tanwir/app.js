@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '016d7081a0';
+  var BUILD = 'ddccd57059';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2491,6 +2491,17 @@
     return u.admin ? ROLES.ADMIN : ROLES.STUDENT;
   }
   function isStaff(u) { var r = roleOf(u); return r === ROLES.OWNER || r === ROLES.ADMIN; }
+  /* دور أي يوزرنيم ظاهر في الشات — بنستخدمه في صلاحيات الحذف */
+  function roleOfName(u) {
+    if (!u) return ROLES.STUDENT;
+    if (me && me.username === u) return roleOf(me);
+    var hit = (chat.items || []).filter(function (m) { return m && m.username === u; })[0] ||
+      (chat.dm || []).filter(function (m) { return m && (m.from_user === u || m.username === u); })[0];
+    if (hit && hit.role) return hit.role;
+    var us = (admin.users || []).filter(function (x) { return x && x.username === u; })[0];
+    if (us) return roleOf(us);
+    return ROLES.STUDENT;
+  }
   /* حسابات مش بتتنافس: المالك وحساب فريق المنصة بس — أي مشرف تاني بيتنافس عادي */
   function ownerNameBadge(u) {
     return String(u || '') === 'ahmedhassan_dev' ? ' <span class="badge owner" title="مالك المنصة">مالك المنصة</span>' : '';
@@ -3645,7 +3656,8 @@
       var pEl = row.querySelector('.bubble-in p');
       var text = pEl ? pEl.textContent : '';
       if (!id) return;
-      msgTarget = { id: id, kind: kind, text: text, mine: mine };
+      var uEl = row.querySelector('[data-u]');
+      msgTarget = { id: id, kind: kind, text: text, mine: mine, who: uEl ? uEl.getAttribute('data-u') : '' };
     }
     var ic = {
       copy: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg>',
@@ -3661,7 +3673,13 @@
     if (msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmCopy"><span>نسخ</span>' + ic.copy + '</button>';
     items += '<button class="mm-item" type="button" data-act="mmFwd"><span>مشاركة</span>' + ic.share + '</button>';
     if (mine && msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmEditSheet"><span>تعديل</span>' + ic.edit + '</button>';
-    if (mine || (kind === 'chat' && staff)) {
+    /* صلاحيات الحذف (السيرفر بيفرض نفس القاعدة):
+       صاحب الرسالة يحذفها، المالك يحذف أي رسالة، المشرف يحذف رسايل المشرفين والطلبة،
+       ومحدش يقدر يحذف رسالة المالك غير المالك نفسه. */
+    var myRole = me ? roleOf(me) : ROLES.STUDENT;
+    var aRole = mine ? myRole : roleOfName(msgTarget.who);
+    var canDel = !!mine || (aRole !== ROLES.OWNER && (myRole === ROLES.OWNER || (myRole === ROLES.ADMIN && (aRole === ROLES.ADMIN || aRole === ROLES.STUDENT))));
+    if (canDel) {
       items += '<button class="mm-item danger" type="button" data-act="mmDel"><span>' + (mine ? 'حذف' : 'حذف للجميع') + '</span>' + ic.del + '</button>';
     }
     closeMsgMenu();
