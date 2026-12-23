@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '174a33612b';
+  var BUILD = 'b99523552d';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3504,7 +3504,7 @@
     }
     var isImg = /^image\//.test(m.file_type || '');
     if (isImg) {
-      return '<button type="button" class="att-img-btn" data-act="openFile" data-url="' + esc(fileUrl(m)) + '">' +
+      return '<button type="button" class="att-img-btn" data-act="imgView" data-url="' + esc(fileUrl(m)) + '">' +
         '<img class="att-img" src="' + esc(fileUrl(m)) + '" alt="' + esc(m.file_name || 'صورة') + '" loading="lazy"></button>';
     }
     return '<button type="button" class="att-file" data-act="openFile" data-url="' + esc(fileUrl(m)) + '">' +
@@ -3562,6 +3562,27 @@
     p.style.left = left + 'px';
     p.style.top = Math.max(8, top) + 'px';
   }
+
+  /* عارض صور كامل الشاشة — تكبير بالدوس، وإغلاق بالدوس بره أو Esc */
+  function openImgView(url) {
+    if (!url) return;
+    var old = document.getElementById('imgView');
+    if (old) old.remove();
+    var d = document.createElement('div');
+    d.id = 'imgView';
+    d.className = 'imgview';
+    d.innerHTML = '<button class="imgview-x" type="button" data-act="imgClose" aria-label="إغلاق">×</button>' +
+      '<img src="' + esc(url) + '" alt="" class="imgview-img">';
+    d.addEventListener('click', function (e) {
+      if (e.target === d) { d.remove(); return; }
+      var im = d.querySelector('.imgview-img');
+      if (e.target === im) { im.classList.toggle('zoom'); }
+    });
+    document.body.appendChild(d);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.keyCode === 27) { var iv = document.getElementById('imgView'); if (iv) iv.remove(); }
+  }, true);
 
   function reactionsHTML(m, kind) {
     var rs = m.reactions || [];
@@ -3809,7 +3830,8 @@
     var staff = me && isStaff(me);
     var mine = me && m.username === me.username;
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="chat">' +
-      avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm' + (mine ? myFrameClass() : '')) +
+      '<button class="av-btn" type="button" data-act="openProfile" data-u="' + esc(m.username) + '" aria-label="بروفايل ' + esc(m.display_name || '') + '">' +
+      avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm' + (mine ? myFrameClass() : '')) + '</button>' +
       '<div class="cm-body"><div class="cm-top"><b class="cm-name" data-act="openProfile" data-u="' + esc(m.username) + '"' + (mine ? myNameStyle() : '') + '>' + esc(m.display_name) + '</b>' + badgeIconsFor(m.username) + roleBadge(m.role) + (mine ? myPerkBadge() + myTitleChip() : '') +
       '</div>' +
       '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
@@ -6764,6 +6786,8 @@
       return;
     }
     if (act === 'openFile') { var u = b.getAttribute('data-url'); if (u) window.open(u, '_blank', 'noopener'); return; }
+    if (act === 'imgView') { openImgView(b.getAttribute('data-url')); return; }
+    if (act === 'imgClose') { var iv = document.getElementById('imgView'); if (iv) iv.remove(); return; }
     if (act === 'examSubmit') { submitExam(false); return; }
     if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { if (examRun && examRun.exam) clearAttempt('exam', String(examRun.exam.id)); stopExamTimer(); examRun = null; render(); } return; }
     if (act === 'startQuiz') { startQuiz(b.getAttribute('data-sid'), b.getAttribute('data-ch') || '', null); return; }
