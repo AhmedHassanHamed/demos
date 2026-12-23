@@ -1164,8 +1164,10 @@ input.date-one:invalid{color:var(--muted)}
 .dpick-txt{position:absolute;inset-inline-start:17px;inset-inline-end:17px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:.84em;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .ardate .decho{display:none}
 /* شريط «فيه نسخة أحدث» — بيظهر وسط الاستخدام، من غير ما نعمل reload لوحدنا */
-.newver{position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:center;gap:8px;
-  background:#FFF8E6;border:1px solid #E8D9AE;color:#5A4310;border-radius:14px;padding:8px 10px;box-shadow:0 8px 24px rgba(60,30,20,.18);font-size:.82rem}
+.newver{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;z-index:80;display:flex;align-items:center;gap:8px;
+  background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:8px 10px;box-shadow:0 8px 24px rgba(60,30,20,.18);font-size:.82rem}
+.newver .btn.ghost{color:var(--ink);background:transparent;border:1px solid var(--line)}
+.newver #newVerX{font-size:1.1rem;line-height:1;min-width:34px;color:var(--ink)}
 .newver span{flex:1;line-height:1.35}
 .badge.warn2{background:#FFF1D6;color:#8A5A00;border:1px solid #E9CF95}
 /* مربع رسالة متعدد السطور */
@@ -1545,3 +1547,15 @@ button.qt{background:none;border:0;padding:0;text-align:inherit;font:inherit;cur
 @keyframes flashMsg{0%{background:rgba(138,102,32,.28)}100%{background:transparent}}
 .new-sep{display:flex;align-items:center;justify-content:center;margin:10px 0 6px}
 .new-sep span{font-size:.72rem;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 12px;border-radius:999px}
+
+/* ===== الوضع الليلي: تباين ألوان النصوص والأيقونات (بدل الألوان الثابتة) ===== */
+[data-theme="dark"] .dchip.easy{color:#7FD6A6}
+[data-theme="dark"] .dchip.mid{color:#E0C06A}
+[data-theme="dark"] .dchip.hard{color:#F0A0AC}
+[data-theme="dark"] .chimp,[data-theme="dark"] .imp-badge{color:#E0C06A}
+[data-theme="dark"] .badge.warn2{background:#3A2E12;color:#F3DDA6;border-color:#5A4720}
+[data-theme="dark"] .ubadge-inline{background:#A33B2E;color:#fff}
+[data-theme="dark"] .newver{box-shadow:0 10px 26px rgba(0,0,0,.55)}
+[data-theme="dark"] .emoji-btn,[data-theme="dark"] .sendbtn,[data-theme="dark"] .av-btn,[data-theme="dark"] .jump-down{color:var(--ink)}
+[data-theme="dark"] .jump-down{background:var(--accent);color:var(--accent-ink-on)}
+[data-theme="dark"] .jump-down[data-n]::after{background:var(--surface-3);color:var(--ink);border:1px solid var(--line-2)}

@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'ddccd57059';
+  var BUILD = '852ae0dee9';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3384,6 +3384,14 @@
   }
 
   /* ============ شات المنصة ============ */
+  /* مسودة الكتابة: بتتحفظ قبل أي تحديث للصفحة وترجع تاني بعد ما تفتح */
+  function draftHTML(id) {
+    try {
+      var v = sessionStorage.getItem('tanwir.draft.' + id) || '';
+      if (v) { sessionStorage.removeItem('tanwir.draft.' + id); return esc(v); }
+    } catch (e) {}
+    return '';
+  }
   var chat = { support: null, supportLoaded: false, supportLoading: false, items: [], lastId: 0, open: null, stateKnown: false, stateLoading: false, loading: false, loaded: false, timer: null, err: '', banned: false,
     peer: null, peerDisplay: '', threads: [], threadsLoaded: false, threadsLoading: false, dm: [], dmLast: 0, dmLoaded: false, dmLoading: false,
     unread: {}, unreadTotal: 0, pubUnread: 0, pubLast: 0 };
@@ -4305,7 +4313,7 @@
     } else {
       html += '<div class="typing-line" id="typingLine"></div>';
       html += replyBarHTML('chat') + '<form class="chat-form" id="chatForm" autocomplete="off">' +
-        '<textarea id="chatInput" rows="1" maxlength="400" placeholder="اكتب رسالة…" enterkeyhint="send"></textarea>' +
+        '<textarea id="chatInput" rows="1" maxlength="400" placeholder="اكتب رسالة…" enterkeyhint="send">' + draftHTML('chatInput') + '</textarea>' +
         '<button class="emoji-btn" type="button" data-act="emojiOpen" data-target="chatInput" aria-label="إيموجي">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.6 14.2a4.2 4.2 0 0 0 6.8 0"/><circle cx="9.2" cy="9.8" r=".9" fill="currentColor" stroke="none"/><circle cx="14.8" cy="9.8" r=".9" fill="currentColor" stroke="none"/></svg>' + '</button>' +
         '<button class="emoji-btn" type="button" data-act="chatAttach" aria-label="إرفاق صورة أو ملف">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5 12.3 19a4.6 4.6 0 0 1-6.5-6.5l7.4-7.4a3.1 3.1 0 0 1 4.4 4.4l-7.4 7.4a1.6 1.6 0 0 1-2.2-2.2l6.8-6.8"/></svg>' + '</button>' +
         '<input type="file" id="chatFile" accept="image/*,application/pdf,.doc,.docx,.txt" style="display:none">' +
@@ -7155,8 +7163,17 @@
     if (BUILD === 'dev' || !window.fetch) return;
     var reloadedFor = '';
     try { reloadedFor = sessionStorage.getItem('tanwir.reloaded') || ''; } catch (e) {}
-    function showUpdateBar() {
+    function draftKey(id) { return 'tanwir.draft.' + id; }
+    function saveDrafts() {
+      ['chatInput', 'dmInput', 'askInput'].forEach(function (id) {
+        var el = document.getElementById(id);
+        try { if (el && el.value) sessionStorage.setItem(draftKey(id), el.value); } catch (e) {}
+      });
+    }
+    function showUpdateBar(ver) {
       if (document.getElementById('newVerBar')) return;
+      /* لو المستخدم قفله قبل كده للنسخة دي — منرجعش نزنقه تاني */
+      try { if (sessionStorage.getItem('tanwir.newver.skip') === ver) return; } catch (e) {}
       var d = document.createElement('div');
       d.id = 'newVerBar';
       d.className = 'newver';
@@ -7165,8 +7182,11 @@
         '<button type="button" class="btn sm ghost" id="newVerX" aria-label="بعدين">×</button>';
       document.body.appendChild(d);
       var go = d.querySelector('#newVerGo'), x = d.querySelector('#newVerX');
-      if (go) go.addEventListener('click', function () { location.reload(); });
-      if (x) x.addEventListener('click', function () { d.remove(); });
+      if (go) go.addEventListener('click', function () { saveDrafts(); location.reload(); });
+      if (x) x.addEventListener('click', function () {
+        d.remove();
+        try { sessionStorage.setItem('tanwir.newver.skip', ver); } catch (e) {}
+      });
     }
     function check(atLoad) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -7183,7 +7203,7 @@
             return;
           }
           /* وسط الاستخدام منعملش reload لوحدنا — نقول له يحدّث لما يخلص */
-          showUpdateBar();
+          showUpdateBar(j.v);
         })
         .catch(function () {});
     }
