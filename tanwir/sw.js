@@ -5,7 +5,7 @@
      اللينك بيتغير والملف الجديد بيتجاب من الشبكة. ولو مفيش نت بنرجع لأقرب نسخة مخزنة.
    - الخطوط والصور: من الكاش الأول للسرعة.
    - version.json: مش بيتخزن أبدًا عشان فحص التحديث يفضل صح. */
-const CACHE = 'tanwir-v4';
+const CACHE = 'tanwir-v5';
 
 /* الحاجات الصغيرة اللي لازم تكون موجودة دايمًا */
 const SHELL = [
@@ -61,8 +61,11 @@ self.addEventListener('install', function (e) {
       const r = await fetch('version.json', { cache: 'no-store' });
       const j = await r.json();
       const files = (j && j.files) || {};
+      /* بنخزن الأسماء المصدّرة نفسها اللي الصفحة بتحمّلها — مش الأسماء الخام،
+         عشان مفيش ملف قديم يتخزن ولا نزّلة زيادة. */
       await Promise.all(Object.keys(files).map(function (f) {
-        return c.add(new Request(f + '?v=' + files[f], { cache: 'reload' })).catch(function () {});
+        var u = f === 'app.css' ? ('app.' + files[f] + '.css') : f.replace(/\.js$/, '.' + files[f] + '.js');
+        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
       }));
     } catch (err) {}
     await self.skipWaiting();
