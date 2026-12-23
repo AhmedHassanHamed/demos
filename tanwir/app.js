@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '9ad9fd25aa';
+  var BUILD = '3c5a05832d';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -483,7 +483,7 @@
   function draftRowsHTML() {
     return draft.map(function (r) {
       return '<div class="srow" data-row="' + r.id + '">' +
-        '<input type="text" placeholder="اسم المادة" value="' + esc(r.name) + '" data-draft-name="' + r.id + '">' +
+        '<input type="text" autocomplete="off" placeholder="اسم المادة" value="' + esc(r.name) + '" data-draft-name="' + r.id + '">' +
         dateField({ value: r.exam, attr: 'data-draft-date', attrValue: r.id }) +
         '<button class="del" type="button" data-act="delrow" data-id="' + r.id + '" aria-label="حذف">' +
         '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>' +
@@ -639,7 +639,7 @@
   function settingsHTML() {
     var rows = state.subjects.map(function (s) {
       return '<div class="subj-edit" data-sid="' + s.id + '">' +
-        '<input type="text" value="' + esc(s.name) + '" data-edit-name="' + s.id + '" aria-label="اسم المادة" placeholder="اسم المادة">' +
+        '<input type="text" autocomplete="off" value="' + esc(s.name) + '" data-edit-name="' + s.id + '" aria-label="اسم المادة" placeholder="اسم المادة">' +
         dateField({ value: s.exam || '', attr: 'data-edit-date', attrValue: s.id }) +
         '<button class="del" type="button" data-act="delSubject" data-id="' + s.id + '" aria-label="حذف المادة">' +
         '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>' +
@@ -647,14 +647,14 @@
     }).join('');
     return '<details class="card settings" id="setBox"><summary>إعدادات الخطة</summary><div class="settings-body">' +
       '<div class="field"><label for="nameInput">اسمك في الترتيب (اختياري)</label>' +
-      '<input type="text" id="nameInput" value="' + esc(state.name || '') + '" placeholder="اكتب اسمك زي ما تحب يظهر" maxlength="28">' +
+      '<input type="text" id="nameInput" autocomplete="name" value="' + esc(state.name || '') + '" placeholder="اكتب اسمك زي ما تحب يظهر" maxlength="28">' +
       '<p class="tiny">بيظهر في صفحة الترتيب بس، ومش بيتبعت لأي حد.</p></div>' +
       '<div class="field"><span class="label">ساعات المذاكرة في اليوم</span>' +
       hoursStepper('set') +
       '<p class="tiny">من نص ساعة لـ١٢ ساعة، بخطوات نص ساعة. كل ما تزوّد الساعات، الجلسات بتطول.</p></div>' +
       '<div class="field"><span class="label">موادك وامتحاناتك</span>' + (rows || '<p class="tiny">مفيش مواد.</p>') + '</div>' +
       '<form class="srow" id="addSubjForm">' +
-      '<input type="text" id="newSubjName" placeholder="مثال: الكيمياء" aria-label="مادة جديدة">' +
+      '<input type="text" autocomplete="off" id="newSubjName" placeholder="مثال: الكيمياء" aria-label="مادة جديدة">' +
       dateField({ id: 'newSubjDate', value: '' }) +
       '<button class="del" type="submit" aria-label="إضافة" style="color:var(--accent)">' +
       '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>' +
@@ -1195,16 +1195,16 @@
       'ضيف أسئلة لمنهجك</summary>' +
       '<form class="add-form card" id="qForm">' +
       '<div class="grid2"><div class="field"><label for="qSubj">المادة</label>' +
-      '<input type="text" id="qSubj" list="subjList" placeholder="مثال: كيمياء" required>' +
+      '<input type="text" autocomplete="off" id="qSubj" list="subjList" placeholder="مثال: كيمياء" required>' +
       '<datalist id="subjList">' + subs.map(function (s) { return '<option value="' + esc(s.name) + '">'; }).join('') + '</datalist></div>' +
-      '<div class="field"><label for="qChap">الفصل / الوحدة</label><input type="text" id="qChap" list="chapList" placeholder="مثال: الباب الأول" required></div></div>' + chapterDatalist() +
+      '<div class="field"><label for="qChap">الفصل / الوحدة</label><input type="text" autocomplete="off" id="qChap" list="chapList" placeholder="مثال: الباب الأول" required></div></div>' + chapterDatalist() +
       '<div class="field"><label for="qText">نص السؤال</label><textarea id="qText" rows="2" placeholder="اكتب السؤال زي ما هو في الكتاب" required></textarea></div>' +
-      '<div class="grid2"><div class="field"><label for="o1">الاختيار 1</label><input type="text" id="o1" placeholder="نص الاختيار الأول" required></div>' +
-      '<div class="field"><label for="o2">الاختيار 2</label><input type="text" id="o2" placeholder="نص الاختيار التاني" required></div>' +
-      '<div class="field"><label for="o3">الاختيار 3</label><input type="text" id="o3" placeholder="نص الاختيار التالت" required></div>' +
-      '<div class="field"><label for="o4">الاختيار 4</label><input type="text" id="o4" placeholder="نص الاختيار الرابع" required></div></div>' +
+      '<div class="grid2"><div class="field"><label for="o1">الاختيار 1</label><input type="text" autocomplete="off" id="o1" placeholder="نص الاختيار الأول" required></div>' +
+      '<div class="field"><label for="o2">الاختيار 2</label><input type="text" autocomplete="off" id="o2" placeholder="نص الاختيار التاني" required></div>' +
+      '<div class="field"><label for="o3">الاختيار 3</label><input type="text" autocomplete="off" id="o3" placeholder="نص الاختيار التالت" required></div>' +
+      '<div class="field"><label for="o4">الاختيار 4</label><input type="text" autocomplete="off" id="o4" placeholder="نص الاختيار الرابع" required></div></div>' +
       '<div class="field"><label for="qCorrect">الإجابة الصحيحة</label><select id="qCorrect"><option value="0">الاختيار 1</option><option value="1">الاختيار 2</option><option value="2">الاختيار 3</option><option value="3">الاختيار 4</option></select></div>' +
-      '<div class="field"><label for="qWhy">شرح قصير (اختياري)</label><input type="text" id="qWhy" placeholder="ليه دي الإجابة الصح؟"></div>' +
+      '<div class="field"><label for="qWhy">شرح قصير (اختياري)</label><input type="text" autocomplete="off" id="qWhy" placeholder="ليه دي الإجابة الصح؟"></div>' +
       '<div class="row"><button class="btn primary" type="submit">احفظ السؤال</button></div>' +
       '</form></details>' + bulkHTML('local');
   }
@@ -1350,7 +1350,7 @@
         '<div class="rate-pick">' + [1,2,3,4,5].map(function (n) {
           return '<button type="button" class="star-btn" data-act="pickStar" data-n="' + n + '" aria-pressed="false">★</button>';
         }).join('') + '</div>' +
-        '<input type="text" id="rateComment" maxlength="280" placeholder="تعليق قصير (اختياري)">' +
+        '<input type="text" autocomplete="off" id="rateComment" maxlength="280" placeholder="تعليق قصير (اختياري)">' +
         '<button class="btn sm primary" type="submit">أرسل التقييم</button></form>';
     } else {
       html += '<p class="tiny">التقييم للحسابات — <a href="#" data-act="goProfile">سجّل دخولك</a> عشان تقيّم.</p>';
@@ -1483,7 +1483,7 @@
     html += '<details class="add-box" id="matAddBox"><summary>' +
       '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>ضيف ملخص أو لينك</summary>' +
       '<form class="add-form card" id="matForm">' +
-      '<div class="field"><label for="mTitle">العنوان</label><input type="text" id="mTitle" placeholder="مثال: ملخص الباب الأول" required></div>' +
+      '<div class="field"><label for="mTitle">العنوان</label><input type="text" autocomplete="off" id="mTitle" placeholder="مثال: ملخص الباب الأول" required></div>' +
       '<div class="grid2"><div class="field"><label for="mSubj">المادة</label><select id="mSubj">' + subjectOptions('') + '<option value="none">عام</option></select></div>' +
       '<div class="field"><label for="mType">النوع</label><select id="mType"><option value="note">ملخص</option><option value="memo">مذكرة</option><option value="video">فيديو</option><option value="exam">امتحان سابق</option></select></div></div>' +
       '<div class="field"><label for="mUrl">اللينك</label><input type="url" id="mUrl" placeholder="https://…" inputmode="url" required></div>' +
@@ -2663,7 +2663,7 @@
         html += '<form id="resetForm" class="auth-form">' +
           '<p class="tiny">اكتب اسم المستخدم وكود الاسترجاع اللي ظهرلك وقت التسجيل، وكلمة سر جديدة.</p>' +
           '<div class="field"><label for="rUser">اسم المستخدم</label><input type="text" id="rUser" autocomplete="username" placeholder="مثال: mohamed_99" required></div>' +
-          '<div class="field"><label for="rCode">كود الاسترجاع</label><input type="text" id="rCode" dir="ltr" maxlength="20" placeholder="مثال: K7M2-Q9PD" required></div>' +
+          '<div class="field"><label for="rCode">كود الاسترجاع</label><input type="text" autocomplete="off" id="rCode" dir="ltr" maxlength="20" placeholder="مثال: K7M2-Q9PD" required></div>' +
           '<div class="field"><label for="rPass">كلمة السر الجديدة</label><input type="password" id="rPass" minlength="6" autocomplete="new-password" placeholder="٦ حروف أو أرقام على الأقل" required></div>' +
           '<button class="btn primary" type="submit">غيّر كلمة السر</button>' +
           '<p class="tiny" id="authMsg"></p>' +
@@ -2677,8 +2677,8 @@
           '<p class="tiny" style="text-align:center;margin-top:8px"><a href="#" data-act="authTab" data-t="reset">نسيت كلمة السر؟</a></p></form>';
       } else {
         html += '<form id="signupForm" class="auth-form">' +
-          '<div class="field"><label for="sName">اسمك (زي ما يظهر في الترتيب)</label><input type="text" id="sName" maxlength="32" placeholder="مثال: محمد أحمد" required></div>' +
-          '<div class="field"><label for="sUser">اسم المستخدم (إنجليزي أو أرقام)</label><input type="text" id="sUser" maxlength="24" pattern="[A-Za-z0-9_.]+" placeholder="مثال: mohamed_99" required></div>' +
+          '<div class="field"><label for="sName">اسمك (زي ما يظهر في الترتيب)</label><input type="text" id="sName" autocomplete="name" maxlength="32" placeholder="مثال: محمد أحمد" required></div>' +
+          '<div class="field"><label for="sUser">اسم المستخدم (إنجليزي أو أرقام)</label><input type="text" id="sUser" autocomplete="username" maxlength="24" pattern="[A-Za-z0-9_.]+" placeholder="مثال: mohamed_99" required></div>' +
           '<div class="field"><label>الشعبة</label><div class="row">' +
           '<button type="button" class="chip-btn' + (state.branch === 'arts' ? ' on' : '') + '" data-act="signBranch" data-b="arts">أدبي</button>' +
           '<button type="button" class="chip-btn' + (state.branch !== 'arts' ? ' on' : '') + '" data-act="signBranch" data-b="science">علمي</button></div></div>' +
@@ -2687,7 +2687,7 @@
             return '<button type="button" class="chip-btn' + (madhabKey() === m ? ' on' : '') + '" data-act="signMadhab" data-m="' + m + '">' + MADHAB_NAME[m] + '</button>';
           }).join('') + '</div><p class="tiny">مذهبك بيظهر الأول في مواد الفقه — وتقدر تذاكر غيره برضه.</p></div>' +
           '<div class="field"><label for="sPass">كلمة السر (6 حروف/أرقام على الأقل)</label><input type="password" id="sPass" minlength="6" autocomplete="new-password" placeholder="٦ حروف أو أرقام على الأقل" required></div>' +
-          '<div class="field"><label for="sRef">كود دعوة (اختياري)</label><input type="text" id="sRef" maxlength="12" dir="ltr" placeholder="مثال: A7K2Q9" value="' + esc(state.refCode || '') + '"></div>' +
+          '<div class="field"><label for="sRef">كود دعوة (اختياري)</label><input type="text" autocomplete="off" id="sRef" maxlength="12" dir="ltr" placeholder="مثال: A7K2Q9" value="' + esc(state.refCode || '') + '"></div>' +
           '<button class="btn primary" type="submit">اعمل حساب</button>' +
           '<p class="tiny" id="authMsg"></p></form>';
       }
@@ -3028,9 +3028,9 @@
       }
     } else if (admin.tab === 'm') {
       html += '<form class="card add-form" id="admMat"><div class="grid2">' +
-        '<div class="field"><label for="amSubj">المادة</label><input type="text" id="amSubj" placeholder="مثال: الفيزياء" required></div>' +
-        '<div class="field"><label for="amChap">الباب (اختياري)</label><input type="text" id="amChap" placeholder="مثال: الباب الأول"></div></div>' +
-        '<div class="field"><label for="amTitle">العنوان</label><input type="text" id="amTitle" placeholder="مثال: ملخص الباب الأول" required></div>' +
+        '<div class="field"><label for="amSubj">المادة</label><input type="text" autocomplete="off" id="amSubj" placeholder="مثال: الفيزياء" required></div>' +
+        '<div class="field"><label for="amChap">الباب (اختياري)</label><input type="text" autocomplete="off" id="amChap" placeholder="مثال: الباب الأول"></div></div>' +
+        '<div class="field"><label for="amTitle">العنوان</label><input type="text" autocomplete="off" id="amTitle" placeholder="مثال: ملخص الباب الأول" required></div>' +
         '<div class="field"><label for="amUrl">اللينك</label><input type="url" id="amUrl" placeholder="https://…" inputmode="url" required></div>' +
         '<div class="field"><label for="amType">النوع</label><select id="amType"><option value="note">ملخص</option><option value="memo">مذكرة</option><option value="video">فيديو</option><option value="exam">امتحان</option></select></div>' +
         '<button class="btn primary" type="submit">أضف ملخص</button></form>';
@@ -3047,13 +3047,13 @@
       }
     } else {
       html += '<form class="card add-form" id="admQ"><div class="grid2">' +
-        '<div class="field"><label for="aqSubj">المادة</label><input type="text" id="aqSubj" placeholder="مثال: الفيزياء" required></div>' +
-        '<div class="field"><label for="aqChap">الباب/الوحدة</label><input type="text" id="aqChap" placeholder="مثال: الباب الأول" required></div></div>' +
+        '<div class="field"><label for="aqSubj">المادة</label><input type="text" autocomplete="off" id="aqSubj" placeholder="مثال: الفيزياء" required></div>' +
+        '<div class="field"><label for="aqChap">الباب/الوحدة</label><input type="text" autocomplete="off" id="aqChap" placeholder="مثال: الباب الأول" required></div></div>' +
         '<div class="field"><label for="aqQ">السؤال</label><textarea id="aqQ" rows="2" placeholder="اكتب نص السؤال" required></textarea></div>' +
-        '<div class="grid2"><div class="field"><label>1</label><input type="text" id="aq1" placeholder="الأول" required></div><div class="field"><label>2</label><input type="text" id="aq2" placeholder="التاني" required></div>' +
-        '<div class="field"><label>3</label><input type="text" id="aq3" placeholder="التالت" required></div><div class="field"><label>4</label><input type="text" id="aq4" placeholder="الرابع" required></div></div>' +
+        '<div class="grid2"><div class="field"><label>1</label><input type="text" autocomplete="off" id="aq1" placeholder="الأول" required></div><div class="field"><label>2</label><input type="text" autocomplete="off" id="aq2" placeholder="التاني" required></div>' +
+        '<div class="field"><label>3</label><input type="text" autocomplete="off" id="aq3" placeholder="التالت" required></div><div class="field"><label>4</label><input type="text" autocomplete="off" id="aq4" placeholder="الرابع" required></div></div>' +
         '<div class="field"><label for="aqCorrect">الإجابة الصح</label><select id="aqCorrect"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></div>' +
-        '<div class="field"><label for="aqWhy">شرح قصير</label><input type="text" id="aqWhy" placeholder="ليه دي الإجابة الصح؟"></div>' +
+        '<div class="field"><label for="aqWhy">شرح قصير</label><input type="text" autocomplete="off" id="aqWhy" placeholder="ليه دي الإجابة الصح؟"></div>' +
         '<button class="btn primary" type="submit">أضف سؤال</button></form>' + bulkHTML('admin');
     }
     html += footerHTML() + '</section>';
@@ -3391,6 +3391,8 @@
   }
 
   /* قلوب (كل الألوان) ثم وشوش ثم إيدين/إشارات ثم رموز شائعة — الشبكة بتلتف تلقائيًا */
+  /* الأشهر ٦ اللي بتظهر على طول في قايمة التفاعل على الرسالة */
+  var REACT_QUICK = ['\u2764\uFE0F', '\u{1F602}', '\u{1F44D}', '\u{1F525}', '\u{1F389}', '\u{1F62E}'];
   var REACTIONS = ['\u2764\uFE0F', '\u{1F9E1}', '\u{1F49B}', '\u{1F49A}', '\u{1F499}', '\u{1F49C}', '\u{1F5A4}', '\u{1F90D}',
     '\u{1F602}', '\u{1F60D}', '\u{1F970}', '\u{1F62E}', '\u{1F622}', '\u{1F621}', '\u{1F914}', '\u{1F605}', '\u{1F60E}',
     '\u{1F44D}', '\u{1F44F}', '\u{1F64F}', '\u{1F91D}', '\u270C\uFE0F', '\u{1F4AA}',
@@ -4313,9 +4315,9 @@
     var p = document.createElement('div');
     p.id = 'reactPick';
     p.className = 'react-pick';
-    p.innerHTML = REACTIONS.map(function (e) {
+    p.innerHTML = REACT_QUICK.map(function (e) {
       return '<button type="button" data-act="reactPick" data-kind="' + kind + '" data-id="' + id + '" data-emoji="' + e + '">' + e + '</button>';
-    }).join('') + '<button type="button" class="more" data-act="reactMore" data-kind="' + kind + '" data-id="' + id + '" title="كل الإيموجي">＋</button>';
+    }).join('') + '<button type="button" class="more" data-act="reactMore" data-kind="' + kind + '" data-id="' + id + '" aria-label="كل الإيموجي" title="كل الإيموجي">＋</button>';
     document.body.appendChild(p);
     var r = anchor.getBoundingClientRect();
     var w = p.offsetWidth, h = p.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
@@ -4328,14 +4330,20 @@
   }
 
   var reactTarget = null;
+  /* «＋» بيفتح كل الإيموجي في نفس القايمة مكانها، والاختيار بيسجّل ويقفل فورًا */
   function reactMore(id, kind) {
-    var pk = document.getElementById('reactPick'); if (pk) pk.remove();
-    reactTarget = { id: id, kind: kind };
-    var p = emojiPanel();
-    p.dataset.mode = 'react';
-    p.dataset.target = '';
-    p.style.bottom = '90px';
-    p.style.display = 'grid';
+    var p = document.getElementById('reactPick');
+    if (!p) { reactPicker(id, kind, document.body); return; }
+    var r = p.getBoundingClientRect();
+    p.innerHTML = REACTIONS.map(function (e) {
+      return '<button type="button" data-act="reactPick" data-kind="' + kind + '" data-id="' + id + '" data-emoji="' + e + '">' + e + '</button>';
+    }).join('') + '<button type="button" class="more" data-act="reactOpenClose" aria-label="إغلاق" title="إغلاق">×</button>';
+    var w = p.offsetWidth, h = p.offsetHeight;
+    var left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+    var top = r.top;
+    if (top + h > window.innerHeight - 8) top = Math.max(8, window.innerHeight - h - 8);
+    p.style.left = left + 'px';
+    p.style.top = top + 'px';
   }
   function doReact(kind, id, emoji) {
     var rid = parseInt(id, 10);
@@ -6096,6 +6104,7 @@
     if (act === 'emojiPut') { putEmoji(b.getAttribute('data-e')); return; }
     if (act === 'reactOpen') { reactPicker(b.getAttribute('data-id'), b.getAttribute('data-kind'), b); return; }
     if (act === 'reactMore') { reactMore(b.getAttribute('data-id'), b.getAttribute('data-kind')); return; }
+    if (act === 'reactOpenClose') { var _pk = document.getElementById('reactPick'); if (_pk) _pk.remove(); return; }
     if (act === 'supportToggle') {
       var su = b.getAttribute('data-u'), ss = b.getAttribute('data-s');
       b.disabled = true;
