@@ -1519,3 +1519,11 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 .rx-who-row{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:.82rem;color:var(--ink)}
 .rx-who-e{font-size:1rem;line-height:1}
 .rx-who-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+
+/* صفحة البروفايل — قراءة بس + وضع تعديل */
+.pf-sec{border-top:1px solid var(--line);padding:10px 0 4px;margin-top:10px}
+.pf-sec:first-of-type{border-top:0;margin-top:0}
+.pf-sec-h{font-size:.74rem;font-weight:800;color:var(--muted);margin-bottom:6px;letter-spacing:.2px}
+.pf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;font-size:.9rem}
+.pf-row span{color:var(--muted);font-weight:600}
+.pf-row b{font-weight:600;color:var(--ink);text-align:end;max-width:66%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
