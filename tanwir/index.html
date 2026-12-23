@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="تنوير — منصة تانية ثانوي">
 <link rel="preconnect" href="https://onyafowdxqsfszzjxqbk.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://onyafowdxqsfszzjxqbk.supabase.co">
-<link rel="stylesheet" href="app.09bbe751f9.css" id="appCss">
+<link rel="stylesheet" href="app.f8fb04bcf1.css" id="appCss">
   <script>
   /* لودر النسخ: بيقرأ version.json ويحمّل أسماء الملفات المُصدَّرة.
      لو الشبكة فشلت، بيرجع لآخر نسخة ناجحة محفوظة في localStorage، وبعدها للأسماء الثابتة. */
@@ -39,16 +39,22 @@
       var link = document.getElementById('appCss');
       var href = cssVer(f);
       if (link && href && link.getAttribute('href') !== href) link.setAttribute('href', href);
-      var i = 0;
-      (function next() {
-        if (i >= ORDER.length) return;
-        var n = ORDER[i++];
+      /* brand + curriculum + db مع بعض على التوازي، وبعدهم app.js (بيعتمد عليهم) */
+      var pre = ['brand.js', 'curriculum.js', 'db.js'];
+      var done = 0, failed = false;
+      pre.forEach(function (n) {
         var s = document.createElement('script');
         s.src = fromCache ? n : ver(n, f);
-        s.onload = next;
+        s.onload = function () { if (failed) return; if (++done === pre.length) boot(); };
+        s.onerror = function () { if (failed) return; failed = true; if (!fromCache) apply(last(), true); };
+        (document.body || document.head).appendChild(s);
+      });
+      function boot() {
+        var s = document.createElement('script');
+        s.src = fromCache ? 'app.js' : ver('app.js', f);
         s.onerror = function () { if (!fromCache) apply(last(), true); };
-        document.body.appendChild(s);
-      })();
+        (document.body || document.head).appendChild(s);
+      }
     }
     fetch('version.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
