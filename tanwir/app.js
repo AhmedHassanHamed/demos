@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'b9dadd4a30';
+  var BUILD = '4d34235f65';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -957,6 +957,42 @@
 
   function isChoice(q) { return q && q.o && q.o.length >= 2; }
   function isGraded(q) { return isChoice(q) && typeof q.a === 'number' && q.a >= 0; }
+
+  /* ===== خلط ترتيب الخيارات =====
+     الترتيب الأصلي للخيارات في بنك الأسئلة مش عشوائي (٨٥٪ من الإجابات كانت أول خيار)،
+     فبنعرض الخيارات بترتيب مختلف لكل محاولة. اللي بيتخزن في الإجابة هو رقم الخيار
+     الأصلي، فالتصحيح والمراجعة زي ما هما. الترتيب ثابت جوه المحاولة (seed محفوظ)
+     عشان الـreload مايغيّرهوش، وبيتغير في محاولة جديدة. */
+  function hashStr(str) {
+    var h = 2166136261, i;
+    for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function runSeed(run) {
+    if (!run) return 'x';
+    if (!run.seed) run.seed = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8);
+    return run.seed;
+  }
+  function rng32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function optOrder(q, seed) {
+    var n = (q && q.o && q.o.length) || 0, arr = [], i;
+    for (i = 0; i < n; i++) arr.push(i);
+    if (n < 2) return arr;
+    var rand = rng32(hashStr(String(seed || '') + '|' + String((q && q.id) || q.q || '')));
+    for (i = n - 1; i > 0; i--) {
+      var k = Math.floor(rand() * (i + 1)), t = arr[i];
+      arr[i] = arr[k]; arr[k] = t;
+    }
+    return arr;
+  }
+  var OPT_LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
   function examTrainable(e) { return (e.questions || []).every(function (q) { return !isGraded(q); }); }
 
   var examAsk = null;
@@ -991,9 +1027,9 @@
       '<p class="qtext" dir="auto">' + esc(q.q || q.text) + '</p>' +
       (pageLabel(q.page) ? '<p class="tiny qpage">' + esc(pageLabel(q.page)) + '</p>' : '') +
       (isChoice(q)
-        ? '<div class="opts">' + q.o.map(function (o, i) {
-            return '<button class="opt" type="button" data-act="examPick" data-i="' + i + '" aria-pressed="' + (ans === i) + '">' +
-              '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span dir="auto">' + esc(o) + '</span></button>';
+        ? '<div class="opts">' + optOrder(q, runSeed(examRun)).map(function (oi, pos) {
+            return '<button class="opt" type="button" data-act="examPick" data-i="' + oi + '" aria-pressed="' + (ans === oi) + '">' +
+              '<span class="k">' + OPT_LETTERS[pos] + '</span><span dir="auto">' + esc(q.o[oi]) + '</span></button>';
           }).join('') + '</div>'
         : '<div class="field"><label for="examEssay">إجابتك</label>' +
           '<textarea id="examEssay" rows="6" placeholder="اكتب إجابتك هنا…">' + esc(typeof ans === 'string' ? ans : '') + '</textarea>' +
@@ -1077,6 +1113,7 @@
         if (!pl.endsAt || pl.endsAt <= Date.now()) { clearAttempt('exam', _id); return; }
         if (Array.isArray(pl.answers) && pl.answers.length === _er.answers.length) _er.answers = pl.answers;
         if (typeof pl.i === 'number' && pl.i >= 0 && pl.i < _er.exam.questions.length) _er.i = pl.i;
+        if (pl.seed) _er.seed = pl.seed;
         _er.endsAt = pl.endsAt;
         toast('رجعتك لنفس السؤال — الوقت المتبقي زي ما هو');
         render();
@@ -1183,9 +1220,9 @@
       '<span class="qmeta">' + diffChip(q) + (isImp(q) ? ' <b class="imp-badge">★ مهم</b>' : '') + ' · سؤال ' + (quiz.i + 1) + ' من ' + quiz.list.length + '</span></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="qtext" dir="auto">' + esc(q.q) + '</p>' +
-      '<div class="opts">' + q.o.map(function (o, i) {
-        return '<button class="opt" type="button" data-act="pickOpt" data-i="' + i + '" aria-pressed="' + (ans === i) + '" dir="auto">' +
-          '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span>' + esc(o) + '</span></button>';
+      '<div class="opts">' + optOrder(q, runSeed(quiz)).map(function (oi, pos) {
+        return '<button class="opt" type="button" data-act="pickOpt" data-i="' + oi + '" aria-pressed="' + (ans === oi) + '" dir="auto">' +
+          '<span class="k">' + OPT_LETTERS[pos] + '</span><span>' + esc(q.o[oi]) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="qnav"><button class="btn ghost sm" type="button" data-act="prevQ"' + (quiz.i === 0 ? ' disabled' : '') + '>السابق</button>' +
       '<div class="row">' +
@@ -4866,9 +4903,9 @@
             '<div class="essay-grade" id="grade-' + q.id + '"></div></div>' : '') +
             '<p class="tiny">الإجابة المقالية بتتحسب كإنك جاوبت، وبنوريك الإجابة النموذجية بعد التسليم. تصحيح الصورة ده مساعدة بس — مش بيغيّر درجتك.</p></div>';
         }
-        return '<div class="opts">' + (q.options || []).map(function (o, i) {
-          return '<button class="opt" type="button" data-act="stagePick" data-i="' + i + '" aria-pressed="' + (ans === i) + '" dir="auto">' +
-            '<span class="k">' + ['أ', 'ب', 'ج', 'د'][i] + '</span><span>' + esc(o) + '</span></button>';
+        return '<div class="opts">' + optOrder({ id: q.id, o: q.options, q: q.q }, runSeed(r)).map(function (oi, pos) {
+          return '<button class="opt" type="button" data-act="stagePick" data-i="' + oi + '" aria-pressed="' + (ans === oi) + '" dir="auto">' +
+            '<span class="k">' + OPT_LETTERS[pos] + '</span><span>' + esc(q.options[oi]) + '</span></button>';
         }).join('') + '</div>';
       })() +
       '<div class="qnav"><button class="btn ghost sm" type="button" data-act="stagePrev"' + (r.i === 0 ? ' disabled' : '') + '>السابق</button>' +
@@ -4980,6 +5017,7 @@
           if (pl.answers && typeof pl.answers === 'object') _sr.answers = pl.answers;
           if (pl.essays && typeof pl.essays === 'object') _sr.essays = pl.essays;
           if (typeof pl.i === 'number' && pl.i >= 0 && pl.i < n) _sr.i = pl.i;
+          if (pl.seed) _sr.seed = pl.seed;
           toast('رجعتك لنفس السؤال اللي وقفت عنده');
           render();
         });
@@ -5550,7 +5588,7 @@
     try {
       if (view === 'quiz' && quiz && quiz.list && !quiz.done) {
         sessionStorage.setItem('tanwir.quiz', JSON.stringify({
-          sid: quiz.sid, chapter: quiz.chapter, i: quiz.i,
+          sid: quiz.sid, chapter: quiz.chapter, i: quiz.i, seed: quiz.seed,
           answers: quiz.answers, ids: quiz.list.map(function (q) { return q.id; })
         }));
       } else if (view !== 'quiz' || (quiz && quiz.done)) {
@@ -5609,6 +5647,7 @@
     }
     quiz = { sid: sid, chapter: chapter || '', list: list, i: 0, answers: list.map(function () { return null; }), done: false, result: null };
     if (st && st.sid === sid && (st.chapter || '') === (chapter || '') && (st.answers || []).length === list.length) {
+      if (st.seed) quiz.seed = st.seed;
       quiz.answers = st.answers.slice();
       quiz.i = Math.max(0, Math.min(Number(st.i) || 0, list.length - 1));
     }
@@ -5654,10 +5693,10 @@
     var kind = '', key = '', payload = null;
     if (stageRun && !stageRun.res) {
       kind = 'stage'; key = attemptKeyStage(stageRun);
-      payload = { i: stageRun.i, answers: stageRun.answers, essays: stageRun.essays };
+      payload = { i: stageRun.i, answers: stageRun.answers, essays: stageRun.essays, seed: runSeed(stageRun) };
     } else if (examRun && examRun.exam) {
       kind = 'exam'; key = String(examRun.exam.id);
-      payload = { i: examRun.i, answers: examRun.answers, endsAt: examRun.endsAt };
+      payload = { i: examRun.i, answers: examRun.answers, endsAt: examRun.endsAt, seed: runSeed(examRun) };
     }
     if (!payload) return;
     var sig = kind + '|' + key + '|' + JSON.stringify(payload);
