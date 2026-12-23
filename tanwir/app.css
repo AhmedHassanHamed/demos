@@ -1602,6 +1602,11 @@ button.qt{background:none;border:0;padding:0;text-align:inherit;font:inherit;cur
 
 /* موبايل/تابلت صغير: المحادثة شاشة كاملة (100dvh) بعمود مرن */
 @media (max-width:767px){
+  /* كل صفحة لازم تسيب مساحة تحت تساوي شريط التنقل + مساحة الأمان، عشان آخر عنصر ميتغطاش */
+  main.view{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  /* مربع سؤال نورو يفضل لازق فوق الشريط وهو بيمرر الرسايل */
+  body:not(.chat-full) .ask-form{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:6;
+    background:var(--bg);padding:8px 0 6px;margin-top:4px}
   /* main.view عليه transform (حركة انتقال) بيعمل containing block ويكسر position:fixed */
   main.view:has(.conv-wrap.is-full){transform:none !important}
   .conv-wrap.is-full .conv-open{position:fixed;inset:0;z-index:70;background:var(--bg);
@@ -1629,4 +1634,27 @@ button.qt{background:none;border:0;padding:0;text-align:inherit;font:inherit;cur
   .conv-wrap.is-full .conv-open{min-width:0}
   .conv-wrap .conv-open .chat-list{max-height:min(56vh,520px)}
   .conv-back{display:none !important}
+}
+
+/* ===== لمس واستجابة: أهداف لمس 44px على الموبايل + شبكات أوسع على الديسكتوب ===== */
+@media (max-width:767px){
+  .icon-btn{width:44px;height:44px}
+  .qbtn{min-height:44px;padding:10px 14px;display:inline-flex;align-items:center}
+  .chip-btn{min-height:44px;display:inline-flex;align-items:center}
+  .star-btn{width:44px;height:44px;font-size:20px;display:inline-flex;align-items:center;justify-content:center}
+  .more-btn{min-height:44px;padding:11px 0}
+  .btn.sm{min-height:44px}
+  nav.tabbar .tab{min-height:48px}
+  .seg button{min-height:44px}
+}
+@media (max-width:340px){
+  .icon-btn{width:40px;height:40px}
+  .stats{gap:4px}
+}
+@media (min-width:1024px){
+  .cards,.subj-grid,.stages-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .conv-wrap{grid-template-columns:340px minmax(0,1fr)}
+}
+@media (min-width:1440px){
+  .cards,.subj-grid,.stages-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }

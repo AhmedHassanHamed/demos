@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '1e7702c165';
+  var BUILD = '4a559c0c42';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3745,6 +3745,21 @@
   }
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' || e.keyCode === 27) { var iv = document.getElementById('imgView'); if (iv) iv.remove(); }
+  }, true);
+
+  /* اختصارات الكيبورد (ديسكتوب): Esc يقفل المحادثة الكاملة/الخاصة، و/ يفتح البحث */
+  document.addEventListener('keydown', function (e) {
+    var tg = (e.target.tagName || '').toLowerCase();
+    var typing = tg === 'input' || tg === 'textarea' || tg === 'select' || e.target.isContentEditable;
+    if ((e.key === 'Escape' || e.keyCode === 27) && !typing) {
+      if (document.getElementById('imgView')) return;
+      if (chat.peer) { chat.peer = null; chat.peerDisplay = ''; chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false; chat.full = false; render(); return; }
+      if (chat.full) { chat.full = false; render(); return; }
+    }
+    if (e.key === '/' && !typing) {
+      var s = document.querySelector('.conv-list input, input[type="search"], #askInput');
+      if (s) { e.preventDefault(); s.focus(); }
+    }
   }, true);
 
   function reactionsHTML(m, kind) {
