@@ -24,7 +24,9 @@
 <meta property="og:image:alt" content="تنوير — منصة تانية ثانوي">
 <link rel="preconnect" href="https://onyafowdxqsfszzjxqbk.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://onyafowdxqsfszzjxqbk.supabase.co">
-<link rel="stylesheet" href="app.11fb51dff3.css" id="appCss">
+<link rel="stylesheet" href="app.e9b34f3169.css" id="appCss">
+<link rel="preload" href="plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <script>
   /* لودر النسخ: بيقرأ version.json ويحمّل أسماء الملفات المُصدَّرة.
      لو الشبكة فشلت، بيرجع لآخر نسخة ناجحة محفوظة في localStorage، وبعدها للأسماء الثابتة. */
@@ -77,7 +79,22 @@
         var f = (v && v.files) || null;
         if (!f) throw new Error('no files');
         try { localStorage.setItem(LS, JSON.stringify(f)); } catch (e) {}
-        if (booted) return;              /* بدأنا خلاص بالنسخة المحفوظة */
+        if (booted) {
+          /* بدأنا بالنسخة المحفوظة — لو الأسماء الجديدة مختلفة، نعمل reload مرة واحدة للنسخة دي
+             (وإلا مستخدم عنده كاش قديم يفضل شايف CSS/JS قديم للأبد) */
+          var changed = false;
+          for (var k in f) { if (String((cachedNames || {})[k]) !== String(f[k])) { changed = true; break; } }
+          if (changed) {
+            var tag = f['app.js'] + '|' + f['app.css'];
+            var done = '';
+            try { done = sessionStorage.getItem('tanwir.assets.reloaded') || ''; } catch (e) {}
+            if (done !== tag) {
+              try { sessionStorage.setItem('tanwir.assets.reloaded', tag); } catch (e) {}
+              location.reload();
+            }
+          }
+          return;
+        }
         booted = true;
         apply(f, false);
       })
