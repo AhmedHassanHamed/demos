@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="مجتمع المنصة">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6E1F2E"/>
+      <stop offset="1" stop-color="#4A1220"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E3C36B"/>
+      <stop offset="1" stop-color="#8A6620"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="46" fill="url(#g)"/>
+  <circle cx="100" cy="100" r="74" fill="none" stroke="url(#gold)" stroke-width="2.4" opacity=".55"/>
+  <g fill="none" stroke="#F3E7CE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 74c14-7 30-7 42 0v58c-12-7-28-7-42 0V74Z"/>
+    <path d="M154 74c-14-7-30-7-42 0v58c12-7 28-7 42 0V74Z"/>
+    <path d="M100 76v58" opacity=".5"/>
+  </g>
+  <g fill="url(#gold)">
+    <circle cx="66" cy="60" r="7"/>
+    <circle cx="100" cy="52" r="8"/>
+    <circle cx="134" cy="60" r="7"/>
+  </g>
+  <g stroke="url(#gold)" stroke-width="3" fill="none" opacity=".8">
+    <path d="M66 68c0 6 8 10 18 10M134 68c0 6-8 10-18 10"/>
+  </g>
+</svg>
