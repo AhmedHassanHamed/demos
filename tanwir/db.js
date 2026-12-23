@@ -228,6 +228,11 @@
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_profile_privacy_get', { p_token: api.session.token });
     },
+    setDisplay: function (name) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_set_display', { p_token: api.session.token, p_display: name });
+    },
+
     profilePrivacySet: function (bio, showBio, showBadges, showBranch) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_profile_privacy_set', {
