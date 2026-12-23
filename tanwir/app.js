@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'd31023b5d9';
+  var BUILD = 'afb43a756e';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2624,6 +2624,9 @@
           var md = ed ? prof.madhab : madhabKey();
           var snd = ed ? prof.sound : sndOn();
           var o = '<div class="pf-sec"><div class="pf-sec-h">الحساب</div>';
+          o += ed
+            ? '<div class="field"><label for="dispInput">الاسم اللي يظهر للناس</label><input type="text" id="dispInput" autocomplete="name" maxlength="30" value="' + esc(me.display || '') + '" placeholder="من ٢ لـ٣٠ حرف"><p class="tiny">ده اللي بيظهر في الشات والترتيب. اليوزرنيم مش بيتغير ومش بيظهر لحد.</p></div>'
+            : '';
           o += ed
             ? '<div class="field"><label for="bioInput">نبذة قصيرة عنك</label><textarea id="bioInput" rows="2" maxlength="200" placeholder="نبذة قصيرة (اختياري)">' + esc(prof.bio) + '</textarea><p class="tiny">حتى ٢٠٠ حرف.</p></div>'
             : '<div class="pf-row"><span>النبذة</span><b>' + (priv.bio ? esc(priv.bio) : 'مفيش') + '</b></div>';
@@ -6208,6 +6211,12 @@
       prof.edit = false; render(); return;
     }
     if (act === 'profSave') {
+      var _di = document.getElementById('dispInput');
+      var _disp = _di ? _di.value.trim().replace(/\s+/g, ' ') : String(me.display || '');
+      if (_disp.length < 2) { toast('الاسم لازم يكون حرفين على الأقل'); return; }
+      if (_disp.length > 30) { toast('الاسم طويل — ٣٠ حرف بالكتير'); return; }
+      var _reserved = ['فريق تنوير', 'المشرف', 'المالك', 'الإدارة', 'الادارة', 'تنوير', 'إدارة تنوير', 'الادمن', 'أدمن'];
+      if (_reserved.indexOf(_disp) >= 0) { toast('الاسم ده محجوز — اختار اسم تاني'); return; }
       var _ta2 = document.getElementById('bioInput');
       var _bio = _ta2 ? _ta2.value.trim() : String(prof.bio || '');
       if (_bio.length > 200) { toast('النبذة طويلة — ٢٠٠ حرف بالكتير'); return; }
@@ -6215,6 +6224,14 @@
       if (_newMad && !confirm('تغيير المذهب بيغيّر ترتيب المواد والمراجع اللي بتظهرلك. متأكد تحفظ؟')) return;
       b.disabled = true;
       var _chain = Promise.resolve();
+      if (_disp && _disp !== (me.display || '') && db() && db().setDisplay) {
+        _chain = _chain.then(function () {
+          return db().setDisplay(_disp).then(function (r) {
+            if (r && r.ok) { me.display = r.display || _disp; }
+            else if (r && r.error) { toast(r.error === 'reserved' ? 'الاسم ده محجوز' : 'مش قادر أغيّر الاسم'); }
+          });
+        });
+      }
       if (db() && db().profilePrivacySet) {
         _chain = _chain.then(function () {
           return db().profilePrivacySet(_bio, prof.show_bio, prof.show_badges, prof.show_branch).then(function (r) {
