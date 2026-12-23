@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'ab5ed0c60b';
+  var BUILD = 'cb7b9d09bb';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4023,9 +4023,15 @@
       var m;
       try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.event === 'phx_reply') {
-        if (m.payload && m.payload.status === 'ok') { RT.joined = true; rtTrack(); }
+        /* مهم: نعمل track مرة واحدة بس بعد الانضمام — أي track إضافي بيرجع reply ويعمل حلقة توصل لـrate limit */
+        if (m.payload && m.payload.status === 'ok' && !RT.joined) { RT.joined = true; rtTrack(); }
         return;
       }
+      if (m.event === 'system') {
+        if (m.payload && m.payload.status === 'error') { try { RT.ws && RT.ws.close(); } catch (e) {} }
+        return;
+      }
+      if (m.event === 'phx_close' || m.event === 'phx_error') { RT.joined = false; return; }
       if (m.event === 'presence_state') { RT.online = {}; rtApplyPresence(m.payload); return; }
       if (m.event === 'presence_diff') { rtApplyPresence(m.payload); return; }
       if (m.event === 'broadcast' && m.payload && m.payload.event === 'typing') {
