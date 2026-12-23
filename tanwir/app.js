@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'b99523552d';
+  var BUILD = '005e3e277c';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -5615,7 +5615,7 @@
       }).join('');
       sheet.innerHTML =
         '<div class="pub-top">' + avatarHTML({ display_name: p.display_name, avatar_url: p.avatar_url }, 'av big-av') +
-        '<div class="pub-id"><b>' + esc(p.display_name) + '</b><small>@' + esc(p.username) + (roleTxt ? ' · ' + roleTxt : '') + '</small></div></div>' +
+        '<div class="pub-id"><b>' + esc(p.display_name) + '</b>' + (roleTxt ? '<small>' + roleTxt + '</small>' : '') + '</div></div>' +
         (p.bio ? '<p class="pub-bio">' + esc(p.bio) + '</p>' : '') +
         '<p class="tiny" style="padding:4px 12px 0">معانا من ' + joinedLabel(p.joined) + '</p>' +
         (p.branch ? '<div class="pub-rows"><div><span>الشعبة</span><b>' + esc(branchLabel(p.branch)) + '</b></div></div>' : '') +
