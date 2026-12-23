@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '20ca8827f4';
+  var BUILD = 'c7d8d76803';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4166,6 +4166,20 @@
   document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'chatInput' && e.target.value && e.target.value.trim()) rtTyping();
   }, true);
+  /* قايمة «مين تفاعل»: تتقفل بأي تفاعل بره */
+  function rxWhoClose() { var p = document.getElementById('rxWho'); if (p) p.remove(); }
+  document.addEventListener('pointerdown', function (e) {
+    var p = document.getElementById('rxWho');
+    if (!p) return;
+    if (e.target === p || (p.contains && p.contains(e.target))) return;
+    p.remove();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.keyCode === 27) rxWhoClose();
+  }, true);
+  document.addEventListener('scroll', function () { rxWhoClose(); }, true);
+  window.addEventListener('resize', rxWhoClose);
+  window.addEventListener('hashchange', rxWhoClose);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { try { if (RT.ws) RT.ws.close(); } catch (e) {} }
     else if (RT.started) rtConnect();
@@ -4261,11 +4275,14 @@
 
   function syncChatState(force) {
     if (!db() || chat.stateLoading) return;
-    if (chat.stateKnown && !force) return;
+    /* الحالة بتتحدّث كل ١٥ ثانية عشان قفل/فتح الشات يظهر من غير reload */
+    var fresh = chat.stateAt && (Date.now() - chat.stateAt < 15000);
+    if (chat.stateKnown && !force && fresh) return;
     chat.stateLoading = true;
     db().chatState().then(function (s) {
       chat.stateLoading = false;
       var before = chat.open, had = chat.stateKnown;
+      chat.stateAt = Date.now();
       if (s && !s.error && s.open != null) { chat.open = !!s.open; chat.stateKnown = true; }
       else if (!chat.stateKnown) { chat.open = true; chat.stateKnown = true; }
       if (view === 'chat' && (!had || before !== chat.open) && !chatTyping()) render();
@@ -4359,6 +4376,7 @@
   function reactPicker(id, kind, anchor) {
     var old = document.getElementById('reactPick');
     if (old) old.remove();
+    rxWhoClose();
     var p = document.createElement('div');
     p.id = 'reactPick';
     p.className = 'react-pick';
