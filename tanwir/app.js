@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '9d2e002a2c';
+  var BUILD = '26ce03919e';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3390,7 +3390,11 @@
     return (el.scrollHeight - el.scrollTop - el.clientHeight) < 90;
   }
 
-  var REACTIONS = ['👍', '❤', '😂', '😮', '😢', '🙏', '🔥', '🎉', '👏', '💯'];
+  /* قلوب (كل الألوان) ثم وشوش ثم إيدين/إشارات ثم رموز شائعة — الشبكة بتلتف تلقائيًا */
+  var REACTIONS = ['\u2764\uFE0F', '\u{1F9E1}', '\u{1F49B}', '\u{1F49A}', '\u{1F499}', '\u{1F49C}', '\u{1F5A4}', '\u{1F90D}',
+    '\u{1F602}', '\u{1F60D}', '\u{1F970}', '\u{1F62E}', '\u{1F622}', '\u{1F621}', '\u{1F914}', '\u{1F605}', '\u{1F60E}',
+    '\u{1F44D}', '\u{1F44F}', '\u{1F64F}', '\u{1F91D}', '\u270C\uFE0F', '\u{1F4AA}',
+    '\u{1F525}', '\u{1F389}', '\u{1F4AF}', '\u2705', '\u2B50', '\u2728'];
 
   function sizeLabel(b) {
     var n = Number(b) || 0;
