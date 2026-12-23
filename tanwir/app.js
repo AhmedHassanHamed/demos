@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '6dacb839ca';
+  var BUILD = '174a33612b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3613,7 +3613,7 @@
     };
     var items = '';
     if (msgTarget.id || msgTarget.id === 0) items += '<button class="mm-item" type="button" data-act="mmReply"><span>رد</span>' + ic.reply + '</button>';
-    if (msgTarget.kind !== 'bot' && (msgTarget.id || msgTarget.id === 0) && (msgTarget.kind === 'dm' || (msgTarget.username && me && msgTarget.username === me.username))) items += '<button class="mm-item" type="button" data-act="mmInfo"><span>معلومات الرسالة</span>' + ic.info + '</button>';
+    if (msgTarget.kind !== 'bot' && (msgTarget.id || msgTarget.id === 0) && (msgTarget.kind === 'dm' || msgTarget.mine)) items += '<button class="mm-item" type="button" data-act="mmInfo"><span>معلومات الرسالة</span>' + ic.info + '</button>';
     if (msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmCopy"><span>نسخ</span>' + ic.copy + '</button>';
     items += '<button class="mm-item" type="button" data-act="mmFwd"><span>مشاركة</span>' + ic.share + '</button>';
     if (mine && msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmEditSheet"><span>تعديل</span>' + ic.edit + '</button>';
