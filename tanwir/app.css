@@ -1603,12 +1603,16 @@ button.qt{background:none;border:0;padding:0;text-align:inherit;font:inherit;cur
 /* موبايل/تابلت صغير: المحادثة شاشة كاملة (100dvh) بعمود مرن */
 @media (max-width:767px){
   /* main.view عليه transform (حركة انتقال) بيعمل containing block ويكسر position:fixed */
-  main.view:has(.conv-wrap.is-full){transform:none}
+  main.view:has(.conv-wrap.is-full){transform:none !important}
   .conv-wrap.is-full .conv-open{position:fixed;inset:0;z-index:70;background:var(--bg);
     height:100dvh;overflow:hidden;padding:0}
+  /* في المحادثة الكاملة شريط التنقل بيتخفي، ومربع الكتابة بيلزق تحت بمساحة الأمان */
+  body.chat-full nav.tabbar{display:none}
   .conv-wrap.is-full .conv-open > .card{height:100dvh;margin:0;border:0;border-radius:0;
     display:flex;flex-direction:column;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));
-    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+    padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .conv-wrap.is-full .conv-open .chat-form{position:sticky;bottom:0;background:var(--bg);
+    padding-bottom:calc(2px + env(safe-area-inset-bottom,0px));z-index:2}
   .conv-wrap.is-full .conv-open .chat-list{flex:1 1 auto;min-height:0;max-height:none;height:auto;overflow-y:auto}
   .conv-wrap.is-full .conv-open .chat-form,
   .conv-wrap.is-full .conv-open .typing-line,

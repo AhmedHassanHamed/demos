@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '5f5f756aab';
+  var BUILD = '1e7702c165';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -6256,6 +6256,7 @@
     }
     var open = $$('#view details[open]').map(function (d) { return d.id; }).filter(Boolean);
     var el = $('#view');
+    try { document.body.classList.toggle('chat-full', view === 'chat' && (chat.full || !!chat.peer)); } catch (e) {}
     el.innerHTML = view === 'plan' ? planHTML() : view === 'recovery' ? recoveryHTML() : view === 'stages' ? stagesHTML() : view === 'quiz' ? quizHTML() : view === 'rank' ? rankHTML() : view === 'assistant' ? assistantHTML() : view === 'rules' ? rulesHTML() : view === 'about' ? aboutHTML() : view === 'profile' ? profileHTML() : view === 'admin' ? adminHTML() : view === 'chat' ? chatHTML() : matHTML();
     hydrateVoiceTimes();
     setTimeout(hydrateVoiceTimes, 350);
