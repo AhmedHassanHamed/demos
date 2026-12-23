@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '3ef4b4e32a';
+  var BUILD = '6cfc07f1f5';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -279,10 +279,14 @@
     if (lc) lc.hidden = owner;
     if (owner) return;
     var s = state.streak || { count: 0 };
-    $('#streakNum').textContent = s.last === todayStr() ? (s.count || 0) : (s.last === addDays(todayStr(), -1) ? (s.count || 0) : 0);
+    var streakVal = s.last === todayStr() ? (s.count || 0) : (s.last === addDays(todayStr(), -1) ? (s.count || 0) : 0);
+    $('#streakNum').textContent = streakVal;
+    /* قارئ الشاشة كان بيقرا رقم لوحده من غير ما يقول ده إيه */
+    $('#streakChip').setAttribute('aria-label', 'أيام متواصلة: ' + streakVal);
     var li = levelInfo();
     $('#levelNum').textContent = li.level;
     $('#levelChip').title = 'مستوى ' + li.level + ' · ' + (li.points || 0) + ' نقطة';
+    $('#levelChip').setAttribute('aria-label', 'مستواك: ' + li.level + ' · ' + (li.points || 0) + ' نقطة');
     if (pulse) {
       $('#streakChip').classList.remove('pulse');
       $('#levelChip').classList.remove('pulse');
