@@ -616,6 +616,10 @@
       return rpc('tanwir_dm_react', { p_token: api.session.token, p_id: id, p_emoji: emoji });
     },
 
+    chatReads: function () {
+      if (!api.session) return Promise.resolve([]);
+      return rpc('tanwir_chat_reads', { p_token: api.session.token });
+    },
     chatReaders: function () {
       return rpc('tanwir_chat_readers', {});
     },
