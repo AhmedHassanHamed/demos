@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '1973551837';
+  var BUILD = '8f89637d92';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3593,7 +3593,7 @@
     };
     var items = '';
     if (msgTarget.id || msgTarget.id === 0) items += '<button class="mm-item" type="button" data-act="mmReply"><span>رد</span>' + ic.reply + '</button>';
-    if (msgTarget.kind !== 'bot' && (msgTarget.id || msgTarget.id === 0)) items += '<button class="mm-item" type="button" data-act="mmInfo"><span>معلومات الرسالة</span>' + ic.info + '</button>';
+    if (msgTarget.kind !== 'bot' && (msgTarget.id || msgTarget.id === 0) && (msgTarget.kind === 'dm' || (msgTarget.username && me && msgTarget.username === me.username))) items += '<button class="mm-item" type="button" data-act="mmInfo"><span>معلومات الرسالة</span>' + ic.info + '</button>';
     if (msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmCopy"><span>نسخ</span>' + ic.copy + '</button>';
     items += '<button class="mm-item" type="button" data-act="mmFwd"><span>مشاركة</span>' + ic.share + '</button>';
     if (mine && msgTarget.text) items += '<button class="mm-item" type="button" data-act="mmEditSheet"><span>تعديل</span>' + ic.edit + '</button>';
@@ -3654,13 +3654,12 @@
       inner += '<div class="info-row"><b>' + esc(chat.peerDisplay || chat.peer || '') + '</b><span>' +
         (read ? 'قرأها' : deliv ? 'وصلت، لسه مقراهاش' : 'لسه ماوصلتش') + '</span></div>';
     } else {
-      var rs = (chat.readers || []).filter(function (r) { return r && r.last >= t.id && r.u !== (me && me.username); });
+      var rs = (chat.reads || []).filter(function (r) { return r && Number(r.id) === Number(t.id); });
       var total = (admin.users || []).filter(function (u) { return u.username !== (me && me.username); }).length;
       inner += '<div class="info-row"><b>اتقرأت من</b><span>' + rs.length + (total ? ' من ' + total : '') + '</span></div>';
       if (rs.length) {
         inner += '<div class="info-list">' + rs.map(function (r) {
-          var u = (admin.users || []).filter(function (x) { return x.username === r.u; })[0] || {};
-          return '<div class="info-row"><b>' + esc(u.display || r.u) + '</b><span>' + (r.at ? 'قرأها ' + timeOf(r.at) : 'قرأها') + '</span></div>';
+          return '<div class="info-row"><b>' + esc(r.d || 'طالب') + '</b><span>' + (r.at ? 'قرأها ' + timeOf(r.at) : 'قرأها') + '</span></div>';
         }).join('') + '</div>';
       }
       var notRead = (admin.users || []).filter(function (u) {
@@ -3745,10 +3744,10 @@
   });
 
   function chatReadCount(msgId, author) {
-    var rs = chat.readers || [];
+    var rs = chat.reads || [];
     var n = 0;
     for (var i = 0; i < rs.length; i++) {
-      if (rs[i] && rs[i].u !== author && (rs[i].last || 0) >= msgId) n++;
+      if (rs[i] && Number(rs[i].id) === Number(msgId)) n++;
     }
     return n;
   }
@@ -4249,7 +4248,7 @@
       }
       if (arr.length) chat.dmLast = arr[arr.length - 1].id;
       pollsFor((arr || []).map(function (m) { return m.id; }));
-      if (db().chatReaders) db().chatReaders().then(function (rs) { chat.readers = rs || []; if (view === 'chat' && !chat.peer) paintChat(); }).catch(function () {});
+      if (db().chatReads) db().chatReads().then(function (rs) { chat.reads = rs || []; if (view === 'chat' && !chat.peer) paintChat(); }).catch(function () {});
       if (chat.peer) {
         if (!since && db().dmDelivered) db().dmDelivered(chat.peer);
         chat.tickN = (chat.tickN || 0) + 1;
@@ -4315,7 +4314,7 @@
       }
       if (arr.length && arr[arr.length - 1].id > chat.lastId) chat.lastId = arr[arr.length - 1].id;
       loadBadgeMap(chat.items.map(function (m) { return m.username; }));
-      if (db().chatReaders && (first || (chat.tickN || 0) % 2 === 0)) db().chatReaders().then(function (rs) { chat.readers = rs || []; if (view === 'chat' && !chat.peer) paintChat(); }).catch(function () {});
+      if (db().chatReads && (first || (chat.tickN || 0) % 2 === 0)) db().chatReads().then(function (rs) { chat.reads = rs || []; if (view === 'chat' && !chat.peer) paintChat(); }).catch(function () {});
       pollsFor((arr || []).map(function (m) { return m.id; }));
       loadReactors(chat.items);
       if (view === 'chat') {
