@@ -1535,3 +1535,10 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 .imgview-img.zoom{transform:scale(1.9);cursor:zoom-out}
 .imgview-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));inset-inline-end:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.4rem;line-height:1;cursor:pointer}
 @keyframes imgIn{from{opacity:0}to{opacity:1}}
+
+/* الرد المقتبس قابل للدوس + تنطيط للرسالة الأصلية */
+button.qt{background:none;border:0;padding:0;text-align:inherit;font:inherit;cursor:pointer;display:block;width:100%}
+.chat-msg.flash .bubble{animation:flashMsg 1.3s ease-out}
+@keyframes flashMsg{0%{background:rgba(138,102,32,.28)}100%{background:transparent}}
+.new-sep{display:flex;align-items:center;justify-content:center;margin:10px 0 6px}
+.new-sep span{font-size:.72rem;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 12px;border-radius:999px}
