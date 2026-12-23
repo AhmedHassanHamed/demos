@@ -1,9 +1,9 @@
 {
- "v": "5631d3623c",
+ "v": "aae79f7cda",
  "files": {
   "app.css": "4c86cbceed",
-  "app.js": "7c9baba291",
-  "brand.js": "9859312e31",
+  "app.js": "bed4d46251",
+  "brand.js": "bc973bee15",
   "curriculum.js": "5a3e1bc4dd",
   "db.js": "d97ec2b9e6"
  }
