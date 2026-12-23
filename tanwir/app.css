@@ -1602,6 +1602,8 @@ button.qt{background:none;border:0;padding:0;text-align:inherit;font:inherit;cur
 
 /* موبايل/تابلت صغير: المحادثة شاشة كاملة (100dvh) بعمود مرن */
 @media (max-width:767px){
+  /* main.view عليه transform (حركة انتقال) بيعمل containing block ويكسر position:fixed */
+  main.view:has(.conv-wrap.is-full){transform:none}
   .conv-wrap.is-full .conv-open{position:fixed;inset:0;z-index:70;background:var(--bg);
     height:100dvh;overflow:hidden;padding:0}
   .conv-wrap.is-full .conv-open > .card{height:100dvh;margin:0;border:0;border-radius:0;

@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '1258ecc043';
+  var BUILD = '5f5f756aab';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2446,7 +2446,16 @@
   }
 
   /* ============ auth / profile ============ */
-  var me = null;
+  /* الجلسة بتتقرأ فورًا من التخزين المحلي عشان أول رسم يعرف مين المستخدم */
+  var me = (function () {
+    try {
+      var cached = JSON.parse(localStorage.getItem('tanwir.me') || 'null');
+      if (cached && cached.username) return cached;
+      var s = (window.TanwirDB && window.TanwirDB.session) || null;
+      if (s && s.username) return { username: s.username, display_name: s.display || 'طالب' };
+    } catch (e) {}
+    return null;
+  })();
   var authTab = (function () {
     /* جهاز عمره ما سجّل دخول → نبدأ بـ«حساب جديد». جهاز عليه جلسة قديمة → نبدأ بـ«دخول». */
     try { return localStorage.getItem('tanwir.hadSession') ? 'login' : 'signup'; } catch (e) { return 'signup'; }
@@ -2462,6 +2471,7 @@
       if (r && !r.offline && !r.error) {
         me = r;
         if (!me.role) me.role = me.admin ? ROLES.ADMIN : ROLES.STUDENT;
+        try { localStorage.setItem('tanwir.me', JSON.stringify(me)); } catch (e) {}
         if (db().seen) db().seen();
         /* المذهب محفوظ في الحساب — بنجيبه عشان يفضل مع الطالب على أي جهاز */
         if (db().getMadhab) db().getMadhab().then(function (m) {
@@ -2473,7 +2483,7 @@
             if (view === 'profile' || view === 'rank' || view === 'admin') render();
           }
         });
-        if (view === 'profile' || view === 'rank' || view === 'admin') render();
+        if (view === 'profile' || view === 'rank' || view === 'admin' || view === 'chat') render();
         else paintStats();
         if (!introSeen() && view !== 'recovery') setTimeout(function () { if (!INTRO.on && !introSeen() && view !== 'recovery' && !examRun && !stageRun) showIntro(); }, 900);
       } else if (r && r.offline) {
@@ -4048,6 +4058,9 @@
       '<button class="chip-btn" type="button" data-act="chatSearchOpen" aria-label="بحث في الشات" style="margin-inline-start:auto">' +
       '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 21 21"/></svg></button></div>';
     if (!me) {
+      if (db() && db().session) {
+        return html + '<div class="card"><div class="board-skel"><span></span><span></span><span></span></div></div>' + footerHTML() + '</section>';
+      }
       return html + '<div class="note"><div><b>الشات للأعضاء</b><span>سجّل دخول عشان تشارك في الشات.</span>' +
         '<button class="btn sm primary" type="button" data-act="goProfile" style="margin-top:8px">تسجيل الدخول</button></div></div>' +
         footerHTML() + '</section>';
