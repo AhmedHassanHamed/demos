@@ -230,7 +230,11 @@
     },
     setDisplay: function (name) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
-      return rpc('tanwir_set_display', { p_token: api.session.token, p_display: name });
+      return rpc('tanwir_set_display', { p_token: api.session.token, p_display: name }).then(function (r) {
+        /* الاسم الجديد يتخزن في الجلسة كمان، عشان يفضل صح لو الصفحة اتفتحت تاني أو النت قطع */
+        if (r && r.ok && r.display) { api.session.display = r.display; saveSession(api.session); }
+        return r;
+      });
     },
 
     profilePrivacySet: function (bio, showBio, showBadges, showBranch) {
