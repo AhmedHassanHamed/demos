@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '005e3e277c';
+  var BUILD = 'd31023b5d9';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3514,7 +3514,9 @@
 
   function quoteHTML(m) {
     if (!m || !m.reply_snippet) return '';
-    return '<div class="qt"><b>' + esc(m.reply_name || 'رسالة') + '</b><span>' + esc(m.reply_snippet) + '</span></div>';
+    var rid = m.reply_to || '';
+    return '<button type="button" class="qt"' + (rid ? ' data-act="jumpTo" data-target="' + esc(String(rid)) + '"' : '') + '>' +
+      '<b>' + esc(m.reply_name || 'رسالة') + '</b><span>' + esc(m.reply_snippet) + '</span></button>';
   }
 
   function replyBarHTML(kind) {
@@ -3829,7 +3831,9 @@
   function chatRow(m) {
     var staff = me && isStaff(me);
     var mine = me && m.username === me.username;
-    return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="chat">' +
+    var sep = (chat.firstNew && Number(m.id) === Number(chat.firstNew))
+      ? '<div class="new-sep" id="newSep"><span>رسائل جديدة</span></div>' : '';
+    return sep + '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="chat">' +
       '<button class="av-btn" type="button" data-act="openProfile" data-u="' + esc(m.username) + '" aria-label="بروفايل ' + esc(m.display_name || '') + '">' +
       avatarHTML({ display_name: m.display_name, avatar_url: m.avatar_url }, 'av sm' + (mine ? myFrameClass() : '')) + '</button>' +
       '<div class="cm-body"><div class="cm-top"><b class="cm-name" data-act="openProfile" data-u="' + esc(m.username) + '"' + (mine ? myNameStyle() : '') + '>' + esc(m.display_name) + '</b>' + badgeIconsFor(m.username) + roleBadge(m.role) + (mine ? myPerkBadge() + myTitleChip() : '') +
@@ -3925,6 +3929,7 @@
     /* بنعلّم "مقروء" مرة واحدة لكل رسالة جديدة — قبل كده كان بيتبعت مع كل رسمة صفحة */
     if (upto > (chat.markedUpTo || 0)) { chat.markedUpTo = upto; db().chatMark(upto); }
     chat.pubUnread = 0;
+    try { localStorage.setItem('tanwir.chat.seen', String(upto)); } catch (e) {}
     paintUnread();
     paintPubBadge();
   }
@@ -4240,6 +4245,14 @@
       '<div class="online-list" id="onlineList"></div>';
     if (chat.err) html += '<div class="note warn"><div><b>الشات مش متاح</b><span>' + esc(chat.err) + '</span></div></div>';
     if (chat.open === false && !staff) html += '<div class="note"><div><b>الشات مقفول دلوقتي</b><span>الإدارة قفلته مؤقتًا. تقدر تقرا الرسايل القديمة بس.</span></div></div>';
+    chat.firstNew = (function () {
+      var seen = 0;
+      try { seen = Number(localStorage.getItem('tanwir.chat.seen') || 0); } catch (e) { seen = 0; }
+      if (!seen) return 0;
+      var f = 0;
+      (chat.items || []).forEach(function (m) { if (m && Number(m.id) > seen && !f) f = Number(m.id); });
+      return f;
+    })();
     html += '<div class="chat-list" id="chatList"' + (((chat.items || []).length) ? '' : ' style="min-height:0;padding:6px 0"') + '>' +
       ((chat.items || []).length ? rowsWithDays(chat.items, chatRow) : '<p class="tiny" id="chatEmpty">مفيش رسايل في الشات العام لسه — ابدأ إنت.</p>') +
       '</div>';
@@ -6787,6 +6800,16 @@
     }
     if (act === 'openFile') { var u = b.getAttribute('data-url'); if (u) window.open(u, '_blank', 'noopener'); return; }
     if (act === 'imgView') { openImgView(b.getAttribute('data-url')); return; }
+    if (act === 'jumpTo') {
+      var tid = b.getAttribute('data-target');
+      var list = document.getElementById('chatList') || document.getElementById('dmList');
+      var el2 = list ? list.querySelector('[data-id="' + tid + '"]') : null;
+      if (!el2) { toast('الرسالة الأصلية مش محمّلة هنا'); return; }
+      try { el2.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el2.scrollIntoView(); }
+      el2.classList.add('flash');
+      setTimeout(function () { el2.classList.remove('flash'); }, 1400);
+      return;
+    }
     if (act === 'imgClose') { var iv = document.getElementById('imgView'); if (iv) iv.remove(); return; }
     if (act === 'examSubmit') { submitExam(false); return; }
     if (act === 'examQuit') { if (confirm('تخرج من الامتحان؟ إجاباتك مش هتتحفظ.')) { if (examRun && examRun.exam) clearAttempt('exam', String(examRun.exam.id)); stopExamTimer(); examRun = null; render(); } return; }
