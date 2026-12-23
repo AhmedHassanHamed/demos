@@ -607,6 +607,10 @@
       return rpc('tanwir_chat_react', { p_token: api.session.token, p_id: id, p_emoji: emoji });
     },
 
+    reactors: function (ids) {
+      if (!api.session) return Promise.resolve({});
+      return rpc('tanwir_reactors', { p_token: api.session.token, p_ids: ids });
+    },
     dmReact: function (id, emoji) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
       return rpc('tanwir_dm_react', { p_token: api.session.token, p_id: id, p_emoji: emoji });
