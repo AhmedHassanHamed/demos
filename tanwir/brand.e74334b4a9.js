@@ -1,0 +1,105 @@
+/* ============================================================
+   الهوية — كل حاجة في مكان واحد
+   ============================================================
+   غيّر الاسم أو اللوجو أو الألوان من هنا وبس، والباقي بيتماشى:
+   - name / tagline → عنوان الصفحة، الهيدر، أي نص بيذكر الاسم
+   - logo → الهيدر + الأيقونة (favicon) + أيقونة الشاشة الرئيسية
+   - palette.light / palette.dark → متغيرات CSS كلها
+
+   الهوية الحالية: كحلي/إنديجو غامق + ذهبي دافي على خلفية كريمي
+   (جو «نور» في الليل). الأخضر اتشال خالص.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* اللوجو الرسمي — كتاب أزرق/ذهبي بنجوم (PNG شفاف) */
+  var LOGO_IMG = '<img src="logo-emblem-168.webp" width="42" height="42" alt="" decoding="async" onerror="this.onerror=null;this.src=\'logo-emblem.png\'">';
+
+  var BRAND = {
+    name: 'تنوير',
+    tagline: 'منصة تانية ثانوي',
+    description: 'خطة مذاكرة تتعدل لوحدها، ملخصات على أبواب المنهج، وبنك أسئلة بنمط الامتحان.',
+
+    /* اللوجو: شمعة/نور — بيشتغل صغير جنب الاسم وفي الأيقونة */
+    logo: LOGO_IMG,
+
+    /* مفاتيح تشغيل/إيقاف — مكان واحد */
+    flags: {
+      showStudentCount: false
+    },
+
+    palette: {
+      light: {
+        '--bg': '#FAF5EC',
+        '--bg-2': '#F3EBDD',
+        '--surface': '#FFFCF6',
+        '--surface-2': '#FBF6EC',
+        '--surface-3': '#F4ECDF',
+        '--ink': '#2A1518',
+        '--ink-2': '#4A2F33',
+        '--muted': '#6E5457',
+        '--line': '#E7DACA',
+        '--line-2': '#D6C4AE',
+        '--accent': '#6E1F2E',
+        '--accent-2': '#571823',
+        '--accent-soft': '#F3E3E6',
+        '--accent-ink': '#6E1F2E',
+        '--gold': '#8A6624',
+        '--gold-soft': '#F6EBD3',
+        '--danger': '#A33B2E',
+        '--danger-soft': '#FBEDE9',
+        '--shadow': '0 1px 2px rgba(42,21,24,.05), 0 10px 28px -16px rgba(42,21,24,.28)',
+        '--shadow-lg': '0 2px 4px rgba(42,21,24,.05), 0 30px 60px -30px rgba(42,21,24,.34)'
+      },
+      dark: {
+        '--bg': '#140F10',
+        '--bg-2': '#181113',
+        '--surface': '#1E1618',
+        '--surface-2': '#241A1D',
+        '--surface-3': '#2B2023',
+        '--ink': '#F6EFE6',
+        '--ink-2': '#D9C9BE',
+        '--muted': '#A89189',
+        '--line': '#33262A',
+        '--line-2': '#42323A',
+        '--accent': '#D2A15C',
+        '--accent-2': '#E0B274',
+        '--accent-soft': '#2A1F16',
+        '--accent-ink': '#E5B978',
+        '--gold': '#D2A15C',
+        '--gold-soft': '#2A1F16',
+        '--danger': '#E89086',
+        '--danger-soft': '#2A1A18',
+        '--shadow': '0 1px 2px rgba(0,0,0,.45), 0 14px 30px -18px rgba(0,0,0,.75)',
+        '--shadow-lg': '0 2px 6px rgba(0,0,0,.5), 0 34px 60px -30px rgba(0,0,0,.85)'
+      }
+    }
+  };
+
+  function apply(theme) {
+    var root = document.documentElement;
+    var p = BRAND.palette[theme === 'dark' ? 'dark' : 'light'];
+    for (var k in p) root.style.setProperty(k, p[k]);
+
+    var name = document.getElementById('brandName');
+    if (name) name.textContent = BRAND.name;
+    var tag = document.getElementById('brandTag');
+    if (tag) tag.textContent = BRAND.tagline;
+    var mark = document.getElementById('brandMark');
+    if (mark) mark.innerHTML = BRAND.logo;
+    var t = document.getElementById('brandTitle');
+    if (t) t.textContent = BRAND.name;
+
+    document.title = BRAND.name + ' — ' + BRAND.tagline;
+    var desc = document.querySelector('meta[name=description]');
+    if (desc) desc.setAttribute('content', BRAND.description);
+    var meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? p['--bg'] : p['--accent']);
+
+    /* الأيقونة بتتجاب من ملفات favicon.* في الجذر — مش بنغيّرها هنا
+       عشان المتصفح ما يفضلش يطلب /favicon.ico ويلاقي أيقونة افتراضية */
+  }
+
+  window.BRAND = BRAND;
+  window.applyBrand = apply;
+})();
