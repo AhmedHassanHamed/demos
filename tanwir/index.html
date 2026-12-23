@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="تنوير — منصة تانية ثانوي">
 <link rel="preconnect" href="https://onyafowdxqsfszzjxqbk.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://onyafowdxqsfszzjxqbk.supabase.co">
-<link rel="stylesheet" href="app.f8fb04bcf1.css" id="appCss">
+<link rel="stylesheet" href="app.11fb51dff3.css" id="appCss">
   <script>
   /* لودر النسخ: بيقرأ version.json ويحمّل أسماء الملفات المُصدَّرة.
      لو الشبكة فشلت، بيرجع لآخر نسخة ناجحة محفوظة في localStorage، وبعدها للأسماء الثابتة. */
@@ -34,8 +34,18 @@
     function ver(n, f) { return n.replace(/\.js$/, '.' + (f[n] || '') + '.js'); }
     function cssVer(f) { return 'app.' + (f['app.css'] || '') + '.css'; }
     function last() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
+    function preloadApp(f) {
+      try {
+        if (!f || !f['app.js'] || document.getElementById('plApp')) return;
+        var l = document.createElement('link');
+        l.id = 'plApp'; l.rel = 'preload'; l.as = 'script';
+        l.href = ver('app.js', f);
+        document.head.appendChild(l);
+      } catch (e) {}
+    }
     function apply(f, fromCache) {
       if (!f) return;
+      preloadApp(f);
       var link = document.getElementById('appCss');
       var href = cssVer(f);
       if (link && href && link.getAttribute('href') !== href) link.setAttribute('href', href);
@@ -56,15 +66,40 @@
         (document.body || document.head).appendChild(s);
       }
     }
+    /* نبدأ فورًا بأسماء النسخة المحفوظة (لو موجودة) من غير ما نستنى الشبكة،
+       ونجيب version.json في نفس الوقت — لو فيه نسخة أحدث الـversionWatch بيعمل reload مرة واحدة. */
+    var booted = false;
+    var cachedNames = last();
+    if (cachedNames && cachedNames['app.js'] && cachedNames['app.css']) { booted = true; apply(cachedNames, false); }
     fetch('version.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (v) {
         var f = (v && v.files) || null;
         if (!f) throw new Error('no files');
         try { localStorage.setItem(LS, JSON.stringify(f)); } catch (e) {}
+        if (booted) return;              /* بدأنا خلاص بالنسخة المحفوظة */
+        booted = true;
         apply(f, false);
       })
-      .catch(function () { apply(last(), true); });
+      .catch(function () { if (!booted) { booted = true; apply(last() || {}, true); } });
+    /* لو النت مقطوع من الأول: نقولها بصراحة بدل فراغ */
+    function offlineNote() {
+      if (window.__tanwirBooted) return;
+      var m = document.getElementById('bootSkelMsg');
+      if (m) m.innerHTML = 'مفيش اتصال — بتحاول تاني…';
+    }
+    window.addEventListener('offline', offlineNote);
+    if (navigator.onLine === false) offlineNote();
+    window.addEventListener('online', function () {
+      var m = document.getElementById('bootSkelMsg');
+      if (m && !window.__tanwirBooted) m.innerHTML = 'بنجهّز خطتك…';
+    });
+    /* لو التحميل اتأخر أكتر من ٩ ثواني: رسالة + زرار تحديث بدل شاشة ساكتة */
+    setTimeout(function () {
+      if (window.__tanwirBooted) return;
+      var m = document.getElementById('bootSkelMsg');
+      if (m) m.innerHTML = 'النت بطيء شوية… بنحاول تاني <button class="sk-retry" type="button" onclick="location.reload()">حدّث الصفحة</button>';
+    }, 9000);
   })();
   </script>
 <link rel="icon" href="logo.ico" sizes="any">
@@ -76,6 +111,40 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style id="bootSkel">
+  /* هيكل تحميل بيظهر مع أول بايت من الـHTML — قبل أي جافاسكريبت أو شبكة */
+  .skel{padding:16px 14px 110px;max-width:760px;margin:0 auto}
+  .skel *{box-sizing:border-box}
+  .sk-b{background:#EFE7DA;border-radius:10px;display:block}
+  .sk-card{background:#FFFDF8;border:1px solid #E7DDCB;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 0 rgba(110,31,46,.04)}
+  .sk-hero{display:flex;align-items:center;gap:14px;justify-content:space-between}
+  .sk-hero .sk-lines{flex:1;min-width:0}
+  .sk-ring{width:64px;height:64px;border-radius:50%;border:7px solid #EFE7DA;flex:none}
+  .sk-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #F1E9DC}
+  .sk-row:first-of-type{border-top:0}
+  .sk-tick{width:26px;height:26px;border-radius:9px;background:#EFE7DA;flex:none}
+  .sk-l{height:12px;border-radius:6px;background:#EFE7DA}
+  .sk-w70{width:70%}.sk-w45{width:45%}.sk-w25{width:25%}.sk-w55{width:55%}.sk-w85{width:85%}
+  .sk-h{height:16px;border-radius:7px;background:#E8DFCF}
+  .sk-shine{position:relative;overflow:hidden}
+  .sk-shine::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);
+    animation:skshine 1.25s infinite}
+  @keyframes skshine{100%{transform:translateX(100%)}}
+  @media (prefers-reduced-motion:reduce){.sk-shine::after{animation:none}}
+  .sk-note{display:flex;align-items:center;justify-content:center;gap:8px;color:#8A6620;font:600 12.5px/1.6 system-ui,Tahoma,sans-serif;margin:2px 0 12px}
+  .sk-retry{margin-top:10px;border:1px solid #D9C7A6;background:#FAF5EC;color:#6E1F2E;border-radius:999px;padding:7px 16px;font:700 12.5px system-ui,Tahoma,sans-serif}
+  @media (prefers-color-scheme:dark){
+    .sk-b,.sk-tick{background:#33262A}
+    .sk-card{background:#221A1D;border-color:#3B2C31}
+    .sk-h{background:#3E2E34}
+    .sk-row{border-top-color:#312429}
+    .sk-ring{border-color:#33262A}
+    .sk-shine::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent)}
+    .sk-note{color:#C9A227}
+    .sk-retry{background:#221A1D;border-color:#4A373D;color:#F3E6D2}
+  }
+</style>
 </head>
 <body>
 <div class="depth-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
@@ -140,7 +209,31 @@
     </button>
   </nav>
 
-  <main id="view" class="view"></main>
+  <main id="view" class="view"><div class="skel" id="bootSkelBox" aria-busy="true" aria-label="جاري التحميل">
+    <div class="sk-note"><span id="bootSkelMsg">بنجهّز خطتك…</span></div>
+    <div class="sk-card sk-shine">
+      <div class="sk-hero">
+        <div class="sk-lines">
+          <span class="sk-l sk-w45" style="margin-bottom:9px"></span>
+          <span class="sk-h sk-w70" style="margin-bottom:9px"></span>
+          <span class="sk-l sk-w55"></span>
+        </div>
+        <div class="sk-ring"></div>
+      </div>
+    </div>
+    <div class="sk-card sk-shine">
+      <span class="sk-h sk-w25" style="margin-bottom:6px"></span>
+      <div class="sk-row"><span class="sk-tick"></span><span class="sk-l sk-w55" style="flex:1"></span><span class="sk-l sk-w25" style="width:56px"></span></div>
+      <div class="sk-row"><span class="sk-tick"></span><span class="sk-l sk-w70" style="flex:1"></span><span class="sk-l sk-w25" style="width:56px"></span></div>
+      <div class="sk-row"><span class="sk-tick"></span><span class="sk-l sk-w45" style="flex:1"></span><span class="sk-l sk-w25" style="width:56px"></span></div>
+      <div class="sk-row"><span class="sk-tick"></span><span class="sk-l sk-w55" style="flex:1"></span><span class="sk-l sk-w25" style="width:56px"></span></div>
+    </div>
+    <div class="sk-card sk-shine">
+      <span class="sk-h sk-w45" style="margin-bottom:12px"></span>
+      <span class="sk-l sk-w85" style="margin-bottom:8px"></span>
+      <span class="sk-l sk-w70"></span>
+    </div>
+  </div></main>
 
 
 </div>
