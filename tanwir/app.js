@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'c7d8d76803';
+  var BUILD = '1973551837';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4283,7 +4283,9 @@
       chat.stateLoading = false;
       var before = chat.open, had = chat.stateKnown;
       chat.stateAt = Date.now();
-      if (s && !s.error && s.open != null) { chat.open = !!s.open; chat.stateKnown = true; }
+      /* tanwir_chat_open بيرجّع boolean مباشر مش {open} */
+      var openVal = (typeof s === 'boolean') ? s : (s && !s.error ? s.open : null);
+      if (openVal != null) { chat.open = !!openVal; chat.stateKnown = true; }
       else if (!chat.stateKnown) { chat.open = true; chat.stateKnown = true; }
       if (view === 'chat' && (!had || before !== chat.open) && !chatTyping()) render();
     });
