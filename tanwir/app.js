@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '0ca5f1d6ef';
+  var BUILD = '2361c0cb9b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3456,7 +3456,7 @@
     } catch (e) {}
     return '';
   }
-  var chat = { support: null, supportLoaded: false, supportLoading: false, items: [], lastId: 0, open: null, stateKnown: false, stateLoading: false, loading: false, loaded: false, timer: null, err: '', banned: false,
+  var chat = { search: { open: false, q: '', res: [], loading: false, t: null }, support: null, supportLoaded: false, supportLoading: false, items: [], lastId: 0, open: null, stateKnown: false, stateLoading: false, loading: false, loaded: false, timer: null, err: '', banned: false,
     peer: null, peerDisplay: '', threads: [], threadsLoaded: false, threadsLoading: false, dm: [], dmLast: 0, dmLoaded: false, dmLoading: false,
     unread: {}, unreadTotal: 0, pubUnread: 0, pubLast: 0 };
 
@@ -3955,11 +3955,51 @@
       reactionsHTML(m, 'chat') + pollHTML(m.id) + '</div></div>';
   }
 
+  /* بحث في الشات */
+  function searchPanelHTML() {
+    var h = '<div class="csearch"><div class="csearch-row">' +
+      '<input type="search" id="chatSearchIn" placeholder="ابحث في الشات…" autocomplete="off" value="' + esc(chat.search.q) + '">' +
+      '<button class="btn sm ghost" type="button" data-act="chatSearchClose">إلغاء</button></div>' +
+      '<div id="csearchBody">' + searchBodyHTML() + '</div></div>';
+    return h;
+  }
+  function searchBodyHTML() {
+    var q = (chat.search.q || '').trim();
+    if (chat.search.loading) return '<p class="tiny">بيدوّر…</p>';
+    if (q.length < 2) return '<p class="tiny">اكتب حرفين على الأقل.</p>';
+    if (!chat.search.res.length) return '<p class="tiny">مفيش نتايج.</p>';
+    return '<div class="csearch-list">' + chat.search.res.map(function (m) {
+      return '<button type="button" class="csearch-item" data-act="chatSearchGo" data-id="' + m.id + '">' +
+        '<b>' + esc(m.display_name || 'طالب') + '</b>' +
+        '<span>' + esc((m.body || '').slice(0, 120)) + '</span>' +
+        '<i>' + timeOf(m.created_at) + '</i></button>';
+    }).join('') + '</div>';
+  }
+  function paintSearch() {
+    var el = document.getElementById('csearchBody');
+    if (el) el.innerHTML = searchBodyHTML();
+  }
+  function chatSearchRun() {
+    var q = (chat.search.q || '').trim();
+    if (q.length < 2) { chat.search.res = []; chat.search.loading = false; paintSearch(); return; }
+    if (!db() || !db().chatSearch) return;
+    chat.search.loading = true; paintSearch();
+    var mine = chat.search.q;
+    db().chatSearch(q).then(function (r) {
+      if (mine !== chat.search.q) return;
+      chat.search.res = Array.isArray(r) ? r : [];
+      chat.search.loading = false;
+      paintSearch();
+    });
+  }
+
   function chatHTML() {
     var staff = me && isStaff(me);
     if (me && chat.items && chat.items.length) loadBadgeMap(chat.items.map(function (m) { return m.username; }));
     var html = '<section class="block chat-block" style="margin-top:6px"><div class="block-head"><h2>شات المنصة</h2>' +
-      '<span class="muted">' + (chat.peer ? 'محادثة خاصة' : (chat.open === null ? '…' : (chat.open ? 'مفتوح' : 'مقفول'))) + '</span></div>';
+      '<span class="muted">' + (chat.peer ? 'محادثة خاصة' : (chat.open === null ? '…' : (chat.open ? 'مفتوح' : 'مقفول'))) + '</span>' +
+      '<button class="chip-btn" type="button" data-act="chatSearchOpen" aria-label="بحث في الشات" style="margin-inline-start:auto">' +
+      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 21 21"/></svg></button></div>';
     if (!me) {
       return html + '<div class="note"><div><b>الشات للأعضاء</b><span>سجّل دخول عشان تشارك في الشات.</span>' +
         '<button class="btn sm primary" type="button" data-act="goProfile" style="margin-top:8px">تسجيل الدخول</button></div></div>' +
@@ -3967,6 +4007,7 @@
     }
     if (chat.peer) return html + dmThreadHTML() + footerHTML() + '</section>';
     html += dmListHTML(staff);
+    if (chat.search.open) html += searchPanelHTML();
     html += globalRoomHTML(staff);
     return html + footerHTML() + '</section>';
   }
@@ -6205,6 +6246,12 @@
 
   document.addEventListener('input', function (e) {
     var t = e.target;
+    if (t && t.id === 'chatSearchIn') {
+      chat.search.q = t.value || '';
+      if (chat.search.t) clearTimeout(chat.search.t);
+      chat.search.t = setTimeout(chatSearchRun, 350);
+      return;
+    }
     if (t && (t.id === 'chatInput' || t.id === 'dmInput')) {
       if (t.value) pingTyping(t.id === 'dmInput' ? (chat.peer || 'public') : 'public');
       if (t.id === 'chatInput') mnShow(t);
@@ -6394,6 +6441,26 @@
       return;
     }
     if (act === 'goChat') { go('chat'); return; }
+    if (act === 'chatSearchOpen') {
+      chat.search.open = true; chat.search.q = ''; chat.search.res = []; render();
+      var si = document.getElementById('chatSearchIn'); if (si) si.focus();
+      return;
+    }
+    if (act === 'chatSearchClose') { chat.search.open = false; chat.search.q = ''; chat.search.res = []; render(); return; }
+    if (act === 'chatSearchGo') {
+      var sid = Number(b.getAttribute('data-id'));
+      var inList = (chat.items || []).filter(function (m) { return Number(m.id) === sid; })[0];
+      if (!inList) { toast('الرسالة دي أقدم من اللي محمّل — جرّب تدوّر بكلمة أقرب'); return; }
+      chat.search.open = false; render();
+      setTimeout(function () {
+        var row = document.querySelector('.chat-msg[data-id="' + sid + '"][data-kind="chat"]');
+        if (!row) return;
+        try { row.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { row.scrollIntoView(); }
+        row.classList.add('flash');
+        setTimeout(function () { row.classList.remove('flash'); }, 1600);
+      }, 120);
+      return;
+    }
     if (act === 'openDm') {
       chat.peer = b.getAttribute('data-u');
       var th = (chat.threads || []).filter(function (t) { return t.peer === chat.peer; })[0];

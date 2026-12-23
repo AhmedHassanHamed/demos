@@ -1568,3 +1568,18 @@ button.qt{background:none;border:0;padding:0;text-align:inherit;font:inherit;cur
 .mnpick button{display:block;width:100%;text-align:start;padding:10px 14px;background:transparent;border:0;color:var(--ink);
   font:inherit;font-size:.92rem;cursor:pointer}
 .mnpick button:active{background:var(--surface-2)}
+
+/* ===== بحث الشات ===== */
+.csearch{padding:8px 0 4px}
+.csearch-row{display:flex;gap:8px;align-items:center}
+.csearch-row input{flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  color:var(--ink);padding:0 12px;font:inherit;font-size:.9rem}
+.csearch-list{max-height:260px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.csearch-item{display:flex;flex-direction:column;gap:2px;width:100%;text-align:start;padding:9px 12px;background:transparent;
+  border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
+.csearch-item:last-child{border-bottom:0}
+.csearch-item b{font-size:.85rem;color:var(--accent-ink)}
+.csearch-item span{font-size:.85rem;line-height:1.4}
+.csearch-item i{font-size:.7rem;color:var(--muted);font-style:normal}
+.chat-msg.flash .bubble{animation:flashRow 1.6s ease}
+@keyframes flashRow{0%,100%{box-shadow:none}20%,60%{box-shadow:0 0 0 3px var(--accent-soft)}}
