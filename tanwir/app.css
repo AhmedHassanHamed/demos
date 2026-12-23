@@ -1184,7 +1184,7 @@ input.date-one:invalid{color:var(--muted)}
   background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(60,30,20,.18)}
 .emoji-panel .em{background:none;border:0;font-size:1.35rem;line-height:1.6;padding:2px 0;cursor:pointer;border-radius:8px}
 .emoji-panel .em:active{background:var(--accent-soft)}
-.react-pick{position:fixed;z-index:75;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:4px 6px;box-shadow:0 8px 24px rgba(60,30,20,.22);max-width:calc(100vw - 16px);box-sizing:border-box}
+.react-pick{position:fixed;z-index:75;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:4px 6px;box-shadow:0 8px 24px rgba(60,30,20,.22);width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box}
 .react-pick button{background:none;border:0;font-size:1.25rem;line-height:1;padding:4px 3px;cursor:pointer;flex:0 0 auto}
 .react-pick button.more{font-size:.9rem;font-weight:800;color:var(--accent);border-radius:50%;width:28px;height:28px;line-height:1}
 .rx-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
