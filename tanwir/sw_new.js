@@ -1,0 +1,162 @@
+/* تنوير — service worker
+   الهدف: التطبيق يفتح بسرعة ومن غير نت، وأي نسخة جديدة توصل للطالب على طول.
+   - الصفحة: الشبكة الأول، ولو مفيش نت النسخة المخزنة.
+   - ملفات الكود (js/css): من الكاش بالظبط بنفس لينك النسخة (؟v=)، فلو النسخة اتغيرت
+     اللينك بيتغير والملف الجديد بيتجاب من الشبكة. ولو مفيش نت بنرجع لأقرب نسخة مخزنة.
+   - الخطوط والصور: من الكاش الأول للسرعة.
+   - version.json: مش بيتخزن أبدًا عشان فحص التحديث يفضل صح. */
+const CACHE = 'tanwir-v4';
+
+/* الحاجات الصغيرة اللي لازم تكون موجودة دايمًا */
+const SHELL = [
+  './', './index.html', './manifest.webmanifest',
+  './logo-192.png', './logo-512.png', './favicon-32.png'
+];
+
+/* الخطوط: بتتخزن أول مرة بعد التثبيت عشان الشكل يفضل صح من غير نت */
+const FONTS = [
+  './fonts/plex-arabic-400.woff2', './fonts/plex-arabic-600.woff2',
+  './fonts/plex-arabic-700.woff2', './amiri-700-arabic.woff2'
+];
+
+const CODE = /\.(?:js|css)$/i;
+const NEVER = /\/version\.json$/;
+
+function bare(url) {
+  const u = new URL(url);
+  u.search = '';
+  return u.href;
+}
+
+/* بنخزن الرد، وبنمسح أي نسخة قديمة لنفس الملف (لينك بـv= قديم) عشان الكاش ميكبرش */
+function put(req, res) {
+  if (!res || !res.ok) return res;
+  const cp = res.clone();
+  const key = req.url;
+  caches.open(CACHE).then(function (c) {
+    return c.put(key, cp).then(function () {
+      const u = new URL(key);
+      if (!u.search) return;
+      return c.keys().then(function (keys) {
+        return Promise.all(keys.filter(function (k) {
+          const ku = new URL(k.url);
+          return ku.pathname === u.pathname && ku.search && ku.search !== u.search;
+        }).map(function (k) { return c.delete(k); }));
+      });
+    });
+  }).catch(function () {});
+  return res;
+}
+
+self.addEventListener('install', function (e) {
+  e.waitUntil((async function () {
+    const c = await caches.open(CACHE);
+    const all = SHELL.concat(FONTS);
+    await Promise.all(all.map(function (p) {
+      return c.add(new Request(p, { cache: 'reload' })).catch(function () {});
+    }));
+    /* بنجيب نسخة الملفات الحالية من version.json ونخزنها بالظبط،
+       عشان أول زيارة تبقى كفاية للاستخدام من غير نت بعدها */
+    try {
+      const r = await fetch('version.json', { cache: 'no-store' });
+      const j = await r.json();
+      const files = (j && j.files) || {};
+      await Promise.all(Object.keys(files).map(function (f) {
+        return c.add(new Request(f + '?v=' + files[f], { cache: 'reload' })).catch(function () {});
+      }));
+    } catch (err) {}
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys()
+      .then(function (ks) {
+        return Promise.all(ks.filter(function (k) { return k !== CACHE; })
+          .map(function (k) { return caches.delete(k); }));
+      })
+      .then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  if (NEVER.test(url.pathname)) return;
+
+  /* الصفحة */
+  if (req.mode === 'navigate' || /\.html$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req).then(function (r) { return put(req, r); }).catch(function () {
+        return caches.match(req, { ignoreSearch: true })
+          .then(function (hit) { return hit || caches.match('./index.html') || caches.match('./'); });
+      })
+    );
+    return;
+  }
+
+  /* الكود: نفس لينك النسخة من الكاش، وغير كده من الشبكة */
+  if (CODE.test(url.pathname)) {
+    e.respondWith(
+      caches.match(req).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (r) { return put(req, r); }).catch(function () {
+          return caches.match(req, { ignoreSearch: true }).then(function (old) {
+            return old || new Response('', { status: 504, statusText: 'offline' });
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  /* الخطوط والصور وباقي الملفات */
+  e.respondWith(
+    caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      const net = fetch(req).then(function (r) { return put(req, r); }).catch(function () { return null; });
+      if (hit) return hit;
+      return net.then(function (r) {
+        return r || new Response('', { status: 504, statusText: 'offline' });
+      });
+    })
+  );
+});
+
+/* ===== إشعارات الويب ===== */
+self.addEventListener('push', function (event) {
+  var d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
+  var title = d.title || 'تنوير';
+  var opts = {
+    body: d.body || 'رسالة جديدة في شات المنصة',
+    icon: './logo-192.png',
+    badge: './logo-192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    tag: d.tag || 'tanwir-chat',
+    renotify: true,
+    vibrate: [90, 40, 90],
+    data: { url: d.url || './#/chat' }
+  };
+  event.waitUntil(self.registration.showNotification(title, opts));
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var url = (event.notification.data && event.notification.data.url) || './#/chat';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].url.indexOf('/demos/tanwir') >= 0) {
+          list[i].focus();
+          try { list[i].postMessage({ type: 'tanwir-open-chat' }); } catch (e) {}
+          return;
+        }
+      }
+      return self.clients.openWindow(url);
+    })
+  );
+});
