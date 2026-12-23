@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '26ce03919e';
+  var BUILD = 'ab5ed0c60b';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3980,13 +3980,151 @@
       reactionsHTML(m, 'dm') + pollHTML(m.id) + '</div></div>';
   }
 
+  /* ===== الحضور ومؤشر الكتابة (Supabase Realtime — مش بيفتح اتصال داتابيز) ===== */
+  var RT_KEY = 'sb_publishable_8pKrfP5xe1DRe-Yz_l9Gug_iFe5DnqH';
+  var RT = { ws: null, ref: 0, joined: false, topic: 'realtime:room:global', hb: null, retry: 0,
+    online: {}, typing: {}, lastTyping: 0, started: false, listOpen: false };
+
+  function rtMe() { return (me && me.username) || null; }
+
+  function rtSend(obj) {
+    if (!RT.ws || RT.ws.readyState !== 1) return;
+    RT.ref++;
+    obj.ref = String(RT.ref);
+    try { RT.ws.send(JSON.stringify(obj)); } catch (e) {}
+  }
+
+  function rtStart() {
+    if (RT.started) return;
+    if (window.__calm && window.__calm.presence_off) return;
+    if (!db() || !rtMe()) return;
+    RT.started = true;
+    rtConnect();
+  }
+
+  function rtConnect() {
+    var key = rtMe();
+    if (!key) return;
+    if (RT.ws && RT.ws.readyState === 1) return;
+    var ws;
+    try {
+      ws = new WebSocket('wss://onyafowdxqsfszzjxqbk.supabase.co/realtime/v1/websocket?apikey=' + RT_KEY + '&vsn=1.0.0');
+    } catch (e) { return; }
+    RT.ws = ws;
+    ws.onopen = function () {
+      RT.joined = false;
+      RT.retry = 0;
+      rtSend({ topic: RT.topic, event: 'phx_join',
+        payload: { config: { broadcast: { self: false }, presence: { key: key } } } });
+      if (RT.hb) clearInterval(RT.hb);
+      RT.hb = setInterval(function () { rtSend({ topic: 'phoenix', event: 'heartbeat', payload: {} }); }, 25000);
+    };
+    ws.onmessage = function (ev) {
+      var m;
+      try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.event === 'phx_reply') {
+        if (m.payload && m.payload.status === 'ok') { RT.joined = true; rtTrack(); }
+        return;
+      }
+      if (m.event === 'presence_state') { RT.online = {}; rtApplyPresence(m.payload); return; }
+      if (m.event === 'presence_diff') { rtApplyPresence(m.payload); return; }
+      if (m.event === 'broadcast' && m.payload && m.payload.event === 'typing') {
+        var p = m.payload.payload || {};
+        if (p.u && p.u !== key) { RT.typing[p.u] = { d: p.d || p.u, at: Date.now() }; rtPaint(); }
+      }
+    };
+    ws.onclose = function () {
+      RT.joined = false;
+      if (RT.hb) { clearInterval(RT.hb); RT.hb = null; }
+      if (RT.started && !document.hidden) {
+        RT.retry = Math.min(RT.retry + 1, 5);
+        setTimeout(rtConnect, 1500 * RT.retry);
+      }
+    };
+    ws.onerror = function () {};
+  }
+
+  function rtApplyPresence(payload) {
+    if (!payload) return;
+    var joins = payload.joins || {}, leaves = payload.leaves || {};
+    Object.keys(joins).forEach(function (k) {
+      var metas = joins[k] || [];
+      var meta = metas[0] || {};
+      RT.online[k] = meta.d || meta.display || k;
+    });
+    Object.keys(leaves).forEach(function (k) { delete RT.online[k]; });
+    rtPaint();
+  }
+
+  function rtTrack() {
+    var key = rtMe();
+    if (!key || !RT.joined) return;
+    rtSend({ topic: RT.topic, event: 'presence',
+      payload: { type: 'presence', event: 'track',
+        payload: { d: (me && (me.display_name || me.username)) || key, a: (me && me.avatar_url) || null, at: Date.now() } } });
+  }
+
+  function rtTyping() {
+    if (!rtMe() || !RT.joined || document.hidden) return;
+    var now = Date.now();
+    if (now - RT.lastTyping < 2500) return;
+    RT.lastTyping = now;
+    var key = rtMe();
+    rtSend({ topic: RT.topic, event: 'broadcast',
+      payload: { type: 'broadcast', event: 'typing', payload: { u: key, d: (me && (me.display_name || me.username)) || key } } });
+  }
+
+  function rtPaint() {
+    var names = Object.keys(RT.online).map(function (k) { return RT.online[k]; });
+    var chip = document.getElementById('roomOnline');
+    if (chip) {
+      chip.textContent = names.length ? '● ' + names.length + ' متصل' : '● مفيش حد تاني';
+      chip.title = names.join('، ');
+      chip.classList.toggle('on', names.length > 0);
+    }
+    var list = document.getElementById('onlineList');
+    if (list) {
+      list.innerHTML = names.length
+        ? names.map(function (n) { return '<span class="online-chip">' + esc(n) + '</span>'; }).join('')
+        : '<span class="tiny">مفيش حد تاني دلوقتي — إنت أول واحد.</span>';
+      list.classList.toggle('show', !!RT.listOpen && names.length > 0);
+    }
+    var tl = document.getElementById('typingLine');
+    if (tl) {
+      var now = Date.now(), who = [];
+      Object.keys(RT.typing).forEach(function (k) {
+        if (now - RT.typing[k].at > 3200) delete RT.typing[k];
+        else who.push(RT.typing[k].d);
+      });
+      var txt = '';
+      if (who.length === 1) txt = who[0] + ' بيكتب…';
+      else if (who.length === 2) txt = who[0] + ' و' + who[1] + ' بيكتبوا…';
+      else if (who.length > 2) txt = who.length + ' بيكتبوا…';
+      if (tl.textContent !== txt) tl.textContent = txt;
+      tl.classList.toggle('show', !!txt);
+    }
+  }
+
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'chatInput' && e.target.value && e.target.value.trim()) rtTyping();
+  }, true);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { try { if (RT.ws) RT.ws.close(); } catch (e) {} }
+    else if (RT.started) rtConnect();
+  });
+  window.addEventListener('pagehide', function () { try { if (RT.ws) RT.ws.close(); } catch (e) {} });
+  setInterval(rtPaint, 1000);
+  setInterval(rtStart, 2000);
+
   function globalRoomHTML(staff) {
     var html = '<div class="card"><div class="arow" style="border:0;padding:0 0 8px">' +
       '<button class="room-name" type="button" data-act="membersOpen" aria-label="أعضاء الشات العام">' +
       '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17.2" cy="9" r="2.4"/><path d="M16 14.4a4.6 4.6 0 0 1 5.2 4.1"/></svg>' +
       '<b>الشات العام</b></button>' +
       '<span id="pubUnread" class="ubadge-inline" style="display:none"></span>' +
-      '<span class="muted">' + (chat.open === null ? '…' : (chat.open ? 'مفتوح للكل' : 'مقفول')) + '</span></div>';
+      '<button class="room-online" type="button" id="roomOnline" data-act="onlineToggle" aria-label="المتصلين دلوقتي">● …</button>' +
+      '<span class="muted">' + (chat.open === null ? '…' : (chat.open ? 'مفتوح للكل' : 'مقفول')) + '</span></div>' +
+      '<div class="online-list" id="onlineList"></div>';
     if (chat.err) html += '<div class="note warn"><div><b>الشات مش متاح</b><span>' + esc(chat.err) + '</span></div></div>';
     if (chat.open === false && !staff) html += '<div class="note"><div><b>الشات مقفول دلوقتي</b><span>الإدارة قفلته مؤقتًا. تقدر تقرا الرسايل القديمة بس.</span></div></div>';
     html += '<div class="chat-list" id="chatList"' + (((chat.items || []).length) ? '' : ' style="min-height:0;padding:6px 0"') + '>' +
@@ -6027,6 +6165,7 @@
       return;
     }
     if (act === 'membersOpen') { openMembersSheet(); return; }
+    if (act === 'onlineToggle') { RT.listOpen = !RT.listOpen; rtPaint(); return; }
     if (act === 'mmInfo') { openMsgInfo(); return; }
     if (act === 'botMore') {
       var bi = parseInt(b.getAttribute('data-i'), 10);
