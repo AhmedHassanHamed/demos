@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'cb7b9d09bb';
+  var BUILD = '9ad9fd25aa';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3982,7 +3982,7 @@
 
   /* ===== الحضور ومؤشر الكتابة (Supabase Realtime — مش بيفتح اتصال داتابيز) ===== */
   var RT_KEY = 'sb_publishable_8pKrfP5xe1DRe-Yz_l9Gug_iFe5DnqH';
-  var RT = { ws: null, ref: 0, joined: false, topic: 'realtime:room:global', hb: null, retry: 0,
+  var RT = window.__rt = { ws: null, ref: 0, joined: false, topic: 'realtime:room:global', hb: null, retry: 0,
     online: {}, typing: {}, lastTyping: 0, started: false, listOpen: false };
 
   function rtMe() { return (me && me.username) || null; }
@@ -4034,9 +4034,13 @@
       if (m.event === 'phx_close' || m.event === 'phx_error') { RT.joined = false; return; }
       if (m.event === 'presence_state') { RT.online = {}; rtApplyPresence(m.payload); return; }
       if (m.event === 'presence_diff') { rtApplyPresence(m.payload); return; }
-      if (m.event === 'broadcast' && m.payload && m.payload.event === 'typing') {
-        var p = m.payload.payload || {};
+      /* السيرفر بيوصّل البث كحدث باسم النوع نفسه (event='typing')، مش ملفوف جوه broadcast */
+      var isTyping = (m.event === 'typing') ||
+        (m.event === 'broadcast' && m.payload && m.payload.event === 'typing');
+      if (isTyping) {
+        var p = (m.event === 'typing' ? m.payload : (m.payload && m.payload.payload)) || {};
         if (p.u && p.u !== key) { RT.typing[p.u] = { d: p.d || p.u, at: Date.now() }; rtPaint(); }
+        return;
       }
     };
     ws.onclose = function () {
