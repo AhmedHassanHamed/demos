@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '3c5a05832d';
+  var BUILD = '7a44a42c85';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4325,6 +4325,7 @@
     left = Math.max(8, Math.min(left, vw - w - 8));
     var top = r.top - h - 10;
     if (top < 8) top = Math.min(vh - h - 8, r.bottom + 10);
+    if (top + h > vh - 8) top = Math.max(8, vh - h - 8);
     p.style.top = Math.max(8, top) + 'px';
     p.style.left = left + 'px';
   }
