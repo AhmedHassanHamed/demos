@@ -5,12 +5,12 @@
      اللينك بيتغير والملف الجديد بيتجاب من الشبكة. ولو مفيش نت بنرجع لأقرب نسخة مخزنة.
    - الخطوط والصور: من الكاش الأول للسرعة.
    - version.json: مش بيتخزن أبدًا عشان فحص التحديث يفضل صح. */
-const CACHE = 'tanwir-v8';
+const CACHE = 'tanwir-v9';
 
 /* الحاجات الصغيرة اللي لازم تكون موجودة دايمًا */
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
-  './logo-192.png', './logo-512.png', './favicon-32.png'
+  './logo-192.png', './logo-512.png', './logo-32.png'
 ];
 
 /* الخطوط: بتتخزن أول مرة بعد التثبيت عشان الشكل يفضل صح من غير نت */
@@ -51,24 +51,13 @@ function put(req, res) {
 self.addEventListener('install', function (e) {
   e.waitUntil((async function () {
     const c = await caches.open(CACHE);
-    const all = SHELL.concat(FONTS);
-    await Promise.all(all.map(function (p) {
+    /* التثبيت لازم يخلص بسرعة: بنخزن الشل الصغير بس (الصفحة والأيقونات).
+       الخطوط وملفات الكود بتتخزن من أول استخدام فعلي — كده الـSW بيتفعّل بدري
+       وكروم بيعتبر التطبيق قابل للتثبيت على طول، حتى على نت بطيء. */
+    await Promise.all(SHELL.map(function (p) {
       return c.add(new Request(p, { cache: 'reload' })).catch(function () {});
     }));
-    /* بنجيب نسخة الملفات الحالية من version.json ونخزنها بالظبط،
-       عشان أول زيارة تبقى كفاية للاستخدام من غير نت بعدها */
-    try {
-      const r = await fetch('version.json', { cache: 'no-store' });
-      const j = await r.json();
-      const files = (j && j.files) || {};
-      /* بنخزن الأسماء المصدّرة نفسها اللي الصفحة بتحمّلها — مش الأسماء الخام،
-         عشان مفيش ملف قديم يتخزن ولا نزّلة زيادة. */
-      await Promise.all(Object.keys(files).map(function (f) {
-        var u = f === 'app.css' ? ('app.' + files[f] + '.css') : f.replace(/\.js$/, '.' + files[f] + '.js');
-        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
-      }));
-    } catch (err) {}
-    await self.skipWaiting();
+    self.skipWaiting();
   })());
 });
 
