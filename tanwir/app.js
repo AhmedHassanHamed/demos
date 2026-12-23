@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'a8310efdc4';
+  var BUILD = 'b9dadd4a30';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4207,7 +4207,7 @@
     if (!document.hidden && window.TanwirDB && window.TanwirDB.session) loadUnread();
     /* بنقرا مفتاح "الوضع الهادي" كل ~١٠٠ ثانية عشان يتفعّل على التابات المفتوحة */
     if (++calmN % 4 === 0 && window.TanwirDB && window.TanwirDB.configGet) {
-      window.TanwirDB.configGet('calm').then(function (r) { if (r && !r.offline && !r.error) window.__calm = r; }).catch(function () {});
+      window.TanwirDB.configGet('calm').then(function (r) { if (!r || r.offline || r.error) return; try { window.__calm = r.value ? JSON.parse(r.value) : null; } catch (e) { window.__calm = null; } }).catch(function () {});
     }
   }, 25000);
   document.addEventListener('visibilitychange', function () {
@@ -6548,7 +6548,7 @@
       try { loadBranchMap(); } catch (e) {}
       (function loadCalm() {
         if (!db()) return;
-        db().configGet('calm').then(function (r) { if (r && !r.offline && !r.error) window.__calm = r; }).catch(function () {});
+        db().configGet('calm').then(function (r) { if (!r || r.offline || r.error) return; try { window.__calm = r.value ? JSON.parse(r.value) : null; } catch (e) { window.__calm = null; } }).catch(function () {});
       })();
       (function loadRules() {
         if (!db()) return;
