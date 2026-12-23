@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'afb43a756e';
+  var BUILD = '016d7081a0';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3377,8 +3377,21 @@
     peer: null, peerDisplay: '', threads: [], threadsLoaded: false, threadsLoading: false, dm: [], dmLast: 0, dmLoaded: false, dmLoading: false,
     unread: {}, unreadTotal: 0, pubUnread: 0, pubLast: 0 };
 
-  /* سهم النزول لآخر الرسايل — يظهر بس لما تكون طالع فوق */
-  var jumpBtn = null;
+  /* سهم النزول لآخر الرسايل — يظهر بس لما تكون طالع فوق، وعليه عدّاد الجديد */
+  var jumpBtn = null, jumpUpd = null;
+  function jumpList() { return chat.peer ? (chat.dm || []) : (chat.items || []); }
+  function jumpSeen() { return Number((chat.peer ? chat.dmSeen : chat.seenMax) || 0); }
+  function jumpNoteSeen() {
+    var mx = 0;
+    jumpList().forEach(function (m) { if (m && Number(m.id) > mx) mx = Number(m.id); });
+    if (chat.peer) { if (mx > (chat.dmSeen || 0)) chat.dmSeen = mx; }
+    else if (mx > (chat.seenMax || 0)) chat.seenMax = mx;
+  }
+  function jumpUnseen() {
+    var seen = jumpSeen(), n = 0;
+    jumpList().forEach(function (m) { if (m && Number(m.id) > seen) n++; });
+    return n;
+  }
   function bindJumpDown(el) {
     if (jumpBtn && jumpBtn.parentNode) jumpBtn.parentNode.removeChild(jumpBtn);
     jumpBtn = null;
@@ -3393,7 +3406,12 @@
     function upd() {
       var gap = el.scrollHeight - el.scrollTop - el.clientHeight;
       jumpBtn.style.display = gap > 160 ? 'flex' : 'none';
+      if (gap < 90) jumpNoteSeen();
+      var n = gap > 160 ? jumpUnseen() : 0;
+      if (n > 0) jumpBtn.setAttribute('data-n', n > 99 ? '99+' : String(n));
+      else jumpBtn.removeAttribute('data-n');
     }
+    jumpUpd = upd;
     el.addEventListener('scroll', upd);
     jumpBtn.addEventListener('click', function () {
       try { el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); } catch (e) { el.scrollTop = el.scrollHeight; }
@@ -3927,6 +3945,9 @@
 
   function markChatRead() {
     if (!db() || !db().chatMark || !window.TanwirDB || !window.TanwirDB.session) return;
+    /* زي واتس: «مقروء» بتتحسب لما المستخدم يكون واقف في آخر الشات فعلًا */
+    var _lst = document.getElementById('chatList');
+    if (_lst && !nearBottom(_lst)) return;
     var upto = chat.lastId || 0;
     if (!upto) return;
     /* بنعلّم "مقروء" مرة واحدة لكل رسالة جديدة — قبل كده كان بيتبعت مع كل رسمة صفحة */
@@ -4318,7 +4339,8 @@
           }).catch(function () {});
         }
       }
-      if (view === 'chat') { if (!since && !chatTyping()) render(); else paintDm(); }
+      if (!since) jumpNoteSeen();
+      if (view === 'chat') { if (!since && !chatTyping()) render(); else paintDm(); if (jumpUpd) jumpUpd(); }
     });
   }
 
@@ -4375,9 +4397,11 @@
       if (db().chatReads && (first || (chat.tickN || 0) % 2 === 0)) db().chatReads().then(function (rs) { chat.reads = rs || []; if (view === 'chat' && !chat.peer) paintChat(); }).catch(function () {});
       pollsFor((arr || []).map(function (m) { return m.id; }));
       loadReactors(chat.items);
+      if (first) { jumpNoteSeen(); }
       if (view === 'chat') {
         if (first) render();
         else paintChat();
+        if (jumpUpd) jumpUpd();
         if (chatPublicVisible()) markChatRead();
       }
     });
@@ -6275,7 +6299,7 @@
       var us = (admin.users || []).filter(function (u) { return u.username === chat.peer; })[0];
       chat.peerDisplay = (th && th.display) || (us && us.display) || chat.peer;
       chat.peerAvatar = (th && th.avatar_url) || (us && us.avatar_url) || '';
-      chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false;
+      chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false; chat.dmSeen = 0;
       go('chat'); render(); loadDm(0);
       if (db() && db().dmMark) db().dmMark(chat.peer).then(function () { loadUnread(); });
       return;
@@ -6715,7 +6739,7 @@
       chat.peer = pu;
       chat.peerDisplay = (pubLast && pubLast.username === pu && pubLast.display_name) || pu;
       chat.peerAvatar = (pubLast && pubLast.username === pu && pubLast.avatar_url) || '';
-      chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false;
+      chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false; chat.dmSeen = 0;
       go('chat'); render(); loadDm(0);
       if (db() && db().dmMark) db().dmMark(chat.peer).then(function () { loadUnread(); });
       return;

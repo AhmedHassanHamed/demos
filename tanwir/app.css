@@ -1139,6 +1139,9 @@ input[type="password"]::placeholder{text-align:right;direction:rtl}
   background:#6E1F2E;color:#fff;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;
   box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:60;cursor:pointer}
 .jump-down:active{transform:scale(.94)}
+.jump-down[data-n]::after{content:attr(data-n);position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;
+  border-radius:10px;background:#8A6620;color:#fff;font-size:11px;font-weight:700;line-height:19px;
+  padding:0 5px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);font-family:inherit}
 @media (min-width:900px){.jump-down{bottom:26px;left:26px}}
 
 /* ستة تابات في صف واحد على الموبايل */
