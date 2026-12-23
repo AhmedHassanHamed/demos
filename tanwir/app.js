@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '86a5ab9ee2';
+  var BUILD = '1f71c3dbe4';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -6670,7 +6670,6 @@
         if (!r || r.error) { toast('مش قادر أحذف'); return; }
         chat.items = chat.items.filter(function (m) { return m.id !== cid; });
         if (admin.chat) admin.chat = admin.chat.filter(function (m) { return m.id !== cid; });
-        logAct('chat_del', String(cid));
         toast('الرسالة اتحذفت');
         render();
       });
@@ -6682,7 +6681,6 @@
         if (!r || r.error) { toast('مش قادر أغيّر الحالة'); return; }
         admin.chat_open = wantOpen;
         chat.open = wantOpen; chat.stateKnown = true;
-        logAct('chat_toggle', wantOpen ? 'open' : 'closed');
         toast(wantOpen ? 'الشات اتفتح' : 'الشات اتقفل');
         render();
       });
