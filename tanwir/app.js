@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '8f89637d92';
+  var BUILD = '6dacb839ca';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2589,6 +2589,7 @@
 
   /* ===== اللي يظهر للناس عن الطالب ===== */
   var priv = { tried: false, loaded: false, bio: '', show_bio: false, show_badges: false, show_branch: false };
+  var prof = { edit: false, bio: '', madhab: '', sound: true, show_bio: false, show_badges: false, show_branch: false };
   function loadPriv() {
     if (priv.tried || !db() || !db().profilePrivacyGet || !me) return;
     priv.tried = true;
@@ -2618,22 +2619,41 @@
         avatarHTML(me, 'big-avatar' + myFrameClass()) + '<span class="av-badge">صورة</span></button>' +
         '<div class="me-id"><b' + myNameStyle() + '>' + esc(me.display) + '</b>' + myPerkBadge() + myTitleChip() + '<small>@' + esc(me.username) + ' · ' +
         (me.branch === 'arts' ? 'أدبي' : 'علمي') + ' · فقه ' + MADHAB_NAME[madhabKey()] + '</small></div>' + badgeHTML(me.joined, me.total, me.admin, me.role) + '</div>' +
-        '<div class="field" style="margin-top:12px"><label>مذهبك في الفقه</label><div class="row">' +
-        ['hanafi', 'shafii', 'maliki', 'hanbali'].map(function (m) {
-          return '<button type="button" class="chip-btn' + (madhabKey() === m ? ' on' : '') + '" data-act="madhabSet" data-m="' + m + '">' + MADHAB_NAME[m] + '</button>';
-        }).join('') + '</div><p class="tiny">مذهبك بيظهر الأول في المواد والمراحل، والباقي متاح برضه.</p></div>' +
-        '<div class="field" style="margin-top:12px"><label>صوت الإشعار</label><div class="row">' +
-        '<button type="button" class="chip-btn' + (sndOn() ? ' on' : '') + '" data-act="sndToggle">' + (sndOn() ? 'مفعّل' : 'مكتوم') + '</button>' +
-        '</div><p class="tiny">نغمة قصيرة لما تيجي رسالة جديدة في الشات العام أو الخاص. مبتشتغلش غير بعد ما تلمس الصفحة.</p></div>' +
-        '<div class="field" style="margin-top:14px"><label>اللي يظهر للناس عنك</label>' +
-        '<textarea id="bioInput" rows="2" maxlength="200" placeholder="نبذة قصيرة (اختياري)">' + esc(priv.bio || '') + '</textarea>' +
-        '<div class="row" style="margin-top:8px">' +
-        [['show_bio', 'النبذة'], ['show_badges', 'الشارات'], ['show_branch', 'الشعبة']].map(function (t) {
-          return '<button type="button" class="chip-btn' + (priv[t[0]] ? ' on' : '') + '" data-act="privToggle" data-k="' + t[0] + '">' + t[1] + '</button>';
-        }).join('') +
-        '</div>' +
-        '<button class="btn sm" type="button" data-act="privSave" style="margin-top:8px">حفظ اللي يظهر</button>' +
-        '<p class="tiny">كل حاجة مخفية افتراضيًا. اللي بيشوفه غيرك: اسمك وصورتك وتاريخ انضمامك بس. النقاط وعدد المراحل مش بتظهر لأي حد.</p></div>' +
+        (function () {
+          var ed = prof.edit;
+          var md = ed ? prof.madhab : madhabKey();
+          var snd = ed ? prof.sound : sndOn();
+          var o = '<div class="pf-sec"><div class="pf-sec-h">الحساب</div>';
+          o += ed
+            ? '<div class="field"><label for="bioInput">نبذة قصيرة عنك</label><textarea id="bioInput" rows="2" maxlength="200" placeholder="نبذة قصيرة (اختياري)">' + esc(prof.bio) + '</textarea><p class="tiny">حتى ٢٠٠ حرف.</p></div>'
+            : '<div class="pf-row"><span>النبذة</span><b>' + (priv.bio ? esc(priv.bio) : 'مفيش') + '</b></div>';
+          o += '</div>';
+          o += '<div class="pf-sec"><div class="pf-sec-h">الدراسة</div>';
+          o += ed
+            ? '<div class="row">' + ['hanafi', 'shafii', 'maliki', 'hanbali'].map(function (m) {
+                return '<button type="button" class="chip-btn' + (md === m ? ' on' : '') + '" data-act="profMadhab" data-m="' + m + '">' + MADHAB_NAME[m] + '</button>';
+              }).join('') + '</div><p class="tiny">تغيير المذهب بيغيّر ترتيب المواد والمراجع اللي بتظهرلك، فهنسألك تأكيد قبل الحفظ.</p>'
+            : '<div class="pf-row"><span>المذهب</span><b>' + MADHAB_NAME[md] + '</b></div>';
+          o += '</div>';
+          o += '<div class="pf-sec"><div class="pf-sec-h">الإشعارات</div>';
+          o += ed
+            ? '<div class="row"><button type="button" class="chip-btn' + (snd ? ' on' : '') + '" data-act="profSound">' + (snd ? 'الصوت مفعّل' : 'الصوت مكتوم') + '</button></div>'
+            : '<div class="pf-row"><span>صوت الإشعار</span><b>' + (snd ? 'مفعّل' : 'مكتوم') + '</b></div>';
+          o += '</div>';
+          o += '<div class="pf-sec"><div class="pf-sec-h">مين يشوف إيه</div>';
+          if (ed) {
+            o += '<div class="row">' + [['show_bio', 'النبذة'], ['show_badges', 'الشارات'], ['show_branch', 'الشعبة']].map(function (t) {
+              return '<button type="button" class="chip-btn' + (prof[t[0]] ? ' on' : '') + '" data-act="profPriv" data-k="' + t[0] + '">' + t[1] + '</button>';
+            }).join('') + '</div><p class="tiny">كل حاجة مخفية افتراضيًا.</p>';
+          } else {
+            o += '<div class="pf-row"><span>ظاهر للناس</span><b>' + [prof.show_bio ? 'النبذة' : '', prof.show_badges ? 'الشارات' : '', prof.show_branch ? 'الشعبة' : ''].filter(Boolean).join('، ') || 'الاسم والصورة بس' + '</b></div>';
+          }
+          o += '</div>';
+          o += ed
+            ? '<div class="row" style="margin-top:12px"><button class="btn sm primary" type="button" data-act="profSave">حفظ</button><button class="btn sm ghost" type="button" data-act="profCancel">إلغاء</button></div>'
+            : '<div class="row" style="margin-top:12px"><button class="btn sm" type="button" data-act="profEdit">تعديل</button></div>';
+          return o;
+        })() +
         (isTeamAcct(me)
           ? '<div class="note" style="margin-top:12px"><div><b>' + (isOwner(me) ? 'حساب المالك' : 'حساب من فريق المنصة') + '</b><span>مفيش نقاط ولا مستويات ولا شارات على حسابات الفريق والإشراف، ومش بتظهر في الترتيب ولا في إحصائيات الطلبة. كل الصلاحيات مفتوحة من لوحة التحكم.</span></div></div>'
           : '<div class="me-grid">' +
@@ -6131,6 +6151,55 @@
       var pta = document.getElementById('bioInput'); if (pta) priv.bio = pta.value;
       if (pk) priv[pk] = !priv[pk];
       render();
+      return;
+    }
+    if (act === 'profEdit') {
+      prof.edit = true;
+      prof.bio = priv.bio || '';
+      prof.madhab = madhabKey();
+      prof.sound = sndOn();
+      prof.show_bio = !!priv.show_bio; prof.show_badges = !!priv.show_badges; prof.show_branch = !!priv.show_branch;
+      render(); return;
+    }
+    if (act === 'profMadhab') { prof.madhab = b.getAttribute('data-m'); render(); return; }
+    if (act === 'profSound') { prof.sound = !prof.sound; render(); return; }
+    if (act === 'profPriv') { var _pk2 = b.getAttribute('data-k'); if (_pk2) prof[_pk2] = !prof[_pk2]; render(); return; }
+    if (act === 'profCancel') {
+      var _ta = document.getElementById('bioInput');
+      var _dirty = (_ta && _ta.value.trim() !== String(priv.bio || '').trim()) ||
+        prof.madhab !== madhabKey() || prof.sound !== sndOn() ||
+        prof.show_bio !== !!priv.show_bio || prof.show_badges !== !!priv.show_badges || prof.show_branch !== !!priv.show_branch;
+      if (_dirty && !confirm('فيه تغييرات مش محفوظة — تسيبها من غير حفظ؟')) return;
+      prof.edit = false; render(); return;
+    }
+    if (act === 'profSave') {
+      var _ta2 = document.getElementById('bioInput');
+      var _bio = _ta2 ? _ta2.value.trim() : String(prof.bio || '');
+      if (_bio.length > 200) { toast('النبذة طويلة — ٢٠٠ حرف بالكتير'); return; }
+      var _newMad = prof.madhab !== madhabKey();
+      if (_newMad && !confirm('تغيير المذهب بيغيّر ترتيب المواد والمراجع اللي بتظهرلك. متأكد تحفظ؟')) return;
+      b.disabled = true;
+      var _chain = Promise.resolve();
+      if (db() && db().profilePrivacySet) {
+        _chain = _chain.then(function () {
+          return db().profilePrivacySet(_bio, prof.show_bio, prof.show_badges, prof.show_branch).then(function (r) {
+            if (r && !r.error && !r.offline) { priv.bio = r.bio || ''; priv.show_bio = prof.show_bio; priv.show_badges = prof.show_badges; priv.show_branch = prof.show_branch; }
+          });
+        });
+      }
+      if (_newMad && db() && db().setMadhab && window.TanwirDB.session) {
+        _chain = _chain.then(function () {
+          return db().setMadhab(window.TanwirDB.session.token, prof.madhab).then(function (r) {
+            if (r && r.ok) { state.madhab = prof.madhab; if (me) me.madhab = prof.madhab; save(); }
+          });
+        });
+      }
+      _chain.then(function () {
+        if (prof.sound !== sndOn()) { sndSet(prof.sound); if (prof.sound) { sndArm(); sndPing(); } }
+        prof.edit = false;
+        render();
+        toast('اتحفظ');
+      }).catch(function () { toast('مش قادر أحفظ دلوقتي'); });
       return;
     }
     if (act === 'privSave') {
