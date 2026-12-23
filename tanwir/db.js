@@ -368,9 +368,16 @@
       return rpc('tanwir_log', { p_token: api.session.token, p_action: action || '', p_target: target || '', p_detail: detail || null });
     },
 
-    adminLog: function (limit) {
+    adminLog: function (limit, actor, action) {
       if (!api.session) return Promise.resolve({ error: 'guest' });
-      return rpc('tanwir_admin_log_list', { p_token: api.session.token, p_limit: limit || 100 });
+      return rpc('tanwir_admin_log_list', {
+        p_token: api.session.token, p_limit: limit || 100,
+        p_actor: actor || null, p_action: action || null
+      });
+    },
+    adminLogHide: function (id) {
+      if (!api.session) return Promise.resolve({ error: 'guest' });
+      return rpc('tanwir_admin_log_hide', { p_token: api.session.token, p_id: id });
     },
 
     adminSetPassword: function (username, hash, salt) {

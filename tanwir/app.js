@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '2361c0cb9b';
+  var BUILD = '86a5ab9ee2';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -2888,27 +2888,36 @@
     ban: 'إيقاف حساب', unban: 'فك الإيقاف', role: 'تغيير صلاحية', config: 'تعديل قواعد المنصة',
     subject_hide: 'إخفاء مادة', subject_show: 'إظهار مادة', chat_del: 'حذف رسالة',
     chat_toggle: 'فتح/قفل الشات', avatar_clear: 'مسح صورة', rating_del: 'حذف تقييم',
-    mat_del: 'حذف ملخص', plan: 'تغيير باقة', subs: 'الاشتراكات', recovery: 'كود استرجاع جديد'
+    mat_del: 'حذف ملخص', plan: 'تغيير باقة', subs: 'الاشتراكات', recovery: 'كود استرجاع جديد',
+    chat_delete: 'حذف رسالة', dm_delete: 'حذف رسالة خاصة', log_hide: 'إخفاء حدث من السجل'
   };
 
+  function adminLogLoad() {
+    if (admin.logLoading) return;
+    admin.logLoading = true;
+    db().adminLog(100, admin.logActor || '', admin.logAction || '').then(function (r) {
+      admin.logLoading = false;
+      admin.log = Array.isArray(r) ? r : [];
+      if (view === 'admin') render();
+    });
+  }
   function adminLogHTML() {
-    if (!admin.log && !admin.logLoading) {
-      admin.logLoading = true;
-      db().adminLog(120).then(function (r) {
-        admin.logLoading = false;
-        admin.log = Array.isArray(r) ? r : [];
-        if (view === 'admin') render();
-      });
-    }
-    var html = '<div class="note idx-note"><div><b>سجل الحركات</b><span>كل تغيير من لوحة المشرف بيتسجل هنا: مين عمله، على إيه، وإمتى.</span></div></div>';
+    if (!admin.log && !admin.logLoading) adminLogLoad();
+    var html = '<div class="note idx-note"><div><b>سجل الإشراف</b><span>كل حركة إشراف بتتسجل من السيرفر: مين عملها، على إيه، وإمتى. للمالك بس، ومفيش حذف — اللي بيتخفي بيتعلم «مخفي».</span></div></div>';
+    html += '<div class="csearch-row" style="margin:6px 0 10px">' +
+      '<input type="text" id="logActor" placeholder="فلتر بالشخص (يوزرنيم)" value="' + esc(admin.logActor || '') + '">' +
+      '<input type="text" id="logAction" placeholder="فلتر بالنوع (chat_delete…)" value="' + esc(admin.logAction || '') + '">' +
+      '</div>';
     var items = admin.log || [];
-    if (!items.length) return html + '<p class="tiny">' + (admin.logLoading ? 'بيحمّل…' : 'مفيش حركات مسجلة لسه.') + '</p>';
+    if (!items.length) return html + '<p class="tiny">' + (admin.logLoading ? 'بيحمّل…' : 'مفيش حركات مسجلة بالفلتر ده.') + '</p>';
     return html + '<div class="card admin-list">' + items.map(function (x) {
       var lbl = LOG_LABEL[x.action] || x.action || '';
       var when = '';
       try { when = new Date(x.at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { when = x.at || ''; }
       return '<div class="arow"><b>' + esc(lbl) + (x.target ? ' · ' + esc(x.target) : '') + '</b>' +
-        '<small>' + esc(x.actor || '') + (x.role ? ' · ' + esc(x.role) : '') + ' · ' + esc(when) + '</small></div>';
+        '<small>' + esc(x.actor || '') + (x.role ? ' · ' + esc(x.role) : '') + ' · ' + esc(when) + '</small>' +
+        (isOwner(me) ? '<button class="btn sm ghost" type="button" data-act="logHide" data-id="' + x.id + '">إخفاء</button>' : '') +
+        '</div>';
     }).join('') + '</div>';
   }
 
@@ -2936,7 +2945,7 @@
       '<button type="button" data-act="adminTab" data-t="g" aria-pressed="' + (admin.tab === 'g') + '">قواعد المنصة</button>' +
       '<button type="button" data-act="adminTab" data-t="p" aria-pressed="' + (admin.tab === 'p') + '">الاشتراكات</button>' +
       '<button type="button" data-act="adminTab" data-t="v" aria-pressed="' + (admin.tab === 'v') + '">المواد' + (hiddenSubjects().length ? ' (' + hiddenSubjects().length + ' مخفية)' : '') + '</button>' +
-      '<button type="button" data-act="adminTab" data-t="l" aria-pressed="' + (admin.tab === 'l') + '">السجل</button></div>';
+      (isOwner(me) ? '<button type="button" data-act="adminTab" data-t="l" aria-pressed="' + (admin.tab === 'l') + '">السجل</button>' : '') + '</div>';
 
     if (admin.tab === 'v') {
       html += adminSubjectsHTML();
@@ -6246,6 +6255,12 @@
 
   document.addEventListener('input', function (e) {
     var t = e.target;
+    if (t && (t.id === 'logActor' || t.id === 'logAction')) {
+      if (t.id === 'logActor') admin.logActor = t.value || ''; else admin.logAction = t.value || '';
+      if (admin.logT) clearTimeout(admin.logT);
+      admin.logT = setTimeout(function () { admin.log = null; adminLogLoad(); }, 400);
+      return;
+    }
     if (t && t.id === 'chatSearchIn') {
       chat.search.q = t.value || '';
       if (chat.search.t) clearTimeout(chat.search.t);
@@ -6441,6 +6456,14 @@
       return;
     }
     if (act === 'goChat') { go('chat'); return; }
+    if (act === 'logHide') {
+      var lid = b.getAttribute('data-id');
+      if (db() && db().adminLogHide) db().adminLogHide(Number(lid)).then(function (r) {
+        if (r && r.ok) { admin.log = null; adminLogLoad(); toast('اتخفي من السجل'); }
+        else toast('مش قادر أخفي الحدث');
+      });
+      return;
+    }
     if (act === 'chatSearchOpen') {
       chat.search.open = true; chat.search.q = ''; chat.search.res = []; render();
       var si = document.getElementById('chatSearchIn'); if (si) si.focus();
