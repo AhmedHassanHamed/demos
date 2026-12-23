@@ -1527,3 +1527,11 @@ p,h1,h2,h3,h4,li,label,small,.tiny,.muted,.btn,button,.mm-item,.mm-head{letter-s
 .pf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;font-size:.9rem}
 .pf-row span{color:var(--muted);font-weight:600}
 .pf-row b{font-weight:600;color:var(--ink);text-align:end;max-width:66%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* عارض الصور الكامل */
+.av-btn{background:none;border:0;padding:0;cursor:pointer;display:inline-flex}
+.imgview{position:fixed;inset:0;z-index:210;background:rgba(8,6,4,.94);display:flex;align-items:center;justify-content:center;padding:12px;animation:imgIn .16s ease-out}
+.imgview-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;transition:transform .18s ease-out;cursor:zoom-in}
+.imgview-img.zoom{transform:scale(1.9);cursor:zoom-out}
+.imgview-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));inset-inline-end:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.4rem;line-height:1;cursor:pointer}
+@keyframes imgIn{from{opacity:0}to{opacity:1}}
