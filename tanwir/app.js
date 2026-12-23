@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '6c67ab9975';
+  var BUILD = '20ca8827f4';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4018,7 +4018,7 @@
 
   /* ===== الحضور ومؤشر الكتابة (Supabase Realtime — مش بيفتح اتصال داتابيز) ===== */
   var RT_KEY = 'sb_publishable_8pKrfP5xe1DRe-Yz_l9Gug_iFe5DnqH';
-  var RT = window.__rt = { ws: null, ref: 0, joined: false, topic: 'realtime:room:global', hb: null, retry: 0,
+  var RT = window.__rt = { ws: null, ref: 0, joined: false, topic: 'realtime:room:global', hb: null, retry: 0, log: [],
     online: {}, typing: {}, lastTyping: 0, started: false, listOpen: false };
 
   function rtMe() { return (me && me.username) || null; }
@@ -4068,7 +4068,18 @@
         return;
       }
       if (m.event === 'phx_close' || m.event === 'phx_error') { RT.joined = false; return; }
-      if (m.event === 'presence_state') { RT.online = {}; rtApplyPresence(m.payload); return; }
+      if (RT.log) { RT.log.push(m.event || '?'); if (RT.log.length > 25) RT.log.shift(); }
+      if (m.event === 'presence_state') {
+        /* presence_state بيجي خريطة key -> {metas:[...]} من غير joins/leaves */
+        RT.online = {};
+        var st = m.payload || {};
+        Object.keys(st).forEach(function (k) {
+          var v = st[k], metas = (v && v.metas) || [], meta = metas[0] || {};
+          RT.online[k] = meta.d || k;
+        });
+        rtPaint();
+        return;
+      }
       if (m.event === 'presence_diff') { rtApplyPresence(m.payload); return; }
       /* السيرفر بيوصّل البث كحدث باسم النوع نفسه (event='typing')، مش ملفوف جوه broadcast */
       var isTyping = (m.event === 'typing') ||
@@ -4094,7 +4105,8 @@
     if (!payload) return;
     var joins = payload.joins || {}, leaves = payload.leaves || {};
     Object.keys(joins).forEach(function (k) {
-      var metas = joins[k] || [];
+      var v = joins[k];
+      var metas = Array.isArray(v) ? v : ((v && v.metas) || []);
       var meta = metas[0] || {};
       RT.online[k] = meta.d || meta.display || k;
     });
