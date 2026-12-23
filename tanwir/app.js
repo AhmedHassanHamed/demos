@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '7a44a42c85';
+  var BUILD = '6c67ab9975';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3509,12 +3509,46 @@
     return (r && r.kind === kind) ? r.id : null;
   }
 
+  /* أسماء اللي تفاعلوا — بنجيبها من السيرفر لما يكون فيه تفاعلات */
+  function loadReactors(items) {
+    if (!db() || !db().reactors) return;
+    var ids = (items || []).filter(function (m) { return m && m.reactions && m.reactions.length; }).map(function (m) { return m.id; });
+    if (!ids.length) return;
+    var key = ids.join(',');
+    if (chat.rxKey === key && chat.reactors) return;
+    chat.rxKey = key;
+    db().reactors(ids).then(function (r) {
+      if (r && !r.error) { chat.reactors = r; if (view === 'chat' && !chat.peer) paintChat(); }
+    }).catch(function () {});
+  }
+
+  function rxWho(id, anchor) {
+    var old = document.getElementById('rxWho'); if (old) old.remove();
+    var rows = (chat.reactors && chat.reactors[String(id)]) || [];
+    if (!rows.length) return;
+    var p = document.createElement('div');
+    p.id = 'rxWho';
+    p.className = 'rx-who';
+    p.innerHTML = rows.map(function (r) {
+      return '<div class="rx-who-row"><span class="rx-who-e">' + r.e + '</span><span class="rx-who-n">' + esc(r.d || r.u) + '</span></div>';
+    }).join('');
+    document.body.appendChild(p);
+    var r0 = anchor.getBoundingClientRect();
+    var w = p.offsetWidth, h = p.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.max(8, Math.min(r0.left, vw - w - 8));
+    var top = r0.top - h - 8;
+    if (top < 8) top = Math.min(vh - h - 8, r0.bottom + 8);
+    if (top + h > vh - 8) top = Math.max(8, vh - h - 8);
+    p.style.left = left + 'px';
+    p.style.top = Math.max(8, top) + 'px';
+  }
+
   function reactionsHTML(m, kind) {
     var rs = m.reactions || [];
     var mine = false;
     rs.forEach(function (r) { if (r.mine) mine = true; });
     var chips = rs.map(function (r) {
-      return '<button type="button" class="rx' + (r.mine ? ' on' : '') + '" data-act="reactPick" data-kind="' + kind + '" data-id="' + m.id + '" data-emoji="' + r.e + '">' + r.e + '<b>' + r.n + '</b></button>';
+      return '<button type="button" class="rx' + (r.mine ? ' on' : '') + '" data-act="rxWho" data-kind="' + kind + '" data-id="' + m.id + '" title="مين تفاعل؟">' + r.e + '<b>' + r.n + '</b></button>';
     }).join('');
     return '<div class="rx-row">' + chips +
       '<button type="button" class="rx-add" data-act="reactOpen" data-kind="' + kind + '" data-id="' + m.id + '" aria-label="علّق على الرسالة">' +
@@ -4252,6 +4286,7 @@
       loadBadgeMap(chat.items.map(function (m) { return m.username; }));
       if (db().chatReaders && (first || (chat.tickN || 0) % 2 === 0)) db().chatReaders().then(function (rs) { chat.readers = rs || []; if (view === 'chat' && !chat.peer) paintChat(); }).catch(function () {});
       pollsFor((arr || []).map(function (m) { return m.id; }));
+      loadReactors(chat.items);
       if (view === 'chat') {
         if (first) render();
         else paintChat();
@@ -4263,7 +4298,7 @@
   /* ===== إيموجي + تعليقات على الرسايل ===== */
   var EMOJIS = ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','😉','😍','🥰','😘','😗','😋','😜','🤪','🤨','🧐','🤓','😎','🥳',
     '😏','😒','😞','😔','😟','😕','🙁','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤗','🤔','🤭','🤫','😴','🤤',
-    '👍','👎','👌','✌','🤞','🤝','👏','🙌','🙏','💪','❤','🧡','💛','💚','💙','💜','🖤','💔','✨','🔥','🎉','⭐','📚','✏'];
+    '👍','👎','👌','✌','🤞','🤝','👏','🙌','🙏','💪','❤️','🧡','💛','💚','💙','💜','🖤','💔','✨','🔥','🎉','⭐','📚','✏'];
 
   function emojiPanel() {
     var p = document.getElementById('emojiPanel');
@@ -6104,6 +6139,7 @@
     if (act === 'emojiOpen') { openEmoji(b.getAttribute('data-target')); return; }
     if (act === 'emojiPut') { putEmoji(b.getAttribute('data-e')); return; }
     if (act === 'reactOpen') { reactPicker(b.getAttribute('data-id'), b.getAttribute('data-kind'), b); return; }
+    if (act === 'rxWho') { rxWho(b.getAttribute('data-id'), b); return; }
     if (act === 'reactMore') { reactMore(b.getAttribute('data-id'), b.getAttribute('data-kind')); return; }
     if (act === 'reactOpenClose') { var _pk = document.getElementById('reactPick'); if (_pk) _pk.remove(); return; }
     if (act === 'supportToggle') {
