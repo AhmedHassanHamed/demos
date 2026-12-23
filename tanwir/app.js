@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = 'dcc89329af';
+  var BUILD = '1258ecc043';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4220,8 +4220,8 @@
       html += (chat.threads || []).filter(function (t) { return t.peer && (!me || t.peer !== me.username); }).map(function (t) {
         var un = (chat.unread || {})[t.peer] || 0;
         return '<button class="arow" type="button" data-act="openDm" data-u="' + esc(t.peer) + '" style="width:100%;text-align:right;background:none;border:0;border-top:1px solid rgba(0,0,0,.06);padding:10px 0;cursor:pointer">' +
-          '<span class="arow-av">' + avatarHTML({ display_name: t.display || t.peer, avatar_url: t.avatar_url }, 'av') + '</span>' +
-          '<b>' + esc(t.display || t.peer) + ownerNameBadge(t.peer) + '</b><small>' + esc(String(t.last || '').slice(0, 50)) + '</small>' +
+          '<span class="arow-av">' + avatarHTML({ display_name: t.display || 'طالب', avatar_url: t.avatar_url }, 'av') + '</span>' +
+          '<b>' + esc(t.display || 'طالب') + ownerNameBadge(t.peer) + '</b><small>' + esc(String(t.last || '').slice(0, 50)) + '</small>' +
           (un ? '<span style="background:#B3261E;color:#fff;border-radius:9px;padding:1px 6px;font-size:11px;font-weight:700">' + un + '</span>' : '') +
           '<span class="muted">' + timeOf(t.at) + '</span></button>';
       }).join('') + '</div>';
@@ -4231,10 +4231,10 @@
 
   function dmThreadHTML() {
     if (!chat.dmLoaded && !chat.dmLoading) loadDm(0);
-    var peerName = chat.peerDisplay || chat.peer;
+    var peerName = chat.peerDisplay || 'طالب';
     var html = '<div class="card" style="margin-bottom:12px"><div class="arow" style="border:0;padding:0 0 8px">' +
       '<button class="btn sm ghost" type="button" data-act="closeDm">رجوع</button>' +
-      '<b>' + esc(peerName) + ownerNameBadge(chat.peer) + badgeIconsFor(chat.peer) + '</b><span class="muted">@' + esc(chat.peer) + '</span></div>' +
+      '<b>' + esc(peerName) + ownerNameBadge(chat.peer) + badgeIconsFor(chat.peer) + '</b></div>' +
       '<div class="chat-list" id="dmList"' + ((chat.dmLoaded && !(chat.dm || []).length) ? ' style="min-height:0;padding:6px 0"' : '') + '>' +
       (chat.dmLoaded ? (chat.dm.length ? rowsWithDays(chat.dm, dmRow) : '<p class="tiny" style="padding:10px 0">لسه مفيش رسايل هنا — ابدأ إنت بأول رسالة، وقوله مين إنت وبتذاكر إيه.</p>') : '<p class="tiny">بنحمّل الرسايل…</p>') +
       '</div>' +
@@ -4265,11 +4265,11 @@
   function dmRow(m) {
     var mine = m.f === (me && me.username);
     var av = mine ? ((me && me.avatar_url) || '') : (m.avatar_url || chat.peerAvatar || '');
-    var avName = mine ? ((me && me.display_name) || 'أنا') : (chat.peerDisplay || chat.peer);
+    var avName = mine ? ((me && me.display_name) || 'أنا') : (chat.peerDisplay || 'طالب');
     return '<div class="chat-msg' + (mine ? ' mine' : '') + '" data-id="' + m.id + '" data-kind="dm">' +
       avatarHTML({ display_name: avName, avatar_url: av }, 'av sm' + (mine ? myFrameClass() : '')) +
       '<div class="cm-body"><div class="cm-top">' +
-      '<b class="cm-name" data-act="openProfile" data-u="' + esc(mine ? ((me && me.username) || '') : (chat.peer || '')) + '"' + (mine ? myNameStyle() : '') + '>' + (mine ? 'أنت' : esc(chat.peerDisplay || chat.peer) + ownerNameBadge(chat.peer)) + '</b>' + (mine ? myPerkBadge() + myTitleChip() : '') + '</div>' +
+      '<b class="cm-name" data-act="openProfile" data-u="' + esc(mine ? ((me && me.username) || '') : (chat.peer || '')) + '"' + (mine ? myNameStyle() : '') + '>' + (mine ? 'أنت' : esc(chat.peerDisplay || 'طالب') + ownerNameBadge(chat.peer)) + '</b>' + (mine ? myPerkBadge() + myTitleChip() : '') + '</div>' +
       '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
       (m.b ? '<p dir="auto">' + esc(m.b) + '</p>' : '') +
       '<span class="cm-time">' + timeOf(m.at) + (m.edited_at ? ' · اتعدلت' : '') + (mine ? dmTick(m.id) : '') + '</span></div></div>' +
@@ -6541,7 +6541,7 @@
       chat.peer = b.getAttribute('data-u');
       var th = (chat.threads || []).filter(function (t) { return t.peer === chat.peer; })[0];
       var us = (admin.users || []).filter(function (u) { return u.username === chat.peer; })[0];
-      chat.peerDisplay = (th && th.display) || (us && us.display) || chat.peer;
+      chat.peerDisplay = (th && th.display) || (us && us.display) || 'طالب';
       chat.peerAvatar = (th && th.avatar_url) || (us && us.avatar_url) || '';
       chat.dm = []; chat.dmLast = 0; chat.dmLoaded = false; chat.dmSeen = 0; chat.full = true;
       go('chat'); render(); loadDm(0);
