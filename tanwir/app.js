@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '852ae0dee9';
+  var BUILD = '0ca5f1d6ef';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -3384,6 +3384,70 @@
   }
 
   /* ============ شات المنصة ============ */
+  /* ===== منشن @ ===== */
+  function mentionHTML(body, myName) {
+    var t = esc(body || '');
+    var names = {};
+    (chat.items || []).forEach(function (m) { if (m && m.display_name) names[m.display_name] = 1; });
+    if (myName) names[myName] = 1;
+    Object.keys(names).forEach(function (n) {
+      var e = esc(n);
+      if (!e) return;
+      var safe = e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      try {
+        t = t.replace(new RegExp('@' + safe, 'g'), '<span class="mn' + (n === myName ? ' mn-me' : '') + '">@' + e + '</span>');
+      } catch (err) {}
+    });
+    return t;
+  }
+  var mnPick = null;
+  function mnClose() { if (mnPick && mnPick.parentNode) mnPick.parentNode.removeChild(mnPick); mnPick = null; }
+  function mnToken(el) {
+    if (!el) return null;
+    var pos = el.selectionStart || 0;
+    var m = el.value.slice(0, pos).match(/(^|\s)@([^\s@]{0,20})$/);
+    return m ? { start: pos - m[2].length - 1, q: m[2] } : null;
+  }
+  function mnList(q) {
+    var seen = {}, out = [];
+    (chat.items || []).forEach(function (m) {
+      var n = m && m.display_name;
+      if (!n || seen[n]) return;
+      if (me && m.username === me.username) return;
+      seen[n] = 1;
+      if (!q || n.indexOf(q) === 0 || n.indexOf(q) > 0) out.push(n);
+    });
+    return out.slice(0, 6);
+  }
+  function mnShow(el) {
+    var tk = mnToken(el);
+    if (!tk) { mnClose(); return; }
+    var list = mnList(tk.q);
+    if (!list.length) { mnClose(); return; }
+    mnClose();
+    var d = document.createElement('div');
+    d.className = 'mnpick';
+    d.id = 'mnPick';
+    d.innerHTML = list.map(function (n) {
+      return '<button type="button" data-n="' + esc(n) + '">@' + esc(n) + '</button>';
+    }).join('');
+    document.body.appendChild(d);
+    mnPick = d;
+    d.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('button[data-n]') : null;
+      if (!b) return;
+      var name = b.getAttribute('data-n');
+      var tk2 = mnToken(el);
+      var st = tk2 ? tk2.start : (el.selectionStart || 0);
+      var pos = el.selectionStart || 0;
+      el.value = el.value.slice(0, st) + '@' + name + ' ' + el.value.slice(pos);
+      var np = st + name.length + 2;
+      try { el.setSelectionRange(np, np); } catch (err) {}
+      el.focus();
+      mnClose();
+    });
+  }
+
   /* مسودة الكتابة: بتتحفظ قبل أي تحديث للصفحة وترجع تاني بعد ما تفتح */
   function draftHTML(id) {
     try {
@@ -3886,7 +3950,7 @@
       '<div class="cm-body"><div class="cm-top"><b class="cm-name" data-act="openProfile" data-u="' + esc(m.username) + '"' + (mine ? myNameStyle() : '') + '>' + esc(m.display_name) + '</b>' + badgeIconsFor(m.username) + roleBadge(m.role) + (mine ? myPerkBadge() + myTitleChip() : '') +
       '</div>' +
       '<div class="bubble"><div class="bubble-in">' + quoteHTML(m) + attachHTML(m) +
-      (m.body ? '<p dir="auto">' + esc(m.body) + '</p>' : '') +
+      (m.body ? '<p dir="auto">' + mentionHTML(m.body, me && me.display) + '</p>' : '') +
       '<span class="cm-time">' + timeOf(m.created_at) + (m.edited_at ? ' · اتعدلت' : '') + (mine ? chatTick(m.id, m.username) : '') + '</span></div></div>' +
       reactionsHTML(m, 'chat') + pollHTML(m.id) + '</div></div>';
   }
@@ -4265,6 +4329,7 @@
   /* قايمة «مين تفاعل»: تتقفل بأي تفاعل بره */
   function rxWhoClose() { var p = document.getElementById('rxWho'); if (p) p.remove(); }
   document.addEventListener('pointerdown', function (e) {
+    if (mnPick && !mnPick.contains(e.target) && e.target.id !== 'chatInput') mnClose();
     var p = document.getElementById('rxWho');
     if (!p) return;
     if (e.target === p || (p.contains && p.contains(e.target))) return;
@@ -4424,6 +4489,15 @@
       pollsFor((arr || []).map(function (m) { return m.id; }));
       loadReactors(chat.items);
       if (first) { jumpNoteSeen(); }
+      if (db().mentionsGet) {
+        chat.mnN = (chat.mnN || 0) + 1;
+        if (chat.mnN % 2 === 0) db().mentionsGet().then(function (ms) {
+          if (!Array.isArray(ms) || !ms.length) return;
+          var m = ms[0];
+          toast('🔔 ' + (m.from_display || 'حد') + ' ذكرك في الشات');
+          if (db().mentionsSeen) db().mentionsSeen();
+        }).catch(function () {});
+      }
       if (view === 'chat') {
         if (first) render();
         else paintChat();
@@ -6133,6 +6207,7 @@
     var t = e.target;
     if (t && (t.id === 'chatInput' || t.id === 'dmInput')) {
       if (t.value) pingTyping(t.id === 'dmInput' ? (chat.peer || 'public') : 'public');
+      if (t.id === 'chatInput') mnShow(t);
       return;
     }
     if (!t || !t.getAttribute || !t.getAttribute('data-essay')) return;

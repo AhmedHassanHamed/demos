@@ -1559,3 +1559,12 @@ button.qt{background:none;border:0;padding:0;text-align:inherit;font:inherit;cur
 [data-theme="dark"] .emoji-btn,[data-theme="dark"] .sendbtn,[data-theme="dark"] .av-btn,[data-theme="dark"] .jump-down{color:var(--ink)}
 [data-theme="dark"] .jump-down{background:var(--accent);color:var(--accent-ink-on)}
 [data-theme="dark"] .jump-down[data-n]::after{background:var(--surface-3);color:var(--ink);border:1px solid var(--line-2)}
+
+/* ===== منشن @ ===== */
+.mn{color:var(--accent-ink);background:var(--accent-soft);border-radius:6px;padding:0 3px;font-weight:700}
+.mn-me{background:var(--accent);color:var(--accent-ink-on)}
+.mnpick{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);z-index:78;overflow:hidden}
+.mnpick button{display:block;width:100%;text-align:start;padding:10px 14px;background:transparent;border:0;color:var(--ink);
+  font:inherit;font-size:.92rem;cursor:pointer}
+.mnpick button:active{background:var(--surface-2)}

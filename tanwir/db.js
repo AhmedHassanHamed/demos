@@ -625,6 +625,14 @@
       return rpc('tanwir_dm_react', { p_token: api.session.token, p_id: id, p_emoji: emoji });
     },
 
+    mentionsGet: function () {
+      if (!api.session) return Promise.resolve([]);
+      return rpc('tanwir_mentions_get', { p_token: api.session.token }).catch(function () { return []; });
+    },
+    mentionsSeen: function () {
+      if (!api.session) return Promise.resolve({});
+      return rpc('tanwir_mentions_seen', { p_token: api.session.token }).catch(function () { return {}; });
+    },
     chatReads: function () {
       if (!api.session) return Promise.resolve([]);
       return rpc('tanwir_chat_reads', { p_token: api.session.token });
