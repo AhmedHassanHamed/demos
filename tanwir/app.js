@@ -3,7 +3,7 @@
   'use strict';
 
   /* نسخة الملف — بتتحدّث أوتوماتيك من tools/bump.py */
-  var BUILD = '4d34235f65';
+  var BUILD = '9d2e002a2c';
 
   /* ============ helpers ============ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4166,8 +4166,13 @@
     }).join('') + '<button type="button" class="more" data-act="reactMore" data-kind="' + kind + '" data-id="' + id + '" title="كل الإيموجي">＋</button>';
     document.body.appendChild(p);
     var r = anchor.getBoundingClientRect();
-    p.style.top = Math.max(8, r.top - 48) + 'px';
-    p.style.left = Math.max(8, Math.min(window.innerWidth - 232, r.left - 30)) + 'px';
+    var w = p.offsetWidth, h = p.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = r.left + r.width / 2 - w / 2;
+    left = Math.max(8, Math.min(left, vw - w - 8));
+    var top = r.top - h - 10;
+    if (top < 8) top = Math.min(vh - h - 8, r.bottom + 10);
+    p.style.top = Math.max(8, top) + 'px';
+    p.style.left = left + 'px';
   }
 
   var reactTarget = null;
