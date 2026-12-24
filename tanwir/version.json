@@ -1,11 +1,1 @@
-{
- "v": "62fd0cb25d",
- "files": {
-  "app.css": "4c86cbceed",
-  "app.js": "73fb7344bc",
-  "brand.js": "bc973bee15",
-  "curriculum.js": "5a3e1bc4dd",
-  "db.js": "d97ec2b9e6",
-  "games.js": "50e83b2573"
- }
-}
+{"v":"0f40a046c9","files":{"app.css":"4c86cbceed","app.js":"8aa97ee30a","brand.js":"bc973bee15","curriculum.js":"5a3e1bc4dd","db.js":"d97ec2b9e6","games.js":"3ae620fce3"}}
