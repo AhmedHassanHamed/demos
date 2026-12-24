@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="تنوير — منصة تانية ثانوي">
 <link rel="preconnect" href="https://onyafowdxqsfszzjxqbk.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://onyafowdxqsfszzjxqbk.supabase.co">
-<link rel="stylesheet" href="app.e9b34f3169.css" id="appCss">
+<link rel="stylesheet" href="app.791dabfc97.css" id="appCss">
 <link rel="preload" href="plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <script>
@@ -45,60 +45,88 @@
         document.head.appendChild(l);
       } catch (e) {}
     }
-    function apply(f, fromCache) {
-      if (!f) return;
+    /* تحميل الملفات: brand + curriculum + db مع بعض، وبعدهم app.js.
+       أي ملف بيفشل (٤٠٤ مثلاً) → نجيب version.json من جديد ونجرّب مرة واحدة بالأسماء الحديثة،
+       وبعدها نعرض رسالة واضحة بدل ما الصفحة تفضل معلّقة للأبد. */
+    function loadWith(f, raw, onDone) {
+      var pre = ['brand.js', 'curriculum.js', 'db.js'];
+      var done = 0, failed = false;
+      pre.forEach(function (n) {
+        var sc = document.createElement('script');
+        sc.src = raw ? n : ver(n, f);
+        sc.onload = function () {
+          if (failed) return;
+          if (++done === pre.length) {
+            var a = document.createElement('script');
+            a.src = raw ? 'app.js' : ver('app.js', f);
+            a.onerror = function () { if (!failed) { failed = true; onDone(false); } };
+            (document.body || document.head).appendChild(a);
+          }
+        };
+        sc.onerror = function () { if (!failed) { failed = true; onDone(false); } };
+        (document.body || document.head).appendChild(sc);
+      });
+    }
+
+    function showFail() {
+      var m = document.getElementById('bootSkelMsg');
+      if (m) m.innerHTML = 'مش قادر أحمّل المنصة — <button class="sk-retry" type="button" onclick="location.reload()">جرّب تحديث الصفحة</button>';
+    }
+
+    function freshThenLoad() {
+      fetch('version.json?cb=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (v) {
+          var f = (v && v.files) || null;
+          if (!f || !f['app.js']) throw new Error('no files');
+          try { window.__TANWIR_V = v.v || ''; } catch (e) {}
+          try { localStorage.setItem(LS, JSON.stringify(f)); } catch (e) {}
+          apply(f, false, true);
+        })
+        .catch(function () { showFail(); });
+    }
+
+    function apply(f, raw, isFallback) {
+      if (!f) return freshThenLoad();
       preloadApp(f);
       var link = document.getElementById('appCss');
       var href = cssVer(f);
       if (link && href && link.getAttribute('href') !== href) link.setAttribute('href', href);
-      /* brand + curriculum + db مع بعض على التوازي، وبعدهم app.js (بيعتمد عليهم) */
-      var pre = ['brand.js', 'curriculum.js', 'db.js'];
-      var done = 0, failed = false;
-      pre.forEach(function (n) {
-        var s = document.createElement('script');
-        s.src = fromCache ? n : ver(n, f);
-        s.onload = function () { if (failed) return; if (++done === pre.length) boot(); };
-        s.onerror = function () { if (failed) return; failed = true; if (!fromCache) apply(last(), true); };
-        (document.body || document.head).appendChild(s);
+      loadWith(f, raw, function (ok) {
+        if (ok) return;
+        /* فشل التحميل: لو كنا بنجرّب أسماء محفوظة قديمة، نجيب الأسماء الحديثة مرة واحدة */
+        try { localStorage.removeItem(LS); } catch (e) {}
+        if (isFallback) { showFail(); return; }
+        freshThenLoad();
       });
-      function boot() {
-        var s = document.createElement('script');
-        s.src = fromCache ? 'app.js' : ver('app.js', f);
-        s.onerror = function () { if (!fromCache) apply(last(), true); };
-        (document.body || document.head).appendChild(s);
-      }
     }
+
     /* نبدأ فورًا بأسماء النسخة المحفوظة (لو موجودة) من غير ما نستنى الشبكة،
-       ونجيب version.json في نفس الوقت — لو فيه نسخة أحدث الـversionWatch بيعمل reload مرة واحدة. */
+       ونجيب version.json في نفس الوقت — لو فيه نسخة أحدث نعمل reload مرة واحدة. */
     var booted = false;
     var cachedNames = last();
-    if (cachedNames && cachedNames['app.js'] && cachedNames['app.css']) { booted = true; apply(cachedNames, false); }
+    if (cachedNames && cachedNames['app.js'] && cachedNames['app.css']) { booted = true; apply(cachedNames, false, false); }
     fetch('version.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (v) {
         var f = (v && v.files) || null;
-        if (!f) throw new Error('no files');
+        if (!f || !f['app.js']) throw new Error('no files');
+        try { window.__TANWIR_V = v.v || ''; } catch (e) {}
         try { localStorage.setItem(LS, JSON.stringify(f)); } catch (e) {}
         if (booted) {
-          /* بدأنا بالنسخة المحفوظة — لو الأسماء الجديدة مختلفة، نعمل reload مرة واحدة للنسخة دي
-             (وإلا مستخدم عنده كاش قديم يفضل شايف CSS/JS قديم للأبد) */
           var changed = false;
           for (var k in f) { if (String((cachedNames || {})[k]) !== String(f[k])) { changed = true; break; } }
           if (changed) {
-            var tag = f['app.js'] + '|' + f['app.css'];
-            var done = '';
-            try { done = sessionStorage.getItem('tanwir.assets.reloaded') || ''; } catch (e) {}
-            if (done !== tag) {
-              try { sessionStorage.setItem('tanwir.assets.reloaded', tag); } catch (e) {}
-              location.reload();
-            }
+            /* بنفضل على الملفات المخزنة — مفيش reload هنا خالص.
+               app.js بيطلع شريط «فيه نسخة أحدث» والطالب هو اللي يدوس. */
+            try { sessionStorage.setItem('tanwir.update.pending', f['app.js'] + '|' + f['app.css']); } catch (e) {}
           }
           return;
         }
         booted = true;
-        apply(f, false);
+        apply(f, false, false);
       })
-      .catch(function () { if (!booted) { booted = true; apply(last() || {}, true); } });
+      .catch(function () { if (!booted) { booted = true; freshThenLoad(); } });
     /* لو النت مقطوع من الأول: نقولها بصراحة بدل فراغ */
     function offlineNote() {
       if (window.__tanwirBooted) return;
