@@ -119,9 +119,9 @@
           if (changed) {
             var tag = f['app.js'] + '|' + f['app.css'];
             var was = '';
-            try { was = sessionStorage.getItem('tanwir.assets.reloaded') || ''; } catch (e) {}
+            try { was = localStorage.getItem('tanwir.assets.reloaded') || ''; } catch (e) {}
             if (was !== tag) {
-              try { sessionStorage.setItem('tanwir.assets.reloaded', tag); } catch (e) {}
+              try { localStorage.setItem('tanwir.assets.reloaded', tag); } catch (e) {}
               location.reload();
             }
           }
