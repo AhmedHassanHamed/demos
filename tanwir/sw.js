@@ -5,12 +5,12 @@
      اللينك بيتغير والملف الجديد بيتجاب من الشبكة. ولو مفيش نت بنرجع لأقرب نسخة مخزنة.
    - الخطوط والصور: من الكاش الأول للسرعة.
    - version.json: مش بيتخزن أبدًا عشان فحص التحديث يفضل صح. */
-const CACHE = 'tanwir-v9';
+const CACHE = 'tanwir-v10';
 
-/* الحاجات الصغيرة اللي لازم تكون موجودة دايمًا */
+/* الحاجات الصغيرة اللي لازم تكون موجودة دايمًا — أيقونات خفيفة مش اللوجو الكبير */
 const SHELL = [
-  './', './index.html', './manifest.webmanifest',
-  './logo-192.png', './logo-512.png', './logo-32.png'
+  './', './index.html', './offline.html', './manifest.webmanifest',
+  './icon-192.png', './icon-512.png', './logo-32.png'
 ];
 
 /* الخطوط: بتتخزن أول مرة بعد التثبيت عشان الشكل يفضل صح من غير نت */
@@ -85,7 +85,8 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(
       fetch(req).then(function (r) { return put(req, r); }).catch(function () {
         return caches.match(req, { ignoreSearch: true })
-          .then(function (hit) { return hit || caches.match('./index.html') || caches.match('./'); });
+          .then(function (hit) { return hit || caches.match('./index.html') || caches.match('./'); })
+          .then(function (hit) { return hit || caches.match('./offline.html'); });
       })
     );
     return;

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تنوير — مفيش نت</title>
+<meta name="theme-color" content="#6F1F2E">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="logo-32.png">
+<style>
+  :root{--bg:#FAF5EC;--surface:#FFFDF8;--line:#E7DDCB;--ink:#2A1518;--muted:#7A6A5C;--accent:#6F1F2E;--gold:#8A6620}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  .wrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:22px 18px 40px}
+  .card{width:100%;max-width:430px;background:var(--surface);border:1px solid var(--line);
+    border-radius:22px;padding:26px 22px 22px;text-align:center;box-shadow:0 1px 0 rgba(111,31,46,.05)}
+  .mark{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;
+    background:#F3E8DA;border:1px solid var(--line)}
+  .mark svg{width:32px;height:32px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  h1{font-size:1.28rem;margin:0 0 8px;font-weight:700;letter-spacing:0}
+  p{font-size:.95rem;color:var(--muted);margin:0 0 18px}
+  .tips{text-align:right;background:#FBF6EC;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 18px}
+  .tips b{display:block;font-size:.82rem;color:var(--gold);margin-bottom:6px}
+  .tips ul{margin:0;padding-inline-start:18px;font-size:.86rem;color:var(--ink)}
+  .tips li{margin:4px 0}
+  button{width:100%;border:0;border-radius:14px;padding:13px 16px;font:inherit;font-weight:700;
+    background:var(--accent);color:#fff;cursor:pointer}
+  button:active{transform:translateY(1px)}
+  .again{margin-top:10px;font-size:.8rem;color:var(--muted);min-height:1.2em}
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#1B1417;--surface:#221A1D;--line:#3B2C31;--ink:#F3E6D2;--muted:#B9A896}
+    .mark{background:#2A1F23}
+    .tips{background:#261D21}
+    button{color:#2A1518}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="card">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M2 8.5a16 16 0 0 1 20 0"/><path d="M5 12.5a11 11 0 0 1 14 0"/><path d="M8.5 16.5a6 6 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/><path d="M3 3l18 18"/></svg>
+    </div>
+    <h1>مفيش نت دلوقتي</h1>
+    <p>الصفحات اللي فتحتها قبل كده بتشتغل من غير نت. اللي لسه ما فتحتهوش محتاج اتصال بسيط مرة واحدة.</p>
+    <div class="tips">
+      <b>جرّب واحدة من دي</b>
+      <ul>
+        <li>شغّل/اقفل «وضع الطيران» وارجع تاني</li>
+        <li>اقفل الواي فاي وافتحه، أو بدّل لبيانات الموبايل</li>
+        <li>افتح المنصة من الشاشة الرئيسية لو ثبّتها</li>
+      </ul>
+    </div>
+    <button type="button" onclick="retry()">جرّب تاني</button>
+    <div class="again" id="again"></div>
+  </main>
+</div>
+<script>
+  var tries = 0;
+  function retry() {
+    var el = document.getElementById('again');
+    tries++;
+    if (navigator.onLine === false) {
+      el.textContent = 'لسه مفيش اتصال… (' + tries + ')';
+      return;
+    }
+    el.textContent = 'بنحاول نوصل…';
+    location.replace('./');
+  }
+  window.addEventListener('online', function () { location.replace('./'); });
+  if (navigator.onLine) document.getElementById('again').textContent = 'النت رجع؟ دوس «جرّب تاني».';
+</script>
+</body>
+</html>
