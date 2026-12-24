@@ -5,7 +5,7 @@
      اللينك بيتغير والملف الجديد بيتجاب من الشبكة. ولو مفيش نت بنرجع لأقرب نسخة مخزنة.
    - الخطوط والصور: من الكاش الأول للسرعة.
    - version.json: مش بيتخزن أبدًا عشان فحص التحديث يفضل صح. */
-const CACHE = 'tanwir-v10';
+const CACHE = 'tanwir-v11';
 
 /* الحاجات الصغيرة اللي لازم تكون موجودة دايمًا — أيقونات خفيفة مش اللوجو الكبير */
 const SHELL = [
@@ -57,6 +57,20 @@ self.addEventListener('install', function (e) {
     await Promise.all(SHELL.map(function (p) {
       return c.add(new Request(p, { cache: 'reload' })).catch(function () {});
     }));
+    /* كود النسخة الحالية: بنجيبه من version.json ونخزنه بنفس أسماء النسخة،
+       عشان أول زيارة تخلص والمنصة تبقى شغالة من غير نت — من غير ما نستنى
+       الطالب يفتح كل شاشة. لو الشبكة قطعت، بنكمل عادي. */
+    try {
+      const v = await (await fetch('./version.json?sw=' + Date.now(), { cache: 'no-store' })).json();
+      const f = (v && v.files) || {};
+      const want = ['app.css', 'app.js', 'brand.js', 'curriculum.js', 'db.js'].map(function (k) {
+        if (!f[k]) return null;
+        return k === 'app.css' ? 'app.' + f[k] + '.css' : k.replace(/\.js$/, '.' + f[k] + '.js');
+      }).filter(Boolean);
+      await Promise.all(want.map(function (u) {
+        return c.add(new Request('./' + u, { cache: 'reload' })).catch(function () {});
+      }));
+    } catch (e) {}
     /* من غير skipWaiting: النسخة الجديدة تستنى في الخلفية لحد ما التابات القديمة تتقفل.
        كده مفيش أي لحظة الصفحة بتتغير تحت إيد الطالب. */
   })());
@@ -83,7 +97,7 @@ self.addEventListener('fetch', function (e) {
   /* الصفحة */
   if (req.mode === 'navigate' || /\.html$/.test(url.pathname)) {
     e.respondWith(
-      fetch(req).then(function (r) { return put(req, r); }).catch(function () {
+      fetch(req).then(function (r) { e.waitUntil(put(req, r.clone())); return r; }).catch(function () {
         return caches.match(req, { ignoreSearch: true })
           .then(function (hit) { return hit || caches.match('./index.html') || caches.match('./'); })
           .then(function (hit) { return hit || caches.match('./offline.html'); });
@@ -92,12 +106,17 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  /* الكود: نفس لينك النسخة من الكاش، وغير كده من الشبكة */
+  /* الكود: نفس لينك النسخة من الكاش، وغير كده من الشبكة.
+     الكتابة في الكاش بتبقى جوه waitUntil — من غيرها المتصفح بيقفل الـSW
+     بعد ما الرد يوصل والملف عمره ما بيتخزن. */
   if (CODE.test(url.pathname)) {
     e.respondWith(
       caches.match(req).then(function (hit) {
         if (hit) return hit;
-        return fetch(req).then(function (r) { return put(req, r); }).catch(function () {
+        return fetch(req).then(function (r) {
+          e.waitUntil(put(req, r.clone()));
+          return r;
+        }).catch(function () {
           return caches.match(req, { ignoreSearch: true }).then(function (old) {
             return old || new Response('', { status: 504, statusText: 'offline' });
           });
@@ -110,7 +129,7 @@ self.addEventListener('fetch', function (e) {
   /* الخطوط والصور وباقي الملفات */
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
-      const net = fetch(req).then(function (r) { return put(req, r); }).catch(function () { return null; });
+      const net = fetch(req).then(function (r) { e.waitUntil(put(req, r.clone())); return r; }).catch(function () { return null; });
       if (hit) return hit;
       return net.then(function (r) {
         return r || new Response('', { status: 504, statusText: 'offline' });
