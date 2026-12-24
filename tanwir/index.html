@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="تنوير — منصة تانية ثانوي">
 <link rel="preconnect" href="https://onyafowdxqsfszzjxqbk.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://onyafowdxqsfszzjxqbk.supabase.co">
-<link rel="stylesheet" href="app.4c86cbceed.css" id="appCss">
+<link rel="stylesheet" href="app.921ac1117a.css" id="appCss">
 <link rel="preload" href="plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <script>
@@ -117,13 +117,9 @@
           var changed = false;
           for (var k in f) { if (String((cachedNames || {})[k]) !== String(f[k])) { changed = true; break; } }
           if (changed) {
-            var tag = f['app.js'] + '|' + f['app.css'];
-            var was = '';
-            try { was = localStorage.getItem('tanwir.assets.reloaded') || ''; } catch (e) {}
-            if (was !== tag) {
-              try { localStorage.setItem('tanwir.assets.reloaded', tag); } catch (e) {}
-              location.reload();
-            }
+            /* بنفضل على الملفات المخزنة — مفيش reload هنا خالص.
+               app.js بيطلع شريط «فيه نسخة أحدث» والطالب هو اللي يدوس. */
+            try { sessionStorage.setItem('tanwir.update.pending', f['app.js'] + '|' + f['app.css']); } catch (e) {}
           }
           return;
         }
