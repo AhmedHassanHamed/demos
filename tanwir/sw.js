@@ -5,7 +5,7 @@
      اللينك بيتغير والملف الجديد بيتجاب من الشبكة. ولو مفيش نت بنرجع لأقرب نسخة مخزنة.
    - الخطوط والصور: من الكاش الأول للسرعة.
    - version.json: مش بيتخزن أبدًا عشان فحص التحديث يفضل صح. */
-const CACHE = 'tanwir-v11';
+const CACHE = 'tanwir-v12';
 
 /* الحاجات الصغيرة اللي لازم تكون موجودة دايمًا — أيقونات خفيفة مش اللوجو الكبير */
 const SHELL = [
@@ -15,8 +15,8 @@ const SHELL = [
 
 /* الخطوط: بتتخزن أول مرة بعد التثبيت عشان الشكل يفضل صح من غير نت */
 const FONTS = [
-  './plex-arabic-400.woff2', './plex-arabic-600.woff2',
-  './plex-arabic-700.woff2', './amiri-700-arabic.woff2'
+  './plex-400-ar-a6c9c8ba00.woff2', './plex-600-ar-c5fd78d1d2.woff2',
+  './plex-700-ar-a7fc6ca5a0.woff2', './amiri-700-ar-8983011a28.woff2'
 ];
 
 const CODE = /\.(?:js|css)$/i;
