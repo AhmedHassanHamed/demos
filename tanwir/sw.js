@@ -57,7 +57,8 @@ self.addEventListener('install', function (e) {
     await Promise.all(SHELL.map(function (p) {
       return c.add(new Request(p, { cache: 'reload' })).catch(function () {});
     }));
-    self.skipWaiting();
+    /* من غير skipWaiting: النسخة الجديدة تستنى في الخلفية لحد ما التابات القديمة تتقفل.
+       كده مفيش أي لحظة الصفحة بتتغير تحت إيد الطالب. */
   })());
 });
 
