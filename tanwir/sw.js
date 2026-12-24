@@ -60,7 +60,13 @@ self.addEventListener('install', function (e) {
     /* كود النسخة الحالية: بنجيبه من version.json ونخزنه بنفس أسماء النسخة،
        عشان أول زيارة تخلص والمنصة تبقى شغالة من غير نت — من غير ما نستنى
        الطالب يفتح كل شاشة. لو الشبكة قطعت، بنكمل عادي. */
+    let slow = false;
     try {
+      const cn = self.navigator && self.navigator.connection;
+      slow = !!(cn && (cn.saveData || /^(slow-)?2g$/.test(String(cn.effectiveType || ''))));
+    } catch (e) {}
+    try {
+      if (slow) throw new Error('skip');
       const v = await (await fetch('./version.json?sw=' + Date.now(), { cache: 'no-store' })).json();
       const f = (v && v.files) || {};
       const want = ['app.css', 'app.js', 'brand.js', 'curriculum.js', 'db.js'].map(function (k) {
