@@ -1,0 +1,122 @@
+/* تنوير — chat.css
+   طبقة تنسيق مستقلة للشات (العام والخاص). بتتحمّل بعد app.css، ومفيش أي تعديل على app.js.
+   كل اللي هنا واجهة بس: شكل الفقاعات، التجميع، المحاذاة، مؤشر الكتابة، حالة الإرسال، الكيبورد. */
+
+/* ============ ١) مؤشر «بيكتب…» ============ */
+/* في app.css فيه تعريفين متعارضين: .typing-line{opacity:0} جاي بعد .typing-line.on،
+   والجافاسكريبت بتضيف .on مش .show — فالنتيجة إن المؤشر كان بيبقى شفاف تمامًا. */
+.typing-line{
+  opacity:0; min-height:0; padding:0 2px; font-size:.75rem; font-weight:600;
+  color:var(--muted); transition:opacity .12s ease;
+}
+.typing-line.on, .typing-line.show{
+  opacity:1; min-height:18px; padding:2px 6px 6px; color:var(--accent-ink);
+}
+.typing-line b{ font-weight:700; color:var(--ink); }
+
+/* ============ ٢) الفقاعات بهوية المنصة (مارون/ذهبي) ============ */
+.chat-msg{ align-items:flex-end; }
+.chat-msg .av-btn{ margin-top:1px; }
+.cm-body{ max-width:min(80%, 620px); }
+.cm-top{ gap:5px; margin-bottom:2px; }
+.cm-name{ font-size:.76rem; color:var(--muted); }
+.chat-msg.mine .cm-name{ color:var(--accent-ink); }
+
+.bubble{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px 16px 5px 16px;
+  padding:9px 12px 6px;
+  box-shadow:0 1px 1px rgba(42,21,24,.04);
+  max-width:100%;
+}
+.chat-msg.mine .bubble{
+  background:color-mix(in srgb, var(--accent) 9%, var(--surface));
+  border-color:color-mix(in srgb, var(--accent) 20%, var(--line));
+  border-radius:16px 16px 16px 5px;
+}
+.bubble-in{ gap:2px; }
+.bubble-in p{ font-size:.94rem; line-height:1.75; }
+.cm-time{ font-size:.64rem; color:var(--muted); align-self:flex-end; margin-top:2px; }
+
+[data-theme="dark"] .chat-msg .bubble{
+  background:var(--surface-2); border-color:var(--line); color:var(--ink);
+}
+[data-theme="dark"] .chat-msg.mine .bubble{
+  background:color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+  border-color:color-mix(in srgb, var(--accent) 30%, var(--line));
+}
+
+/* رسايلي على الناحية التانية (زي واتساب) — الصفحة RTL */
+[dir="rtl"] .chat-msg.mine{ flex-direction:row-reverse; }
+[dir="rtl"] .chat-msg.mine .cm-top{ flex-direction:row-reverse; }
+[dir="rtl"] .chat-msg.mine .bubble-in{ align-items:flex-start; }
+
+/* ============ ٣) تجميع الرسايل المتتالية لنفس الشخص ============ */
+.chat-list .chat-msg.same{ margin-top:-6px; }
+.chat-msg.same .cm-top{ display:none; }
+.chat-msg.same .av-btn{ visibility:hidden; }
+.chat-msg.same .bubble{ border-start-start-radius:10px; }
+
+/* ============ ٤) حالة الإرسال ============ */
+.chat-msg.pending .bubble{ opacity:.72; }
+.chat-msg.pending .cm-time{ display:flex; align-items:center; gap:5px; }
+.pd-spin{
+  width:10px; height:10px; border-radius:50%; display:inline-block;
+  border:1.5px solid currentColor; border-top-color:transparent;
+  animation:pdspin .8s linear infinite;
+}
+@keyframes pdspin{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce){ .pd-spin{ animation:none; } }
+
+.chat-msg.failed .bubble{
+  opacity:1;
+  border-color:color-mix(in srgb, var(--danger) 45%, var(--line));
+  background:var(--danger-soft);
+}
+.chat-msg.failed .cm-time{ color:var(--danger); font-weight:700; }
+.pd-retry{
+  border:0; background:none; padding:0 2px; cursor:pointer; font:inherit;
+  font-size:.68rem; font-weight:700; color:var(--danger); text-decoration:underline;
+}
+
+/* ============ ٥) التمرير: مفيش زحف ولا قفز ============ */
+.chat-list{
+  scroll-behavior:auto !important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* ============ ٦) مربع الكتابة ============ */
+.chat-form{ position:relative; gap:6px; }
+.chat-form textarea{ font-size:.95rem; }
+.chat-counter{
+  position:absolute; bottom:calc(100% + 5px); inset-inline-end:8px; z-index:3;
+  font-size:.66rem; font-weight:700; color:var(--muted);
+  background:var(--surface); border:1px solid var(--line); border-radius:999px;
+  padding:1px 8px; opacity:0; transition:opacity .15s ease; pointer-events:none;
+  font-variant-numeric:tabular-nums;
+}
+.chat-counter.show{ opacity:1; }
+.chat-counter.full{
+  color:var(--danger); border-color:color-mix(in srgb, var(--danger) 40%, var(--line));
+  background:var(--danger-soft);
+}
+
+@media (max-width:420px){
+  .chat-form .emoji-btn{ width:36px; height:42px; flex:0 0 36px; }
+  .chat-form .sendbtn{ min-width:44px; padding:0 10px; }
+}
+
+/* ============ ٧) كيبورد الموبايل (iOS) ============ */
+/* على الآيفون 100dvh مش بتنقص لما الكيبورد يفتح، فالمربع كان بيتغطى.
+   chat-ui.js بيحط ارتفاع الـ visualViewport في --chat-vh. */
+@media (max-width:767px){
+  body.chat-full .conv-wrap.is-full .conv-open{
+    top:var(--chat-vv-top, 0px) !important;
+    bottom:auto !important;
+    height:var(--chat-vh, 100dvh) !important;
+  }
+  body.chat-full .conv-wrap.is-full .conv-open > .card{ height:100% !important; }
+  body.chat-full .conv-wrap.is-full .conv-open .chat-list{ min-height:0; }
+}
