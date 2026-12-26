@@ -167,3 +167,9 @@
     padding-inline:clamp(0px, calc((100% - 920px) / 2), 240px);
   }
 }
+
+/* ============ ١٥) زرار الإرسال وهو مشغول ============ */
+.chat-form .sendbtn:disabled, .chat-form .sendbtn.is-busy{
+  opacity:.55; cursor:default; box-shadow:none;
+}
+.chat-form .sendbtn.is-busy{ position:relative; }

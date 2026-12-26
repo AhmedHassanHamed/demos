@@ -111,6 +111,9 @@
     Promise.resolve(it.retry()).then(function (r) {
       if (!r || r.offline || (r && r.error && r.error !== 'empty')) { it.status = 'failed'; renderPending(); return; }
       it.status = 'ok';
+      /* شبكة أمان: الرسالة اتقبلت من السيرفر — لو المربع لسه فيه نفس النص امسحه */
+      var inp2 = document.getElementById(kind === 'dm' ? 'dmInput' : 'chatInput');
+      if (inp2 && String(inp2.value || '').trim() === it.body.trim()) { inp2.value = ''; inp2.style.height = ''; }
       renderPending();
       setTimeout(settle, 1500);
       setTimeout(settle, 4000);
@@ -233,6 +236,23 @@
     if (document.title !== t) document.title = t;
   }
 
+  /* ============ حالة «مفيش محادثات»: نص صادق بدل ما يقول مفيش طلبة ============ */
+  function fixThreadsEmpty() {
+    var p = document.querySelector('.conv-list p.tiny');
+    if (!p || p.getAttribute('data-fixed')) return;
+    var t = (p.textContent || '').trim();
+    if (t.indexOf('لسه مفيش محادثات') !== 0) return;
+    p.setAttribute('data-fixed', '1');
+    var T = window.TanwirDB;
+    if (!T || !T.dmThreads) return;
+    T.dmThreads().then(function (r) {
+      if (r && r.error) { p.textContent = 'مش قادر أجيب المحادثات دلوقتي — جرّب تحديث الصفحة.'; return; }
+      var rows = Array.isArray(r) ? r.filter(function (x) { return x && x.peer; }) : [];
+      if (rows.length) p.textContent = 'فيه محادثات مش ظاهرة — حدّث الصفحة عشان تظهر.';
+      else p.textContent = 'لسه مفيش محادثات ليك. افتح بروفايل أي زميل من الشات العام وابدأ محادثة معاه.';
+    }).catch(function () { p.textContent = 'مش قادر أجيب المحادثات دلوقتي — جرّب تحديث الصفحة.'; });
+  }
+
   /* ============ تمييز كلمة البحث ============ */
   function highlightSearch() {
     var body = document.getElementById('csearchBody');
@@ -278,6 +298,7 @@
       renderPending();
       settle();
       try { enhanceThreads(); } catch (e1) {}
+      try { fixThreadsEmpty(); } catch (e4) {}
       try { highlightSearch(); } catch (e2) {}
       try { paintTitle(); } catch (e3) {}
     } finally { st.busy = false; }
