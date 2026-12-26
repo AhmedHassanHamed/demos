@@ -217,7 +217,7 @@
       var spans = r.querySelectorAll('span');
       for (var j = 0; j < spans.length; j++) {
         var bg = spans[j].style && spans[j].style.background;
-        if (bg && /B3261E|163,\s*38,\s*30/i.test(bg)) { has = true; break; }
+        if (bg && /B3261E|179,\s*38,\s*30/i.test(bg)) { has = true; break; }
       }
       if (r.classList.contains('unread') !== has) r.classList.toggle('unread', has);
     }

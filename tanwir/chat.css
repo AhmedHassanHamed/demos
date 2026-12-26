@@ -141,9 +141,9 @@
 
 /* ============ ١١) قايمة المحادثات ============ */
 .conv-list .arow{ border-radius:12px; padding:10px 8px; margin:2px 0; transition:background .12s ease; }
-.conv-list .arow:hover, .conv-list .arow:active{ background:var(--surface-2); }
+.conv-list .arow:hover, .conv-list .arow:active{ background:var(--surface-2) !important; }
 .conv-list .arow+.arow{ border-top:0 !important; }
-.conv-list .arow.unread{ background:color-mix(in srgb, var(--accent) 7%, transparent); }
+.conv-list .arow.unread{ background:color-mix(in srgb, var(--accent) 8%, transparent) !important; }
 .conv-list .arow.unread b{ color:var(--accent-ink); }
 .conv-list .arow .muted{ font-size:.7rem; }
 
@@ -156,7 +156,14 @@
 
 /* ============ ١٣) ليلي: الأسطح اللي كانت بتفضل فاتحة ============ */
 [data-theme="dark"] .conv-list .arow+.arow{ border-top-color:rgba(255,255,255,.06); }
-[data-theme="dark"] .conv-list .arow.unread{ background:color-mix(in srgb, var(--accent) 16%, transparent); }
+[data-theme="dark"] .conv-list .arow.unread{ background:color-mix(in srgb, var(--accent) 18%, transparent) !important; }
 [data-theme="dark"] .csearch-item{ border-bottom-color:var(--line); }
 [data-theme="dark"] .att-file{ background:var(--surface-3); }
 [data-theme="dark"] .typing-line.on{ color:var(--accent-ink); }
+
+/* ============ ١٤) ديسكتوب: عمود محادثة مشدود للنص ============ */
+@media (min-width:1024px){
+  .conv-wrap .conv-open .chat-list{
+    padding-inline:clamp(0px, calc((100% - 920px) / 2), 240px);
+  }
+}
