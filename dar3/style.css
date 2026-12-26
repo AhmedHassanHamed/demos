@@ -524,3 +524,9 @@ table.data .muted{display:block;color:var(--muted);font-size:11.5px;font-weight:
   .page-head{padding-top:126px}
   .detail-grid{padding-top:120px}
 }
+
+/* إخفاء قائمة الموبايل المغلقة تمامًا (كانت بتسرّب نص فوق المحتوى) */
+@media (max-width:760px){
+  .nav{visibility:hidden;pointer-events:none}
+  body.nav-open .nav{visibility:visible;pointer-events:auto}
+}
