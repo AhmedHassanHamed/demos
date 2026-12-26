@@ -573,3 +573,6 @@ table.data .muted{display:block;color:var(--muted);font-size:11.5px;font-weight:
   .hero-scroll{display:none}
   .hero{padding-bottom:34px}
 }
+
+/* أرقام الإحصائيات بالذهبي */
+.hero-stats dd{color:var(--gold-2)}
