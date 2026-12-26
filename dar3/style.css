@@ -506,3 +506,12 @@ table.data .muted{display:block;color:var(--muted);font-size:11.5px;font-weight:
 }
 .fld input[type=search]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(176,138,78,.15)}
 @media (max-width:900px){.filter-row-search{grid-template-columns:1fr 1fr}}
+
+/* تباين الأزرار الفاتحة على الخلفيات الفاتحة */
+.admin-actions .btn-ghost,.board-actions .btn-ghost,.empty .btn-ghost,.ok-actions .btn-ghost,.section-list .btn-ghost{
+  border-color:var(--line);color:var(--ink);background:transparent;
+}
+.admin-actions .btn-ghost:hover,.board-actions .btn-ghost:hover,.empty .btn-ghost:hover,.ok-actions .btn-ghost:hover,.section-list .btn-ghost:hover{
+  border-color:var(--gold);color:var(--ink);background:var(--cream-2);
+}
+.modal .btn-ghost{border-color:var(--line);color:var(--ink);background:transparent}
