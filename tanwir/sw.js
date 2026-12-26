@@ -5,7 +5,7 @@
      اللينك بيتغير والملف الجديد بيتجاب من الشبكة. ولو مفيش نت بنرجع لأقرب نسخة مخزنة.
    - الخطوط والصور: من الكاش الأول للسرعة.
    - version.json: مش بيتخزن أبدًا عشان فحص التحديث يفضل صح. */
-const CACHE = 'tanwir-v13';
+const CACHE = 'tanwir-v14';
 
 /* الحاجات الصغيرة اللي لازم تكون موجودة دايمًا — أيقونات خفيفة مش اللوجو الكبير */
 const SHELL = [
@@ -21,6 +21,15 @@ const FONTS = [
 
 const CODE = /\.(?:js|css)$/i;
 const NEVER = /\/version\.json$/;
+
+/* fetch بمهلة: أي انتظار أطول من كذا ثانية يتلغي ويرجع للكاش — عشان الصفحة ما تعلّقش */
+function tf(req, ms) {
+  return new Promise(function (res, rej) {
+    var c = new AbortController(), t = setTimeout(function () { try { c.abort(); } catch (e) {} rej(new Error('timeout')); }, ms);
+    fetch(req, { signal: c.signal }).then(function (r) { clearTimeout(t); res(r); },
+      function (e) { clearTimeout(t); rej(e); });
+  });
+}
 
 function bare(url) {
   const u = new URL(url);
@@ -49,7 +58,7 @@ function put(req, res) {
 }
 
 self.addEventListener('install', function (e) {
-  e.waitUntil((async function () {
+  e.waitUntil(Promise.race([(async function () {
     const c = await caches.open(CACHE);
     /* التثبيت لازم يخلص بسرعة: بنخزن الشل الصغير بس (الصفحة والأيقونات).
        الخطوط وملفات الكود بتتخزن من أول استخدام فعلي — كده الـSW بيتفعّل بدري
@@ -79,7 +88,7 @@ self.addEventListener('install', function (e) {
     } catch (e) {}
     /* من غير skipWaiting: النسخة الجديدة تستنى في الخلفية لحد ما التابات القديمة تتقفل.
        كده مفيش أي لحظة الصفحة بتتغير تحت إيد الطالب. */
-  })());
+  })(), new Promise(function (r) { setTimeout(r, 8000); })]));
 });
 
 self.addEventListener('activate', function (e) {
@@ -103,7 +112,7 @@ self.addEventListener('fetch', function (e) {
   /* الصفحة */
   if (req.mode === 'navigate' || /\.html$/.test(url.pathname)) {
     e.respondWith(
-      fetch(req).then(function (r) { e.waitUntil(put(req, r.clone())); return r; }).catch(function () {
+      tf(req, 7000).then(function (r) { e.waitUntil(put(req, r.clone())); return r; }).catch(function () {
         return caches.match(req, { ignoreSearch: true })
           .then(function (hit) { return hit || caches.match('./index.html') || caches.match('./'); })
           .then(function (hit) { return hit || caches.match('./offline.html'); });
@@ -119,7 +128,7 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(
       caches.match(req).then(function (hit) {
         if (hit) return hit;
-        return fetch(req).then(function (r) {
+        return tf(req, 7000).then(function (r) {
           e.waitUntil(put(req, r.clone()));
           return r;
         }).catch(function () {
@@ -135,7 +144,7 @@ self.addEventListener('fetch', function (e) {
   /* الخطوط والصور وباقي الملفات */
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
-      const net = fetch(req).then(function (r) { e.waitUntil(put(req, r.clone())); return r; }).catch(function () { return null; });
+      const net = tf(req, 7000).then(function (r) { e.waitUntil(put(req, r.clone())); return r; }).catch(function () { return null; });
       if (hit) return hit;
       return net.then(function (r) {
         return r || new Response('', { status: 504, statusText: 'offline' });
