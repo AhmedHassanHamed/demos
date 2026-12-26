@@ -27,6 +27,56 @@
   /* تمرير: بنمسك أول رسالة ظاهرة ونرجّعها مكانها بعد أي إعادة رسم */
   var sc = { el: null, id: null, off: 0, pinned: true, userAt: 0 };
 
+  /* ============ مدد الرسايل الصوتية ============ */
+  /* app.js بيرسم الليست من أول وجديد كل جلب، فكل رسالة صوتية بترجع «0:00»
+     لحد الرسمة الكاملة اللي بعدها (٣٢ ثانية). بنحفظ المدة ونرجّعها فورًا. */
+  var vdur = {};
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+  }
+  function hydrateVoices() {
+    var list = document.querySelectorAll('.voice');
+    for (var i = 0; i < list.length; i++) {
+      (function (v) {
+        var src = v.getAttribute('data-src') || '';
+        var t = v.querySelector('.v-time');
+        if (!t || !src) return;
+        if (vdur[src]) {
+          if (!v.classList.contains('playing') && t.textContent !== vdur[src]) t.textContent = vdur[src];
+          return;
+        }
+        var a = new Audio();
+        a.preload = 'metadata';
+        a.src = src;
+        a.addEventListener('loadedmetadata', function () {
+          if (!isFinite(a.duration) || !a.duration) return;
+          vdur[src] = fmtDur(a.duration);
+          var tt = v.querySelector('.v-time');
+          if (tt && !v.classList.contains('playing')) tt.textContent = vdur[src];
+        });
+      })(list[i]);
+    }
+  }
+
+  /* ============ ترتيب الرسايل ============ */
+  /* لو السيرفر رجّع رسالة بترتيب مش تصاعدي (فرق توقيت مثلًا) بنرتّبها في مكانها. */
+  function orderRows(list) {
+    var rows = $$('.chat-msg[data-id]', list);
+    var prev = 0, bad = false;
+    for (var i = 0; i < rows.length; i++) {
+      var id = parseInt(rows[i].getAttribute('data-id'), 10);
+      if (!id) continue;
+      if (id < prev) { bad = true; break; }
+      prev = id;
+    }
+    if (!bad) return;
+    var arr = rows.slice().sort(function (a, b) {
+      return (parseInt(a.getAttribute('data-id'), 10) || 0) - (parseInt(b.getAttribute('data-id'), 10) || 0);
+    });
+    for (var j = 0; j < arr.length; j++) list.appendChild(arr[j]);
+  }
+
   /* ============ تثبيت مكان القراءة ============ */
   function maxTop(l) { return l.scrollHeight - l.clientHeight; }
   function atBottom(l) { return (maxTop(l) - l.scrollTop) < 80; }
@@ -169,6 +219,8 @@
     }, function () { it.status = 'failed'; renderPending(); });
   }
   function track(kind, body, promise, retryFn) {
+    /* المرفقات والرسايل الصوتية بتيجي بنص فاضي — مش هنعمل فقاعة فاضية */
+    if (!String(body || '').trim()) return;
     var it = { id: 'p' + (++st.seq), kind: kind, body: String(body || ''), status: 'pending', retry: retryFn };
     st.pending.push(it);
     renderPending();
@@ -196,11 +248,14 @@
     ['chatSend', 'dmSend'].forEach(function (name) {
       var orig = T[name];
       if (typeof orig !== 'function') return;
-      var kind = name === 'dmSend' ? 'dm' : 'chat';
+      var isDm = (name === 'dmSend');
+      var kind = isDm ? 'dm' : 'chat';
       T[name] = function () {
         var args = Array.prototype.slice.call(arguments);
+        /* dmSend(peer, body, file, replyTo) — النص هو الوسيط التاني مش الأول */
+        var body = isDm ? args[1] : args[0];
         var p = orig.apply(this, args);
-        track(kind, args[0], p, function () { return orig.apply(T, args); });
+        track(kind, body, p, function () { return orig.apply(T, args); });
         return p;
       };
     });
@@ -227,6 +282,20 @@
     c.classList.add('show');
     c.classList.toggle('full', n >= MAX);
     c.textContent = n >= MAX ? 'وصلت للحد ' + ar(MAX) : ar(n) + ' / ' + ar(MAX);
+  }
+
+  /* ============ شريط «مفيش نت» ============ */
+  function offlineBar() {
+    var el = document.getElementById('chatOffline');
+    var off = (navigator.onLine === false);
+    var form = document.querySelector('.chat-form');
+    if (!off || !form) { if (el) el.remove(); return; }
+    if (el) return;
+    el = document.createElement('div');
+    el.id = 'chatOffline';
+    el.className = 'chat-offline';
+    el.textContent = 'مفيش نت — الرسايل مش هتتبعت دلوقتي. أول ما الشبكة ترجع جرّب تاني.';
+    if (form.parentNode) form.parentNode.insertBefore(el, form);
   }
 
   /* ============ كيبورد الموبايل ============ */
@@ -340,20 +409,26 @@
     if (st.busy) return;
     st.busy = true;
     try {
-      var list = document.getElementById('chatList') || document.getElementById('dmList');
-      if (!list) return;
-      st.list = list;
-      bindScroll(list);
-      group(list);
-      renderPending();
-      settle();
+      /* حاجات القايمة والعنوان لازم تشتغل حتى لو مفيش شات مفتوح */
       try { enhanceThreads(); } catch (e1) {}
       try { fixThreadsEmpty(); } catch (e4) {}
       try { highlightSearch(); } catch (e2) {}
       try { paintTitle(); } catch (e3) {}
-      try { restore(list); } catch (e5) {}
+      try { offlineBar(); } catch (e6) {}
+      var list = document.getElementById('chatList') || document.getElementById('dmList');
+      if (list) {
+        st.list = list;
+        bindScroll(list);
+        orderRows(list);
+        group(list);
+        hydrateVoices();
+        renderPending();
+        settle();
+        restore(list);
+      }
     } finally { st.busy = false; }
   }
+
   var rafId = 0;
   function schedule() {
     if (rafId) return;
@@ -400,6 +475,8 @@
     })();
 
     window.addEventListener('hashchange', schedule);
+    window.addEventListener('online', function () { try { offlineBar(); } catch (e) {} });
+    window.addEventListener('offline', function () { try { offlineBar(); } catch (e) {} });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

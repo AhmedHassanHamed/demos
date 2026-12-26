@@ -173,3 +173,10 @@
   opacity:.55; cursor:default; box-shadow:none;
 }
 .chat-form .sendbtn.is-busy{ position:relative; }
+
+/* ============ ١٦) شريط «مفيش نت» ============ */
+.chat-offline{
+  margin:6px 0 4px; padding:7px 10px; border-radius:10px; font-size:.75rem; font-weight:700;
+  background:var(--danger-soft); color:var(--danger);
+  border:1px solid color-mix(in srgb, var(--danger) 30%, var(--line));
+}
