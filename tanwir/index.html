@@ -146,29 +146,6 @@
       var m = document.getElementById('bootSkelMsg');
       if (m) m.innerHTML = 'النت بطيء شوية… بنحاول تاني <button class="sk-retry" type="button" onclick="location.reload()">حدّث الصفحة</button>';
     }, 9000);
-    /* حماية أخيرة: لو المنصة ما اشتغلتش بعد ١٢ ثانية (SW معلّق أو ملف مش بيتحمّل)،
-       بنجيب الملفات من الشبكة مباشرة بتخطي الكاش والـSW. */
-    setTimeout(function () {
-      if (window.__tanwirBooted || window.__tanwirHardRetry) return;
-      window.__tanwirHardRetry = 1;
-      var f = null;
-      try { f = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
-      var bust = '?hr=' + Date.now();
-      var pre = ['brand.js', 'curriculum.js', 'db.js'], i = 0;
-      (function next() {
-        if (i >= pre.length) {
-          var a = document.createElement('script');
-          a.src = (f ? ver('app.js', f) : 'app.js') + bust;
-          a.onerror = showFail;
-          (document.body || document.head).appendChild(a);
-          return;
-        }
-        var sc = document.createElement('script');
-        sc.src = (f ? ver(pre[i], f) : pre[i]) + bust;
-        sc.onload = sc.onerror = function () { i++; next(); };
-        (document.body || document.head).appendChild(sc);
-      })();
-    }, 12000);
   })();
   </script>
 <link rel="icon" href="logo.ico" sizes="any">
