@@ -3,13 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>السلة والحجز | دار</title>
-<meta name="description" content="راجع وحداتك، اكتب بياناتك، وأكّد طلب معاينة مع ملخص جاهز على واتساب.">
-<meta name="theme-color" content="#12140F">
+<title>سلة الحجز — دار</title>
+<meta name="description" content="راجع وحداتك، اكتب بياناتك، وأكّد طلب معاينة مع ملخص جاهز للإرسال على واتساب.">
+<meta name="theme-color" content="#101B2B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="دار">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="سلة الحجز — دار">
+<meta property="og:description" content="راجع وحداتك، اكتب بياناتك، وأكّد طلب معاينة مع ملخص جاهز للإرسال على واتساب.">
+<meta property="og:url" content="https://ahmedhassanhamed.github.io/demos/dar3/cart.html">
+<meta property="og:image" content="https://ahmedhassanhamed.github.io/demos/dar3/og-cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="دار — متجر الوحدات السكنية">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="سلة الحجز — دار">
+<meta name="twitter:description" content="راجع وحداتك، اكتب بياناتك، وأكّد طلب معاينة مع ملخص جاهز للإرسال على واتساب.">
+<meta name="twitter:image" content="https://ahmedhassanhamed.github.io/demos/dar3/og-cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -71,7 +90,7 @@
             </div>
             <div class="field"><label for="cNote">ملاحظة (اختياري)</label><input id="cNote" placeholder="مثال: معاينة بعد العصر"></div>
           </div>
-          <label class="opt"><input type="checkbox" id="cDeposit"> أرغب في دفع عربون اختياري 5% لتثبيت الوحدة — <span id="depositNote"></span></label>
+          <label class="opt"><input type="checkbox" id="cDeposit"> أرغب في دفع عربون اختياري <span dir="ltr">5%</span> لتثبيت الوحدة — <span id="depositNote"></span></label>
           <p class="form-err" id="checkoutErr" role="alert"></p>
           <button class="btn btn-gold btn-block" type="submit">تأكيد طلب الحجز</button>
           <p class="form-hint">لا يوجد دفع فعلي في النسخة التجريبية.</p>
@@ -127,6 +146,6 @@
 </footer>
 
 <script src="data.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

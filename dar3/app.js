@@ -158,7 +158,7 @@
     var u = unitById(uid) || getUnits()[0];
     if (!u) { detail.innerHTML = '<div class="wrap" style="padding:140px 20px"><h1>الوحدة غير موجودة</h1><a class="btn btn-gold" href="units.html">كل الوحدات</a></div>'; }
     else {
-      document.title = u.type + " " + u.code + " — " + u.district + " | دار";
+      document.title = u.type + " " + u.code + " — " + u.district + " — دار";
       var off = u.status !== "available";
       var mapSrc = "https://www.openstreetmap.org/export/embed.html?bbox=" + (u.lng - 0.012) + "," + (u.lat - 0.008) + "," + (u.lng + 0.012) + "," + (u.lat + 0.008) + "&layer=mapnik&marker=" + u.lat + "," + u.lng;
       detail.innerHTML = '' +
@@ -381,7 +381,7 @@
           '<td>' + esc(o.name) + '<span class="muted">' + esc(o.phone) + '</span></td>' +
           '<td>' + (o.units || []).map(function (u) { return esc(u.type + " " + u.code); }).join("<br>") + '</td>' +
           '<td>' + esc(o.date) + '<span class="muted">' + esc(o.time) + '</span></td>' +
-          '<td>' + money(o.total) + (o.deposit === "5%" ? '<span class="muted">عربون 5%</span>' : '') + '</td>' +
+          '<td>' + money(o.total) + (o.deposit === "5%" ? '<span class="muted">عربون <span dir="ltr">5%</span></span>' : '') + '</td>' +
           '<td class="row-actions"><a class="mini" href="https://wa.me/' + esc(o.phone.replace(/^0/, "966")) + '" target="_blank" rel="noopener">واتساب</a>' +
             '<button class="mini mini-danger" type="button" data-dorder="' + esc(o.ref) + '">حذف</button></td>' +
         '</tr>';
@@ -472,7 +472,7 @@
         var el = en.target, target = Number(el.dataset.count), start = performance.now(), dur = 1100;
         function tick(now) {
           var p = Math.min((now - start) / dur, 1);
-          el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+          el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + (el.dataset.suffix || "");
           if (p < 1) requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick); cIo.unobserve(el);

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="دار">
+  <rect width="64" height="64" rx="12" fill="#101B2B"/>
+  <polygon points="32,10 56,31 8,31" fill="#C9A468"/>
+  <rect x="15" y="31" width="34" height="22" fill="#C9A468"/>
+  <rect x="27" y="41" width="10" height="12" fill="#101B2B"/>
+</svg>
