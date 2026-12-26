@@ -515,3 +515,12 @@ table.data .muted{display:block;color:var(--muted);font-size:11.5px;font-weight:
   border-color:var(--gold);color:var(--ink);background:var(--cream-2);
 }
 .modal .btn-ghost{border-color:var(--line);color:var(--ink);background:transparent}
+
+/* هيدر صلب + مساحة كافية تحت الهيدر على الموبايل */
+.site-head.is-solid{background:#F8F4EC}
+.site-head.is-stuck{background:rgba(248,244,236,.985)}
+@media (max-width:760px){
+  .site-head.is-solid,.site-head.is-stuck{background:#F8F4EC;box-shadow:0 1px 0 rgba(18,20,15,.1)}
+  .page-head{padding-top:126px}
+  .detail-grid{padding-top:120px}
+}
