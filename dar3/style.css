@@ -562,3 +562,14 @@ table.data .muted{display:block;color:var(--muted);font-size:11.5px;font-weight:
   .nav{gap:30px}
   .unit-body{padding:20px 18px 18px}
 }
+
+/* إحصائيات الموبايل: شبكة 2×2 متوسّطة */
+@media (max-width:760px){
+  .hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:18px 0;padding-top:26px;text-align:center}
+  .hero-stats div{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:8px;min-width:0;padding:8px 6px}
+  .hero-stats div:nth-child(odd){border-inline-end:1px solid rgba(248,244,236,.16)}
+  .hero-stats dd{font-size:clamp(1.5rem,7vw,1.9rem);line-height:1.15}
+  .hero-stats dt{line-height:1.4;font-size:12px}
+  .hero-scroll{display:none}
+  .hero{padding-bottom:34px}
+}
