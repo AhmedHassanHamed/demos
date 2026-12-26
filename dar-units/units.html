@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الوحدات المتاحة | دار</title>
+<meta name="description" content="كل وحدات مشروع ربوة في الرياض: المساحة، عدد الغرف، السعر، والحي — مع فلاتر للبحث السريع.">
+<meta name="theme-color" content="#12140F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="demo-flag" role="status">نسخة تجريبية — البيانات توضيحية</div>
+
+<header class="site-head is-solid" id="siteHead">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html" aria-label="دار — الصفحة الرئيسية">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M6 33V17L20 6l14 11v16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M14 33V23h12v10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      </svg>
+      <span class="brand-txt"><b>دار</b><i>منصة الوحدات السكنية</i></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="التنقل الرئيسي">
+      <a href="index.html#project">المشروع</a>
+      <a href="units.html" class="is-current">الوحدات</a>
+      <a href="index.html#features">المزايا</a>
+      <a href="index.html#reviews">آراء السكان</a>
+      <a href="bookings.html">لوحة الحجوزات</a>
+    </nav>
+    <div class="head-actions">
+      <button class="btn btn-gold btn-sm" type="button" data-book>احجز معاينة</button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="فتح القائمة" aria-expanded="false"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><b>الوحدات</b></nav>
+      <h1 class="reveal">الوحدات المتاحة</h1>
+      <p class="reveal">ثماني وحدات في خمسة أحياء بالرياض. استخدم الفلاتر للوصول للي يناسبك، وافتح أي وحدة لتفاصيلها الكاملة.</p>
+    </div>
+  </section>
+
+  <section class="section section-list">
+    <div class="wrap">
+
+      <div class="filters" role="region" aria-label="فلترة الوحدات">
+        <div class="filter-row">
+          <label class="fld"><span>الحي</span>
+            <select data-filter="district">
+              <option value="">كل الأحياء</option>
+              <option>الملقا</option>
+              <option>حطين</option>
+              <option>الياسمين</option>
+              <option>النرجس</option>
+              <option>العارض</option>
+            </select>
+          </label>
+          <label class="fld"><span>النوع</span>
+            <select data-filter="type">
+              <option value="">كل الأنواع</option>
+              <option>شقة</option>
+              <option>تاون هاوس</option>
+              <option>بنتهاوس</option>
+            </select>
+          </label>
+          <label class="fld"><span>المساحة</span>
+            <select data-filter="area">
+              <option value="">أي مساحة</option>
+              <option value="100-140">حتى 140 م²</option>
+              <option value="140-180">140 — 180 م²</option>
+              <option value="180-220">180 — 220 م²</option>
+              <option value="220-400">أكثر من 220 م²</option>
+            </select>
+          </label>
+          <label class="fld"><span>السعر</span>
+            <select data-filter="price">
+              <option value="">أي سعر</option>
+              <option value="600000-800000">حتى 800 ألف</option>
+              <option value="800000-1200000">800 ألف — 1.2 مليون</option>
+              <option value="1200000-1800000">1.2 — 1.8 مليون</option>
+              <option value="1800000-3000000">أكثر من 1.8 مليون</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="filter-row filter-row-2">
+          <div class="chips" role="group" aria-label="عدد الغرف">
+            <span class="chips-label">الغرف</span>
+            <button type="button" class="chip is-on" data-rooms="">الكل</button>
+            <button type="button" class="chip" data-rooms="3">3</button>
+            <button type="button" class="chip" data-rooms="4">4</button>
+            <button type="button" class="chip" data-rooms="5">5+</button>
+          </div>
+          <div class="filter-side">
+            <label class="switch"><input type="checkbox" id="onlyAvailable" checked><span></span>المتاح فقط</label>
+            <label class="fld fld-sort"><span>الترتيب</span>
+              <select id="sortSel">
+                <option value="price-asc">الأقل سعرًا</option>
+                <option value="price-desc">الأعلى سعرًا</option>
+                <option value="area-desc">الأكبر مساحة</option>
+              </select>
+            </label>
+            <button type="button" class="link-arrow" id="clearFilters">إعادة ضبط</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="list-head">
+        <p class="list-count" id="resultCount">…</p>
+      </div>
+
+      <div class="units-grid" id="unitsGrid"></div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap cta-inner">
+      <div>
+        <h2>محتاج مساعدة تختار؟</h2>
+        <p>احجز معاينة وبنرشّح لك الوحدات المناسبة لمساحتك وميزانيتك.</p>
+      </div>
+      <div class="cta-actions">
+        <button class="btn btn-gold" type="button" data-book>احجز معاينة</button>
+        <a class="btn btn-ghost-light" href="index.html#project">عن المشروع</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M6 33V17L20 6l14 11v16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M14 33V23h12v10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      </svg>
+      <div><b>دار</b><p>منصة لعرض الوحدات السكنية وإدارة معايناتها.</p></div>
+    </div>
+    <nav class="foot-links" aria-label="روابط الفوتر">
+      <a href="units.html">الوحدات</a>
+      <a href="index.html#project">المشروع</a>
+      <a href="bookings.html">لوحة الحجوزات</a>
+      <a href="#" data-book>احجز معاينة</a>
+    </nav>
+    <div class="foot-note">
+      <p>نسخة تجريبية غير رسمية لأغراض العرض — البيانات والأسعار توضيحية.</p>
+      <p class="credit">تصميم وتطوير: <a href="https://wa.me/201147729020" target="_blank" rel="noopener">أحمد حسن</a></p>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
