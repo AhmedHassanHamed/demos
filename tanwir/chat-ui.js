@@ -24,6 +24,55 @@
   function nearBottom(el, pad) { return !el || (el.scrollHeight - el.scrollTop - el.clientHeight) < (pad || 90); }
 
   var st = { list: null, pending: [], seq: 0, busy: false, hooked: false };
+  /* تمرير: بنمسك أول رسالة ظاهرة ونرجّعها مكانها بعد أي إعادة رسم */
+  var sc = { el: null, id: null, off: 0, pinned: true, userAt: 0 };
+
+  /* ============ تثبيت مكان القراءة ============ */
+  function maxTop(l) { return l.scrollHeight - l.clientHeight; }
+  function atBottom(l) { return (maxTop(l) - l.scrollTop) < 80; }
+
+  function capture(l) {
+    var lt = l.getBoundingClientRect().top;
+    var rows = l.querySelectorAll('.chat-msg[data-id]');
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i].getBoundingClientRect();
+      if (r.bottom > lt + 6) {
+        sc.id = rows[i].getAttribute('data-id');
+        sc.off = Math.round(r.top - lt);
+        return;
+      }
+    }
+  }
+  function restore(l) {
+    if (!l) return;
+    if (sc.pinned) {
+      if ((maxTop(l) - l.scrollTop) > 2) { l.style.scrollBehavior = 'auto'; l.scrollTop = l.scrollHeight; }
+      return;
+    }
+    if (!sc.id) { capture(l); return; }
+    var el = l.querySelector('.chat-msg[data-id="' + sc.id + '"]');
+    if (!el) { capture(l); return; }
+    var d = (el.getBoundingClientRect().top - l.getBoundingClientRect().top) - sc.off;
+    if (Math.abs(d) > 1) { l.style.scrollBehavior = 'auto'; l.scrollTop += d; }
+  }
+  function bindScroll(l) {
+    if (!l || l === sc.el) return;
+    sc.el = l;
+    if (!sc.id) sc.pinned = atBottom(l);
+    l.addEventListener('scroll', function () {
+      var user = (Date.now() - sc.userAt) < 350;
+      if (user) sc.pinned = atBottom(l);
+      /* أي تمرير وإحنا مش في آخر الشات = المستخدم بيقرا — نحدّث المرساة */
+      if (!sc.pinned && !atBottom(l)) capture(l);
+    }, { passive: true });
+  }
+  ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      var l = st.list;
+      if (!l || !e.target || !l.contains(e.target)) return;
+      sc.userAt = Date.now();
+    }, { passive: true, capture: true });
+  });
 
   /* ============ التجميع ============ */
   function group(list) {
@@ -294,6 +343,7 @@
       var list = document.getElementById('chatList') || document.getElementById('dmList');
       if (!list) return;
       st.list = list;
+      bindScroll(list);
       group(list);
       renderPending();
       settle();
@@ -301,6 +351,7 @@
       try { fixThreadsEmpty(); } catch (e4) {}
       try { highlightSearch(); } catch (e2) {}
       try { paintTitle(); } catch (e3) {}
+      try { restore(list); } catch (e5) {}
     } finally { st.busy = false; }
   }
   var rafId = 0;
@@ -318,13 +369,27 @@
       if (t && (t.id === 'chatInput' || t.id === 'dmInput')) updCounter(t);
     }, true);
 
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('.jump-down') || t.closest('.chat-form .sendbtn')) { sc.pinned = true; sc.id = null; }
+    }, true);
+
     document.addEventListener('submit', function (e) {
       var f = e.target;
       if (!f || (f.id !== 'chatForm' && f.id !== 'dmForm')) return;
       setTimeout(schedule, 0);
     }, true);
 
-    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () {
+      /* بنرجّع المكان فورًا جوه الـmicrotask — قبل ما المتصفح يرسم —
+         عشان مفيش رفة وانت بتقرا ورسالة جديدة وصلت. */
+      try {
+        var l = st.list;
+        if (l && l.isConnected && !sc.pinned && sc.id && atBottom(l) && (maxTop(l) - l.scrollTop) > 2) restore(l);
+      } catch (e0) {}
+      schedule();
+    }).observe(document.body, { childList: true, subtree: true });
     schedule();
 
     var tries = 0;
