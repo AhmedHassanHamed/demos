@@ -2,6 +2,14 @@
    طبقة واجهة للشات (عام + خاص). ملف مستقل تمامًا:
    مفيش أي تعديل على app.js، ومفيش أي تغيير في دوال الإرسال/الاستقبال أو البيانات —
    بنلفّها ونضيف حالة على الشاشة بس، والنداء الأصلي زي ما هو.
+
+   اللي بيعمله:
+   ١) تجميع الرسايل المتتالية لنفس الشخص (الأفاتار والاسم مرة واحدة).
+   ٢) حالة إرسال: فقاعة «بيتبعت…» وفشل مع زرار إعادة محاولة.
+   ٣) كيبورد الآيفون: مربع الكتابة يفضل ظاهر فوق الكيبورد.
+   ٤) عدّاد الحروف لحد ٤٠٠.
+
+   ملاحظة: التمرير (حفظ مكان القراءة) بيتحل في app.js — مفيش أي منطق تمرير هنا.
 */
 (function () {
   'use strict';
@@ -14,58 +22,8 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function nearBottom(el, pad) { return !el || (el.scrollHeight - el.scrollTop - el.clientHeight) < (pad || 90); }
-  function nowMs() { return Date.now(); }
 
-  var st = {
-    list: null, readingUp: false, readTop: 0, userAt: 0,
-    pending: [], seq: 0, busy: false, hooked: false
-  };
-
-  /* ============ التمرير ============ */
-  function bindList(list) {
-    if (!list || list === st.list) return;
-    var up = st.readingUp, top = st.readTop;
-    st.list = list;
-    if (up) { list.style.scrollBehavior = 'auto'; list.scrollTop = top; }
-    else st.readTop = list.scrollTop;
-    st.lastY = list.scrollTop;
-    list.addEventListener('scroll', function () {
-      var y = list.scrollTop;
-      var dy = y - (st.lastY || 0);
-      st.lastY = y;
-      /* تمرير المستخدم = حركة صغيرة وقريبة من لمسة/عجلة.
-         أي قفزة كبيرة دي حركة كود (زق لآخر الشات) — بنتجاهلها. */
-      if (!(nowMs() - st.userAt < 200 && Math.abs(dy) < 600)) return;
-      st.readingUp = !nearBottom(list);
-      st.readTop = y;
-    }, { passive: true });
-  }
-  ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'keydown'].forEach(function (ev) {
-    document.addEventListener(ev, function (e) {
-      var l = st.list;
-      if (!l || !e.target || !l.contains(e.target)) return;
-      st.userAt = nowMs();
-    }, { passive: true, capture: true });
-  });
-  function keepPlace() {
-    var l = st.list;
-    if (!l || !st.readingUp) return;
-    var max = l.scrollHeight - l.clientHeight;
-    var atBottom = (max - l.scrollTop) < 90;
-    /* بنصلّح بس القفزة اللي زقّتنا لآخر الشات — مش أي فرق بسيط */
-    if (atBottom && st.readTop < max - 90) {
-      l.style.scrollBehavior = 'auto';
-      l.scrollTop = Math.min(st.readTop, max);
-    }
-  }
-  function scrollBottom() {
-    var l = st.list;
-    if (!l) return;
-    st.readingUp = false;
-    l.style.scrollBehavior = 'auto';
-    l.scrollTop = l.scrollHeight;
-    st.readTop = l.scrollTop;
-  }
+  var st = { list: null, pending: [], seq: 0, busy: false, hooked: false };
 
   /* ============ التجميع ============ */
   function group(list) {
@@ -165,6 +123,7 @@
     Promise.resolve(promise).then(function (r) {
       if (!r || r.offline || (r && r.error && r.error !== 'empty')) {
         it.status = 'failed';
+        /* app.js بيرجّع النص في المربع عند الفشل — بنفضّيه عشان الرسالة تبقى في فقاعة واحدة بزرار إعادة */
         var inp = document.getElementById(kind === 'dm' ? 'dmInput' : 'chatInput');
         if (inp && String(inp.value || '').trim() === it.body.trim()) { inp.value = ''; inp.style.height = ''; }
         renderPending();
@@ -227,15 +186,84 @@
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(function () {
         var root = document.documentElement.style;
-        var full = document.body.classList.contains('chat-full');
-        if (!full) { root.removeProperty('--chat-vh'); root.removeProperty('--chat-vv-top'); return; }
+        if (!document.body.classList.contains('chat-full')) {
+          root.removeProperty('--chat-vh');
+          root.removeProperty('--chat-vv-top');
+          return;
+        }
         root.setProperty('--chat-vh', Math.round(vv.height) + 'px');
         root.setProperty('--chat-vv-top', Math.round(vv.offsetTop) + 'px');
-        if (st.list && nearBottom(st.list)) scrollBottom();
+        /* لو كان واقف في آخر الشات، يفضل في آخره بعد ما الكيبورد يفتح */
+        var l = st.list;
+        if (l && nearBottom(l)) l.scrollTop = l.scrollHeight;
       });
     }
     vv.addEventListener('resize', apply);
     vv.addEventListener('scroll', apply);
+  }
+
+  /* ============ قايمة المحادثات + عدّاد غير المقروء ============ */
+  function toNum(s) {
+    var t = String(s || '').replace(/[\u0660-\u0669]/g, function (d) { return String(AR.indexOf(d)); });
+    var m = t.match(/\d+/);
+    return m ? parseInt(m[0], 10) : 0;
+  }
+  function enhanceThreads() {
+    var list = document.querySelector('.conv-list');
+    if (!list) return;
+    var rows = list.querySelectorAll('.arow');
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i], has = false;
+      var spans = r.querySelectorAll('span');
+      for (var j = 0; j < spans.length; j++) {
+        var bg = spans[j].style && spans[j].style.background;
+        if (bg && /B3261E|163,\s*38,\s*30/i.test(bg)) { has = true; break; }
+      }
+      if (r.classList.contains('unread') !== has) r.classList.toggle('unread', has);
+    }
+  }
+
+  /* رقم الرسايل الجديدة في عنوان التاب — بيبان لو التاب في الخلفية */
+  var BASE_TITLE = document.title;
+  function paintTitle() {
+    var n = 0;
+    var b = document.querySelector('#chatBtn .ubadge');
+    if (b) n = toNum(b.textContent);
+    var t = n > 0 ? '(' + ar(n) + ') ' + BASE_TITLE : BASE_TITLE;
+    if (document.title !== t) document.title = t;
+  }
+
+  /* ============ تمييز كلمة البحث ============ */
+  function highlightSearch() {
+    var body = document.getElementById('csearchBody');
+    if (!body) return;
+    var inp = document.getElementById('chatSearchIn');
+    var q = inp ? String(inp.value || '').trim() : '';
+    if (q.length < 2) return;
+    var spans = body.querySelectorAll('.csearch-item span');
+    for (var i = 0; i < spans.length; i++) {
+      var el = spans[i];
+      if (el.getAttribute('data-hq') === q) continue;
+      var txt = el.textContent || '';
+      var low = txt.toLowerCase(), ql = q.toLowerCase();
+      var idx = low.indexOf(ql);
+      el.setAttribute('data-hq', q);
+      if (idx < 0) continue;
+      var frag = document.createDocumentFragment();
+      var pos = 0;
+      while (idx >= 0) {
+        frag.appendChild(document.createTextNode(txt.slice(pos, idx)));
+        var mk = document.createElement('mark');
+        mk.className = 'csh';
+        mk.textContent = txt.slice(idx, idx + q.length);
+        frag.appendChild(mk);
+        pos = idx + q.length;
+        idx = low.indexOf(ql, pos);
+      }
+      frag.appendChild(document.createTextNode(txt.slice(pos)));
+      el.textContent = '';
+      el.appendChild(frag);
+    }
   }
 
   /* ============ التشغيل ============ */
@@ -245,11 +273,13 @@
     try {
       var list = document.getElementById('chatList') || document.getElementById('dmList');
       if (!list) return;
-      bindList(list);
+      st.list = list;
       group(list);
       renderPending();
       settle();
-      keepPlace();
+      try { enhanceThreads(); } catch (e1) {}
+      try { highlightSearch(); } catch (e2) {}
+      try { paintTitle(); } catch (e3) {}
     } finally { st.busy = false; }
   }
   var rafId = 0;
@@ -270,16 +300,7 @@
     document.addEventListener('submit', function (e) {
       var f = e.target;
       if (!f || (f.id !== 'chatForm' && f.id !== 'dmForm')) return;
-      var inp = document.getElementById(f.id === 'dmForm' ? 'dmInput' : 'chatInput');
-      if (inp && String(inp.value || '').trim()) st.readingUp = false;
       setTimeout(schedule, 0);
-    }, true);
-
-    document.addEventListener('click', function (e) {
-      var t = e.target;
-      if (!t || !t.closest) return;
-      if (t.closest('.jump-down')) st.readingUp = false;
-      if (t.closest('.chat-form .sendbtn')) st.readingUp = false;
     }, true);
 
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
@@ -292,7 +313,7 @@
       setTimeout(waitDb, 50);
     })();
 
-    window.addEventListener('hashchange', function () { st.list = null; schedule(); });
+    window.addEventListener('hashchange', schedule);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

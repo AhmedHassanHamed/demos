@@ -80,12 +80,10 @@
   font-size:.68rem; font-weight:700; color:var(--danger); text-decoration:underline;
 }
 
-/* ============ ٥) التمرير: مفيش زحف ولا قفز ============ */
-.chat-list{
-  scroll-behavior:auto !important;
-  overscroll-behavior-y:contain;
-  -webkit-overflow-scrolling:touch;
-}
+/* ============ ٥) التمرير ============ */
+/* منطق التمرير وحفظ مكان القراءة بيتحل في app.js — مفيش أي تدخّل هنا.
+   بس بنمنع سلسلة التمرير إنها تسحب الصفحة اللي ورا الشات. */
+.chat-list{ overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch; }
 
 /* ============ ٦) مربع الكتابة ============ */
 .chat-form{ position:relative; gap:6px; }
@@ -120,3 +118,45 @@
   body.chat-full .conv-wrap.is-full .conv-open > .card{ height:100% !important; }
   body.chat-full .conv-wrap.is-full .conv-open .chat-list{ min-height:0; }
 }
+
+/* ============ ٨) الفراغات والإيقاع ============ */
+.chat-list{ gap:9px; padding:8px 2px 12px; }
+.chat-msg.same{ margin-top:-3px; }
+.chat-list .day-sep{ margin:14px 0 6px; }
+.chat-list .new-sep{ margin:12px 0 8px; }
+.cm-top{ margin-bottom:3px; }
+
+/* ============ ٩) الرسايل الصوتية ============ */
+.bubble:has(.voice){ padding:7px 10px 5px; min-width:196px; }
+.voice{ width:100%; max-width:100%; min-width:0; gap:9px; }
+.v-play{ width:36px; height:36px; background:var(--accent); color:var(--accent-ink-on); }
+.v-bars i{ border-radius:3px; }
+.v-meta{ margin-top:3px; }
+
+/* ============ ١٠) الصور والمرفقات ============ */
+.att-img-btn{ display:block; max-width:min(100%,260px); padding:0; border:0; border-radius:12px; overflow:hidden; background:none; margin:0 0 2px; }
+.att-img{ display:block; width:100%; height:auto; max-height:300px; object-fit:cover; border-radius:12px; }
+.att-file{ max-width:min(100%,260px); background:var(--surface-2); }
+.chat-msg.mine .att-file{ background:color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+
+/* ============ ١١) قايمة المحادثات ============ */
+.conv-list .arow{ border-radius:12px; padding:10px 8px; margin:2px 0; transition:background .12s ease; }
+.conv-list .arow:hover, .conv-list .arow:active{ background:var(--surface-2); }
+.conv-list .arow+.arow{ border-top:0 !important; }
+.conv-list .arow.unread{ background:color-mix(in srgb, var(--accent) 7%, transparent); }
+.conv-list .arow.unread b{ color:var(--accent-ink); }
+.conv-list .arow .muted{ font-size:.7rem; }
+
+/* ============ ١٢) البحث ============ */
+.csearch-item span mark.csh{
+  background:color-mix(in srgb, var(--accent) 22%, transparent);
+  color:inherit; border-radius:3px; padding:0 1px;
+}
+.csearch-list{ max-height:min(46vh,340px); }
+
+/* ============ ١٣) ليلي: الأسطح اللي كانت بتفضل فاتحة ============ */
+[data-theme="dark"] .conv-list .arow+.arow{ border-top-color:rgba(255,255,255,.06); }
+[data-theme="dark"] .conv-list .arow.unread{ background:color-mix(in srgb, var(--accent) 16%, transparent); }
+[data-theme="dark"] .csearch-item{ border-bottom-color:var(--line); }
+[data-theme="dark"] .att-file{ background:var(--surface-3); }
+[data-theme="dark"] .typing-line.on{ color:var(--accent-ink); }
