@@ -17,6 +17,14 @@
   var AR = '٠١٢٣٤٥٦٧٨٩';
   function arN(n) { return String(n == null ? 0 : n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function $(s, r) { return (r || document).querySelector(s); }
+  function arCount(n, one, two, few, many) {
+    n = Number(n) || 0;
+    if (n === 0) return 'مفيش';
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return arN(n) + ' ' + few;
+    return arN(n) + ' ' + many;
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -215,9 +223,9 @@
     }
     var up = rows[idx - 1];
     var gap = Math.max(0, (up.points || 0) - (mine.points || 0));
-    return '<div class="card boost-rival"><div class="br-top"><span class="br-ico">⚔️</span><div>' +
+    return '<div class="card boost-rival"><div class="br-top"><span class="br-ico">🎯</span><div>' +
       '<b>أقرب واحد قدامك: ' + esc(up.display_name || up.username) + '</b>' +
-      '<span>فاضل ' + arN(gap) + ' ' + (gap === 1 ? 'نقطة' : gap === 2 ? 'نقطتين' : 'نقاط') + ' تعدّيه. مرحلة واحدة بتعدّي كتير.</span>' +
+      '<span>فاضل ' + arN(gap) + ' ' + (gap === 1 ? 'نقطة' : gap === 2 ? 'نقطتين' : (gap <= 10 ? 'نقاط' : 'نقطة')) + ' تعدّيه. مرحلة واحدة بتعدّي كتير.</span>' +
       '</div></div><div class="br-pts"><span>أنت <b>' + arN(mine.points || 0) + '</b></span>' +
       '<span>' + esc(up.display_name || up.username) + ' <b>' + arN(up.points || 0) + '</b></span></div></div>';
   }
@@ -235,7 +243,7 @@
     var d = data.invite;
     if (!d || !d.code) return '';
     return '<div class="card boost-inv"><div class="bi-head"><b>جيب صاحبك وخدوا نقاط</b>' +
-      '<span>' + arN(d.verified || 0) + ' صاحب اتأكد من لينكك · ' + arN(d.points || 0) + ' نقطة من الدعوات</span></div>' +
+      '<span>' + arCount(d.verified, 'صاحب واحد اتأكد من لينكك', 'صاحبين اتأكدوا من لينكك', 'أصحاب اتأكدوا من لينكك', 'صاحب اتأكد من لينكك') + ' · ' + arN(d.points || 0) + ' نقطة من الدعوات</span></div>' +
       shareRow(d.code) +
       '<p class="tiny">صاحبك بيكسب نقاط أول امتحان كامل يخلّصه، وإنت بتاخد نقاط مرة واحدة لكل صاحب (بحد أقصى ٣ في الأسبوع).</p></div>';
   }
