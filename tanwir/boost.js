@@ -153,6 +153,41 @@
      ٢ + ٣) تحدي الأسبوع / أقرب منافس / دعوة
      ============================================================ */
   var TIERS = [100, 300, 600];
+  /* مفتاح publishable (نفس اللي في المنصة، مش سر) — بنستخدمه لنداء ترتيب الألعاب */
+  var SB_URL = 'https://onyafowdxqsfszzjxqbk.supabase.co';
+  var SB_KEY = 'sb_publishable_8pKrfP5xe1DRe-Yz_l9Gug_iFe5DnqH';
+  var gb = { week: null, all: null, at: 0 };
+
+  function gameBoard(period) {
+    return fetch(SB_URL + '/rest/v1/rpc/tanwir_game_board', {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_period: period || 'all' })
+    }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+  }
+
+  function gameBoardCard() {
+    var rows = (gb.week && gb.week.length) ? gb.week : (gb.all || []);
+    var weekly = !!(gb.week && gb.week.length);
+    var head = '<div class="bg-top"><b>أكثر اللاعبين' + (weekly ? ' الأسبوع ده' : '') + '</b>' +
+      '<span>' + (rows.length ? 'من كل جولة في الألعاب — الترتيب بيتحسب من السيرفر' : 'لسه محدش لعب — كن أول واحد') + '</span></div>';
+    if (!rows.length) {
+      return '<div class="card boost-games boost-gb">' + head +
+        '<div class="boost-share"><a class="btn sm primary" href="#/games">ابدأ جولة</a></div></div>';
+    }
+    var me = (DB().session && DB().session.username) || '';
+    var list = rows.slice(0, 5).map(function (r, i) {
+      var n = weekly ? (r.recent_plays || 0) : (r.plays || 0);
+      var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
+      return '<div class="gb-row' + (r.username === me ? ' is-me' : '') + '">' +
+        '<span class="gb-rank">' + medal + '</span>' +
+        '<span class="gb-name">' + esc(r.display_name || r.username) + (r.username === me ? ' <em>أنت</em>' : '') + '</span>' +
+        '<span class="gb-n">' + arN(n) + ' <i>جولة</i></span></div>';
+    }).join('');
+    return '<div class="card boost-games boost-gb">' + head + '<div class="gb-list">' + list + '</div>' +
+      '<p class="tiny">اللعب مش بياخد نقاط الترتيب — النقاط من المراحل. بس اللعب بيرفع مزاجك قبل المذاكرة.</p></div>';
+  }
+
   var data = { stats: null, board: null, invite: null, at: 0, busy: false, failed: false };
 
   function weekLeft() {
@@ -294,6 +329,13 @@
 
   function injectGames(view) {
     if (view.querySelector('.boost-games')) return;
+    if (!gb.week && !gb.all) {
+      Promise.all([gameBoard('week'), gameBoard('all')]).then(function (r) {
+        gb.week = r[0] || []; gb.all = r[1] || []; gb.at = Date.now();
+        var v = document.getElementById('view');
+        if (v && hashView() === 'games') { busy = false; tick(); }
+      });
+    }
     var head = view.querySelector('.block-head');
     if (!head) return;
     var pts = weekPoints();
@@ -308,6 +350,10 @@
       '<a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' +
       encodeURIComponent('بذاكر على تنوير وفيه ألعاب تحدي حلوة — تعالى نتنافس: ' + location.origin + location.pathname) + '">ابعت لصاحبك</a></div>';
     head.parentNode.insertBefore(box, head.nextSibling);
+    var boardBox = document.createElement('div');
+    boardBox.className = 'boost-gb-wrap';
+    boardBox.innerHTML = gameBoardCard();
+    box.parentNode.insertBefore(boardBox, box.nextSibling);
   }
 
   var busy = false;
