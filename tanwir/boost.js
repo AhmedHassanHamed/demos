@@ -330,14 +330,18 @@
     if (!want) return;
     var tries = 0;
     var t = setInterval(function () {
-      var cards = document.querySelectorAll('.game-card');
-      for (var i = 0; i < cards.length; i++) {
-        if (/تحدي\s*60/.test(cards[i].textContent || '')) {
-          try { cards[i].click(); } catch (e) {}
-          try { sessionStorage.removeItem('boostChal'); } catch (e) {}
-          clearInterval(t);
-          return;
+      var btn = document.querySelector('[data-act="game60go"]');
+      if (!btn) {
+        var cards = document.querySelectorAll('.game-card');
+        for (var i = 0; i < cards.length; i++) {
+          if (/تحدي\s*60/.test(cards[i].textContent || '')) { btn = cards[i].querySelector('button'); break; }
         }
+      }
+      if (btn) {
+        try { btn.click(); } catch (e) {}
+        try { sessionStorage.removeItem('boostChal'); } catch (e) {}
+        clearInterval(t);
+        return;
       }
       if (++tries > 25) clearInterval(t);
     }, 300);
