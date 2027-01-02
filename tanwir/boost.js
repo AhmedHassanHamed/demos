@@ -273,6 +273,7 @@
     a.className = 'boost-chal-link';
     a.href = CHAL_OPEN;
     a.textContent = 'افتح تحدي ٦٠ ثانية';
+    a.addEventListener('click', function () { try { sessionStorage.setItem('boostChal', '60'); } catch (e) {} });
     return a;
   }
 
@@ -323,13 +324,17 @@
 
   /* لو اللينك اتفتح على #/games?c=60 نبدأ تحدي الدقيقة على طول */
   function autoStartChallenge() {
-    if (!/[?&]c=60/.test(String(location.hash || ''))) return;
+    var want = false;
+    try { want = sessionStorage.getItem('boostChal') === '60'; } catch (e) {}
+    if (!want && /[?&]c=60/.test(String(location.hash || ''))) want = true;
+    if (!want) return;
     var tries = 0;
     var t = setInterval(function () {
       var cards = document.querySelectorAll('.game-card');
       for (var i = 0; i < cards.length; i++) {
         if (/تحدي\s*60/.test(cards[i].textContent || '')) {
           try { cards[i].click(); } catch (e) {}
+          try { sessionStorage.removeItem('boostChal'); } catch (e) {}
           clearInterval(t);
           return;
         }
@@ -559,7 +564,7 @@
       try {
         if (v === 'rank') injectRank(view);
         else if (v === 'profile') injectProfile(view);
-        else injectGames(view);
+        else { injectGames(view); try { autoStartChallenge(); } catch (e) {} }
       } catch (e) {}
     };
     if (need) loadData(run); else run();
