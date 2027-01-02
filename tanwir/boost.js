@@ -100,6 +100,30 @@
   document.addEventListener('DOMContentLoaded', function () { attachSocket(); wrapSends(); });
 
   /* ============================================================
+     إزالة تبويب «ليلة الامتحان» من الواجهة والتنقل
+     (التبويب بيتضاف من الكود بالجافاسكريبت للحساب المالك/الإدارة،
+      فبنشيله من الشاشة ومن العنوان — مفيش أي لمس للمحتوى أو الداتا)
+     ============================================================ */
+  (function hideExamNight() {
+    try {
+      var st = document.createElement('style');
+      st.id = 'boostHideExamNight';
+      st.textContent = '#enTabBtn{display:none!important}';
+      document.head.appendChild(st);
+    } catch (e) {}
+    function kill() {
+      var b = document.getElementById('enTabBtn');
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+      if (/^#\/?examnight/.test(location.hash || '')) {
+        try { location.replace(location.pathname + location.search + '#/plan'); } catch (e) {}
+      }
+    }
+    try { new MutationObserver(kill).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+    window.addEventListener('hashchange', kill);
+    setInterval(kill, 1200);
+  })();
+
+  /* ============================================================
      ٤) عدّاد غير المقروء في عنوان التاب
      ============================================================ */
   var BASE_TITLE = document.title;
