@@ -104,7 +104,33 @@
     });
   }
 
+  /* الإرسال في المنصة مش دايمًا بيروح على الدالة اللي على الكائن — ساعات بيبقى مرجع محفوظ،
+     فبنمسك الطلب نفسه من fetch: أي نداء ناجح لـtanwir_chat_send أو tanwir_dm_send بنبثّه فورًا. */
+  function wrapFetch() {
+    if (window.__boostFetch || typeof window.fetch !== 'function') return;
+    window.__boostFetch = true;
+    var orig = window.fetch;
+    window.fetch = function (input, init) {
+      var url = '';
+      try { url = typeof input === 'string' ? input : ((input && input.url) || ''); } catch (e) {}
+      var isChat = url.indexOf('tanwir_chat_send') >= 0;
+      var isDm = url.indexOf('tanwir_dm_send') >= 0;
+      var out = orig.apply(this, arguments);
+      if (!isChat && !isDm) return out;
+      try {
+        out.then(function (r) {
+          if (!r || !r.ok) return;
+          var peer = null;
+          try { var b = JSON.parse((init && init.body) || '{}'); peer = b.p_to || null; } catch (e) {}
+          broadcast(isDm ? 'dm' : 'chat', 0, peer);
+        }).catch(function () {});
+      } catch (e) {}
+      return out;
+    };
+  }
+
   setInterval(function () { attachSocket(); wrapSends(); }, 1500);
+  wrapFetch();
   document.addEventListener('DOMContentLoaded', function () { attachSocket(); wrapSends(); });
 
   /* ============================================================
