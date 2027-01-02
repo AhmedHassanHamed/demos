@@ -64,7 +64,20 @@
     var name = m && m.event, pl = m && m.payload;
     if (!(name === 'msg' || (name === 'broadcast' && pl && pl.event === 'msg'))) return;
     RTX.sent++;
+    var d = (name === 'msg' ? pl : (pl && pl.payload)) || {};
+    var v = hashView();
+    var looking = (d.k === 'dm')
+      ? (v === 'chat' && document.querySelector('.conv-open .chat-msgs, .conv-open [data-dm]') && !document.hidden)
+      : (v === 'chat' && !document.hidden);
+    if (!looking && d.n) showToast('رسالة جديدة من ' + d.n);
     poke();
+  }
+
+  function myName() {
+    var d = DB();
+    if (!d || !d.session) return '';
+    var s = d.session;
+    return s.display || s.display_name || s.username || '';
   }
 
   function broadcast(kind, id, to) {
@@ -75,7 +88,7 @@
       topic: r.topic, event: 'broadcast', ref: String(r.ref),
       payload: {
         type: 'broadcast', event: 'msg',
-        payload: { k: kind, id: id || 0, to: to || null, at: Date.now() }
+        payload: { k: kind, id: id || 0, to: to || null, n: myName(), at: Date.now() }
       }
     };
     try { r.ws.send(JSON.stringify(frame)); } catch (e) {}
@@ -178,6 +191,77 @@
   /* ============================================================
      ٢ + ٣) تحدي الأسبوع / أقرب منافس / دعوة
      ============================================================ */
+  /* ===== تنبيه خفيف للرسالة الجديدة ===== */
+  var toastEl = null, toastTimer = null;
+  function showToast(text) {
+    try {
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.id = 'boostToast';
+        toastEl.style.cssText = 'position:fixed;inset-inline:12px;bottom:84px;z-index:9999;display:flex;justify-content:center;pointer-events:none';
+        document.body.appendChild(toastEl);
+      }
+      toastEl.innerHTML = '<span style="background:var(--accent,#6E1F2E);color:#fff;padding:10px 16px;border-radius:999px;' +
+        'font-family:var(--font,system-ui);font-size:.82rem;box-shadow:0 8px 24px -10px rgba(0,0,0,.5);max-width:92%;text-align:center">' +
+        esc(text) + '</span>';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { if (toastEl) toastEl.innerHTML = ''; }, 3500);
+    } catch (e) {}
+  }
+
+  /* ===== الشات: متصل الآن + ابعت تحدي ===== */
+  var CHALLENGE_TEXT = 'جرّب تحدي ٦٠ ثانية معايا على تنوير — أسرع إجابات صح في دقيقة: ';
+
+  function onlineNames() {
+    var r = rt();
+    if (!r || !r.online) return [];
+    return Object.keys(r.online).map(function (k) { return r.online[k]; }).filter(Boolean);
+  }
+
+  function injectChat(view) {
+    /* شريط المتصلين */
+    var head = view.querySelector('.chat-block .block-head');
+    if (head && !head.querySelector('.boost-online')) {
+      var names = onlineNames();
+      var chip = document.createElement('span');
+      chip.className = 'boost-online';
+      chip.style.cssText = 'font-size:.72rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);' +
+        'padding:3px 9px;border-radius:999px;margin-inline-start:8px;white-space:nowrap';
+      chip.textContent = names.length ? '● ' + arN(names.length) + ' متصل' : '● مفيش حد تاني';
+      chip.title = names.join('، ');
+      head.appendChild(chip);
+    }
+    /* زرار «ابعت تحدي» جنب مربع الكتابة */
+    var inp = document.getElementById('chatInput');
+    if (inp && !document.getElementById('boostChalBtn')) {
+      var host = inp.parentNode;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'boostChalBtn';
+      b.className = 'btn sm ghost';
+      b.style.cssText = 'margin-inline-start:6px;white-space:nowrap;flex:0 0 auto';
+      b.textContent = '🎯 تحدي';
+      b.title = 'ابعت تحدي ٦٠ ثانية لصاحبك';
+      b.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var d = DB();
+        if (!d || !d.session) return;
+        var txt = CHALLENGE_TEXT + location.origin + location.pathname + '#/games';
+        var peer = null;
+        try {
+          var m = String(location.hash || '').match(/[?&]p=([^&]+)/);
+          if (m) peer = decodeURIComponent(m[1]);
+        } catch (e) {}
+        var call = peer && d.dmSend ? d.dmSend(peer, txt) : d.chatSend(txt);
+        Promise.resolve(call).then(function (r) {
+          if (r && !r.error && !r.offline) showToast('اتبعت التحدي');
+          else showToast('مش قادر أبعت دلوقتي');
+        }).catch(function () { showToast('مش قادر أبعت دلوقتي'); });
+      });
+      host.appendChild(b);
+    }
+  }
+
   var TIERS = [100, 300, 600];
   /* مفتاح publishable (نفس اللي في المنصة، مش سر) — بنستخدمه لنداء ترتيب الألعاب */
   var SB_URL = 'https://onyafowdxqsfszzjxqbk.supabase.co';
@@ -389,8 +473,9 @@
     var view = document.getElementById('view');
     if (!view) return;
     var v = hashView();
-    if (v !== 'rank' && v !== 'profile' && v !== 'games') return;
+    if (v !== 'rank' && v !== 'profile' && v !== 'games' && v !== 'chat') return;
     if (!loggedIn() && v !== 'games') return;
+    if (v === 'chat') { try { injectChat(view); } catch (e) {} return; }
     busy = true;
     var need = (v === 'rank' || v === 'games') && (!data.stats || Date.now() - data.at > 120000);
     var run = function () {
