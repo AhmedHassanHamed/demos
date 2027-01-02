@@ -265,6 +265,79 @@
     }
   }
 
+  /* ===== لينك التحدي جوّه الرسالة: بيتحوّل لزرار قابل للضغط ===== */
+  var CHAL_OPEN = '#/games?c=60';
+
+  function chalAnchor() {
+    var a = document.createElement('a');
+    a.className = 'boost-chal-link';
+    a.href = CHAL_OPEN;
+    a.textContent = 'افتح تحدي ٦٠ ثانية';
+    return a;
+  }
+
+  function linkify(root) {
+    if (!root || !root.querySelectorAll) return;
+    var nodes = [];
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      var v = n.nodeValue;
+      if (!v || v.indexOf('/games') < 0) continue;
+      var p = n.parentNode;
+      if (!p) continue;
+      if (p.tagName === 'A') continue;
+      if (p.className && String(p.className).indexOf('boost-chal-link') >= 0) continue;
+      nodes.push(n);
+    }
+    nodes.forEach(function (t) {
+      var v = t.nodeValue;
+      var m = v.match(/https?:\/\/\S*?#\/games\S*|#\/games\S*/);
+      if (!m) return;
+      var before = v.slice(0, m.index).replace(/[\s:：]+$/, '');
+      var after = v.slice(m.index + m[0].length);
+      var frag = document.createDocumentFragment();
+      if (before) frag.appendChild(document.createTextNode(before + ' '));
+      frag.appendChild(chalAnchor());
+      if (after) frag.appendChild(document.createTextNode(after));
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+
+  var lk = { root: null, obs: null, at: 0 };
+  function watchChat(view) {
+    var box = view.querySelector('.chat-msgs') || view.querySelector('.conv-open');
+    if (!box) return;
+    linkify(box);
+    if (lk.root === box && lk.obs) return;
+    lk.root = box;
+    try { if (lk.obs) lk.obs.disconnect(); } catch (e) {}
+    lk.obs = new MutationObserver(function () {
+      var now = Date.now();
+      if (now - lk.at < 300) return;
+      lk.at = now;
+      try { linkify(lk.root); } catch (e) {}
+    });
+    try { lk.obs.observe(box, { childList: true, subtree: true }); } catch (e) {}
+  }
+
+  /* لو اللينك اتفتح على #/games?c=60 نبدأ تحدي الدقيقة على طول */
+  function autoStartChallenge() {
+    if (!/[?&]c=60/.test(String(location.hash || ''))) return;
+    var tries = 0;
+    var t = setInterval(function () {
+      var cards = document.querySelectorAll('.game-card');
+      for (var i = 0; i < cards.length; i++) {
+        if (/تحدي\s*60/.test(cards[i].textContent || '')) {
+          try { cards[i].click(); } catch (e) {}
+          clearInterval(t);
+          return;
+        }
+      }
+      if (++tries > 25) clearInterval(t);
+    }, 300);
+  }
+
   var TIERS = [100, 300, 600];
   /* مفتاح publishable (نفس اللي في المنصة، مش سر) — بنستخدمه لنداء ترتيب الألعاب */
   var SB_URL = 'https://onyafowdxqsfszzjxqbk.supabase.co';
@@ -478,7 +551,7 @@
     var v = hashView();
     if (v !== 'rank' && v !== 'profile' && v !== 'games' && v !== 'chat') return;
     if (!loggedIn() && v !== 'games') return;
-    if (v === 'chat') { try { injectChat(view); } catch (e) {} return; }
+    if (v === 'chat') { try { injectChat(view); } catch (e) {} try { watchChat(view); } catch (e) {} return; }
     busy = true;
     var need = (v === 'rank' || v === 'games') && (!data.stats || Date.now() - data.at > 120000);
     var run = function () {
@@ -496,8 +569,9 @@
     var view = document.getElementById('view');
     if (!view) { setTimeout(start, 400); return; }
     new MutationObserver(function () { setTimeout(tick, 50); }).observe(view, { childList: true });
-    window.addEventListener('hashchange', function () { setTimeout(tick, 120); });
+    window.addEventListener('hashchange', function () { setTimeout(tick, 120); setTimeout(autoStartChallenge, 320); });
     setTimeout(tick, 900);
+    setTimeout(autoStartChallenge, 1200);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
