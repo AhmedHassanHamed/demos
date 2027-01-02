@@ -329,6 +329,7 @@
 
   function injectGames(view) {
     if (view.querySelector('.boost-games')) return;
+    var sec = view.querySelector('section') || view;
     if (!gb.week && !gb.all) {
       Promise.all([gameBoard('week'), gameBoard('all')]).then(function (r) {
         gb.week = r[0] || []; gb.all = r[1] || []; gb.at = Date.now();
@@ -336,9 +337,7 @@
         if (v && hashView() === 'games') { busy = false; tick(); }
       });
     }
-    var head = view.querySelector('.block-head');
-    if (!head) return;
-    var pts = weekPoints();
+    var pts = loggedIn() ? weekPoints() : 0;
     var left = weekLeft();
     var box = document.createElement('div');
     box.className = 'card boost-games';
@@ -349,11 +348,12 @@
       '<div class="boost-share"><a class="btn sm" href="#/rank">شوف ترتيبك</a>' +
       '<a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' +
       encodeURIComponent('بذاكر على تنوير وفيه ألعاب تحدي حلوة — تعالى نتنافس: ' + location.origin + location.pathname) + '">ابعت لصاحبك</a></div>';
-    head.parentNode.insertBefore(box, head.nextSibling);
+    var first = sec.firstElementChild;
+    sec.insertBefore(box, first || null);
     var boardBox = document.createElement('div');
     boardBox.className = 'boost-gb-wrap';
     boardBox.innerHTML = gameBoardCard();
-    box.parentNode.insertBefore(boardBox, box.nextSibling);
+    sec.insertBefore(boardBox, box.nextSibling);
   }
 
   var busy = false;
@@ -363,7 +363,7 @@
     if (!view) return;
     var v = hashView();
     if (v !== 'rank' && v !== 'profile' && v !== 'games') return;
-    if (!loggedIn()) return;
+    if (!loggedIn() && v !== 'games') return;
     busy = true;
     var need = (v === 'rank' || v === 'games') && (!data.stats || Date.now() - data.at > 120000);
     var run = function () {
