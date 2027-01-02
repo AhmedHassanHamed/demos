@@ -279,29 +279,44 @@
 
   function linkify(root) {
     if (!root || !root.querySelectorAll) return;
+    var RE = /(https?:\/\/[^\s<>"'\u0600-\u06FF]+|#\/[a-zA-Z]+(?:\?[^\s<>"']*)?)/;
     var nodes = [];
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     var n;
     while ((n = w.nextNode())) {
       var v = n.nodeValue;
-      if (!v || v.indexOf('/games') < 0) continue;
+      if (!v || v.indexOf('/') < 0) continue;
       var p = n.parentNode;
       if (!p) continue;
       if (p.tagName === 'A') continue;
-      if (p.className && String(p.className).indexOf('boost-chal-link') >= 0) continue;
+      if (p.className && String(p.className).indexOf('boost-') >= 0) continue;
       nodes.push(n);
     }
     nodes.forEach(function (t) {
       var v = t.nodeValue;
-      var m = v.match(/https?:\/\/\S*?#\/games\S*|#\/games\S*/);
-      if (!m) return;
-      var before = v.slice(0, m.index).replace(/[\s:：]+$/, '');
-      var after = v.slice(m.index + m[0].length);
       var frag = document.createDocumentFragment();
-      if (before) frag.appendChild(document.createTextNode(before + ' '));
-      frag.appendChild(chalAnchor());
-      if (after) frag.appendChild(document.createTextNode(after));
-      t.parentNode.replaceChild(frag, t);
+      var rest = v, guard = 0;
+      while (rest && guard++ < 6) {
+        var m = rest.match(RE);
+        if (!m) break;
+        var before = rest.slice(0, m.index);
+        if (before) frag.appendChild(document.createTextNode(before));
+        var url = m[1];
+        var after = rest.slice(m.index + url.length);
+        if (url.indexOf('/games') >= 0) {
+          frag.appendChild(chalAnchor());
+        } else {
+          var a = document.createElement('a');
+          a.className = 'boost-link';
+          a.textContent = url;
+          if (url.charAt(0) === '#') a.href = url;
+          else { a.href = url; a.target = '_blank'; a.rel = 'noopener'; }
+          frag.appendChild(a);
+        }
+        rest = after.replace(/^[\s:：]+/, '');
+      }
+      if (rest) frag.appendChild(document.createTextNode(rest));
+      if (frag.childNodes.length) t.parentNode.replaceChild(frag, t);
     });
   }
 
@@ -523,6 +538,54 @@
     card.insertAdjacentHTML('beforeend', shareRow(m[1]));
   }
 
+  var GAMES_GOAL = 5;
+  function myWeekPlays() {
+    var me = (DB() && DB().session && DB().session.username) || '';
+    if (!me || !gb.week) return null;
+    for (var i = 0; i < gb.week.length; i++) {
+      if (gb.week[i].username === me) return { plays: gb.week[i].recent_plays || 0, rank: i + 1 };
+    }
+    return { plays: 0, rank: 0 };
+  }
+
+  function weeklyGameCard() {
+    var me = myWeekPlays();
+    var plays = me ? me.plays : 0;
+    var done = plays >= GAMES_GOAL;
+    var pct = Math.min(100, Math.round(plays / GAMES_GOAL * 100));
+    var top = (gb.week && gb.week[0]) ? gb.week[0] : null;
+    var myname = (DB() && DB().session && DB().session.username) || '';
+    var head = '<div class="bg-top"><b>تحدي الألعاب الأسبوعي</b><span>' +
+      (done ? 'خلصته — برافو عليك' : 'العب ' + arN(GAMES_GOAL) + ' جولات الأسبوع ده') + '</span></div>';
+    var bar = loggedIn()
+      ? '<div class="boost-goal"><div class="boost-goal-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<span class="boost-goal-n">' + arN(plays) + ' / ' + arN(GAMES_GOAL) + '</span></div>'
+      : '';
+    var line = '';
+    if (me && me.rank) {
+      line = '<p class="tiny">أنت رقم ' + arN(me.rank) + ' في ترتيب الألعاب الأسبوع ده' +
+        (top && top.username !== myname ? ' — وبطل الأسبوع دلوقتي: ' + esc(top.display_name || top.username) : '') + '.</p>';
+    } else if (top) {
+      line = '<p class="tiny">بطل الأسبوع دلوقتي: ' + esc(top.display_name || top.username) + ' — تلحقوا؟</p>';
+    }
+    var cta = loggedIn()
+      ? '<button class="btn sm primary" data-boost-go="1" type="button">ابدأ تحدي ٦٠ ثانية</button>' +
+        '<a class="btn sm ghost" href="#/rank">تحدي الأسبوع بالنقاط</a>'
+      : '<a class="btn sm primary" href="#/profile">سجّل دخول وابدأ</a>';
+    return '<div class="card boost-games boost-goal-card">' + head + bar + line +
+      '<div class="boost-share">' + cta + '</div></div>';
+  }
+
+  function wireGoal(root) {
+    var b = root.querySelector('[data-boost-go]');
+    if (!b || b.__wired) return;
+    b.__wired = true;
+    b.addEventListener('click', function () {
+      var t = document.querySelector('[data-act="game60go"]');
+      if (t) { try { t.click(); } catch (e) {} }
+    });
+  }
+
   function injectGames(view) {
     if (view.querySelector('.boost-games')) return;
     var sec = view.querySelector('section') || view;
@@ -531,6 +594,8 @@
         gb.week = r[0] || []; gb.all = r[1] || []; gb.at = Date.now();
         var w = document.querySelector('.boost-gb-wrap');
         if (w) { try { w.innerHTML = gameBoardCard(); } catch (e) {} }
+        var g2 = document.querySelector('.boost-goal-wrap');
+        if (g2) { try { g2.innerHTML = weeklyGameCard(); wireGoal(g2); } catch (e) {} }
       });
     }
     var pts = loggedIn() ? weekPoints() : 0;
@@ -545,7 +610,12 @@
       '<a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' +
       encodeURIComponent('بذاكر على تنوير وفيه ألعاب تحدي حلوة — تعالى نتنافس: ' + location.origin + location.pathname) + '">ابعت لصاحبك</a></div>';
     var first = sec.firstElementChild;
-    sec.insertBefore(box, first || null);
+    var goalBox = document.createElement('div');
+    goalBox.className = 'boost-goal-wrap';
+    goalBox.innerHTML = weeklyGameCard();
+    sec.insertBefore(goalBox, first || null);
+    try { wireGoal(goalBox); } catch (e) {}
+    sec.insertBefore(box, goalBox.nextSibling);
     var boardBox = document.createElement('div');
     boardBox.className = 'boost-gb-wrap';
     boardBox.innerHTML = gameBoardCard();
