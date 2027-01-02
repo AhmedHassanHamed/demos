@@ -1,0 +1,311 @@
+/* تنوير — boost.js
+   طبقة تحفيز وبث فوري. ملف مستقل تمامًا: مفيش أي تعديل على app.js ولا على الداتابيز،
+   ومفيش أي تغيير في دوال الإرسال أو الاستقبال — بنلفّها ونضيف واجهة على الشاشة بس.
+
+   اللي بيعمله:
+   ١) بث فوري: أول ما حد يبعت رسالة، التابات المفتوحة تعرف في نفس اللحظة
+      (نفس قناة Supabase Realtime اللي المنصة فاتحاها للحضور). البولينج القديم بيفضل شبكة أمان.
+   ٢) تحدي الأسبوع + أقرب منافس في صفحة الترتيب.
+   ٣) دعوة أصحابك بأزرار مشاركة (واتساب/تليجرام/نسخ) في صفحة الترتيب والحساب.
+   ٤) عدّاد غير المقروء في عنوان التاب.
+*/
+(function () {
+  'use strict';
+  if (window.__boost) return;
+  window.__boost = true;
+
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function arN(n) { return String(n == null ? 0 : n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function DB() { return window.TanwirDB || null; }
+  function loggedIn() { var d = DB(); return !!(d && d.session && d.session.token); }
+  function hashView() { return String(location.hash || '').replace(/^#\/?/, '').split('?')[0]; }
+
+  /* ============================================================
+     ١) البث الفوري
+     ============================================================ */
+  var RTX = { sock: null, lastPoke: 0, sent: 0 };
+
+  function rt() { return window.__rt || null; }
+
+  function attachSocket() {
+    var r = rt();
+    if (!r || !r.ws || r.ws === RTX.sock) return;
+    RTX.sock = r.ws;
+    try { r.ws.addEventListener('message', onFrame); } catch (e) {}
+  }
+
+  /* المنصة نفسها بتقرأ الرسايل كل ٤ ثواني وهي فاتحة، وكل ٢٥ ثانية وهي في الخلفية.
+     هنا بنخليها تقرا في نفس اللحظة: نطلب منها تحديث بحاجة هي بتعملها أصلاً لما
+     التاب يرجع للشاشة (visibilitychange). مفيش أي دالة داخلية بتتنادى من بره. */
+  function poke() {
+    var now = Date.now();
+    if (now - RTX.lastPoke < 2500) return;
+    RTX.lastPoke = now;
+    try { document.dispatchEvent(new Event('visibilitychange')); } catch (e) {}
+  }
+
+  function onFrame(ev) {
+    var m;
+    try { m = JSON.parse(ev.data); } catch (e) { return; }
+    var name = m && m.event, pl = m && m.payload;
+    if (!(name === 'msg' || (name === 'broadcast' && pl && pl.event === 'msg'))) return;
+    RTX.sent++;
+    poke();
+  }
+
+  function broadcast(kind, id, to) {
+    var r = rt();
+    if (!r || !r.ws || r.ws.readyState !== 1) return;
+    r.ref = (r.ref || 0) + 1;
+    var frame = {
+      topic: r.topic, event: 'broadcast', ref: String(r.ref),
+      payload: {
+        type: 'broadcast', event: 'msg',
+        payload: { k: kind, id: id || 0, to: to || null, at: Date.now() }
+      }
+    };
+    try { r.ws.send(JSON.stringify(frame)); } catch (e) {}
+  }
+
+  /* بنلفّ الإرسال مرة واحدة بس، والنداء الأصلي زي ما هو */
+  function wrapSends() {
+    var d = DB();
+    if (!d || d.__boostWrapped) return;
+    d.__boostWrapped = true;
+    ['chatSend', 'dmSend'].forEach(function (fn) {
+      var orig = d[fn];
+      if (typeof orig !== 'function') return;
+      d[fn] = function () {
+        var args = Array.prototype.slice.call(arguments);
+        var peer = fn === 'dmSend' ? args[0] : null;
+        var out = orig.apply(d, args);
+        try {
+          Promise.resolve(out).then(function (r) {
+            if (!r || r.error || r.offline) return;
+            broadcast(fn === 'dmSend' ? 'dm' : 'chat', r.id || r.message_id || 0, peer);
+          }).catch(function () {});
+        } catch (e) {}
+        return out;
+      };
+    });
+  }
+
+  setInterval(function () { attachSocket(); wrapSends(); }, 1500);
+  document.addEventListener('DOMContentLoaded', function () { attachSocket(); wrapSends(); });
+
+  /* ============================================================
+     ٤) عدّاد غير المقروء في عنوان التاب
+     ============================================================ */
+  var BASE_TITLE = document.title;
+  function paintTitle() {
+    var n = 0;
+    ['.ubadge', '.notif-dot'].forEach(function (sel) {
+      var el = $(sel);
+      if (!el) return;
+      var t = String(el.textContent || '').trim();
+      if (!t || el.style.display === 'none' || el.hidden) return;
+      n += parseInt(t.replace(/[^\d]/g, ''), 10) || 1;
+    });
+    var want = n ? '(' + n + '+) ' + BASE_TITLE : BASE_TITLE;
+    if (document.title !== want) document.title = want;
+  }
+  setInterval(paintTitle, 2500);
+
+  /* ============================================================
+     ٢ + ٣) تحدي الأسبوع / أقرب منافس / دعوة
+     ============================================================ */
+  var TIERS = [100, 300, 600];
+  var data = { stats: null, board: null, invite: null, at: 0, busy: false, failed: false };
+
+  function weekLeft() {
+    /* الأسبوع عندنا بيقفل آخر الجمعة */
+    var d = new Date().getDay(); /* 0=الأحد … 5=الجمعة */
+    return (5 - d + 7) % 7;
+  }
+
+  function loadData(cb) {
+    if (!loggedIn()) { cb(); return; }
+    var d = DB();
+    var jobs = [];
+    if (!data.stats && d.myStats) jobs.push(Promise.resolve(d.myStats()).then(function (r) { if (r && !r.error && !r.offline) data.stats = r; }).catch(function () {}));
+    if (!data.board && d.board) jobs.push(Promise.resolve(d.board('week')).then(function (r) { if (Array.isArray(r)) data.board = r; }).catch(function () {}));
+    if (!data.invite && d.invite) jobs.push(Promise.resolve(d.invite()).then(function (r) { if (r && !r.error && !r.offline) data.invite = r; }).catch(function () {}));
+    if (!jobs.length) { cb(); return; }
+    if (data.busy) { cb(); return; }
+    data.busy = true;
+    Promise.all(jobs).then(function () { data.busy = false; data.at = Date.now(); cb(); }, function () { data.busy = false; cb(); });
+  }
+
+  function weekPoints() {
+    if (data.stats && data.stats.week != null) return Number(data.stats.week) || 0;
+    return 0;
+  }
+
+  function challengeCard() {
+    var pts = weekPoints();
+    var hit = 0;
+    TIERS.forEach(function (t) { if (pts >= t) hit++; });
+    var done = hit >= TIERS.length;
+    var next = done ? TIERS[TIERS.length - 1] : TIERS[hit];
+    var prev = hit ? TIERS[hit - 1] : 0;
+    var pct = done ? 100 : Math.max(0, Math.min(100, Math.round((pts - prev) / Math.max(1, next - prev) * 100)));
+    var left = weekLeft();
+    var when = left === 0 ? 'آخر يوم — النهاردة الجمعة' : 'باقي ' + arN(left) + ' ' + (left === 1 ? 'يوم' : left === 2 ? 'يومين' : 'أيام');
+    var line = done
+      ? 'وصلت لأعلى هدف الأسبوع — كمّل فوق كده عشان تفضل رقم ١'
+      : 'فاضل ' + arN(Math.max(0, next - pts)) + ' نقطة توصل ' + arN(next);
+    return '<div class="card boost-chal">' +
+      '<div class="bc-head"><span class="bc-tag">تحدي الأسبوع</span><span class="bc-when">' + when + '</span></div>' +
+      '<div class="bc-goal"><b>' + arN(pts) + ' نقطة</b><span>' + line + '</span></div>' +
+      '<div class="bar bc-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="bc-steps">' + TIERS.map(function (t) {
+        return '<span class="bc-step' + (pts >= t ? ' on' : '') + '">' + (pts >= t ? '✓ ' : '') + arN(t) + '</span>';
+      }).join('') + '</div>' +
+      '<p class="tiny bc-note">اللي يوصل ٣٠٠ نقطة في الأسبوع بياخد شارة «أسبوع قوي»، واللي يفضل رقم ١ آخر الجمعة بياخد «الأول أسبوعيًا».</p>' +
+      '<div class="bc-actions"><a class="btn sm" href="#/games">العب تحدي ٦٠ ثانية</a>' +
+      '<a class="btn sm ghost" href="#/stages">كمّل مرحلة</a></div>' +
+      '</div>';
+  }
+
+  function rivalCard() {
+    var rows = data.board || [];
+    if (!rows.length) return '';
+    var user = (DB().session && DB().session.username) || '';
+    var idx = -1, i;
+    for (i = 0; i < rows.length; i++) { if (rows[i] && rows[i].username === user) { idx = i; break; } }
+    if (idx < 0) return '';
+    var mine = rows[idx];
+    if (idx === 0) {
+      var second = rows[1];
+      if (!second) return '';
+      return '<div class="card boost-rival"><div class="br-top"><span class="br-ico">👑</span><div>' +
+        '<b>إنت رقم ١ في ترتيب الأسبوع</b>' +
+        '<span>فاضل ' + arN(Math.max(0, (mine.points || 0) - (second.points || 0))) + ' نقطة قبل ' + esc(second.display_name || second.username) + ' — شدّ حيلك لحد آخر الجمعة.</span>' +
+        '</div></div></div>';
+    }
+    var up = rows[idx - 1];
+    var gap = Math.max(0, (up.points || 0) - (mine.points || 0));
+    return '<div class="card boost-rival"><div class="br-top"><span class="br-ico">⚔️</span><div>' +
+      '<b>أقرب واحد قدامك: ' + esc(up.display_name || up.username) + '</b>' +
+      '<span>فاضل ' + arN(gap) + ' ' + (gap === 1 ? 'نقطة' : gap === 2 ? 'نقطتين' : 'نقاط') + ' تعدّيه. مرحلة واحدة بتعدّي كتير.</span>' +
+      '</div></div><div class="br-pts"><span>أنت <b>' + arN(mine.points || 0) + '</b></span>' +
+      '<span>' + esc(up.display_name || up.username) + ' <b>' + arN(up.points || 0) + '</b></span></div></div>';
+  }
+
+  function shareRow(code) {
+    var link = location.origin + location.pathname + '?ref=' + encodeURIComponent(code);
+    var txt = 'تعالى ذاكر معايا على تنوير — منصة تانية ثانوي الأزهري: خطة وملخصات وبنك أسئلة وترتيب. سجّل من اللينك: ' + link;
+    return '<div class="boost-share">' +
+      '<a class="btn sm primary" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(txt) + '">واتساب</a>' +
+      '<a class="btn sm" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('تعالى ذاكر معايا على تنوير') + '">تليجرام</a>' +
+      '<button class="btn sm ghost" type="button" data-boost="copy" data-link="' + esc(link) + '">انسخ اللينك</button></div>';
+  }
+
+  function inviteCard() {
+    var d = data.invite;
+    if (!d || !d.code) return '';
+    return '<div class="card boost-inv"><div class="bi-head"><b>جيب صاحبك وخدوا نقاط</b>' +
+      '<span>' + arN(d.verified || 0) + ' صاحب اتأكد من لينكك · ' + arN(d.points || 0) + ' نقطة من الدعوات</span></div>' +
+      shareRow(d.code) +
+      '<p class="tiny">صاحبك بيكسب نقاط أول امتحان كامل يخلّصه، وإنت بتاخد نقاط مرة واحدة لكل صاحب (بحد أقصى ٣ في الأسبوع).</p></div>';
+  }
+
+  function copyText(t) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    } catch (e) {}
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    } catch (e) {}
+    return Promise.resolve();
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-boost="copy"]');
+    if (!b) return;
+    e.preventDefault();
+    copyText(b.getAttribute('data-link') || '');
+    var old = b.textContent;
+    b.textContent = 'اتنسخ ✓';
+    setTimeout(function () { b.textContent = old; }, 1600);
+  }, true);
+
+  /* ===== الحقن في صفحة الترتيب ===== */
+  function injectRank(view) {
+    if (view.querySelector('.boost-rank')) return;
+    var meCard = view.querySelector('.me-card');
+    if (!meCard) return;
+    var box = document.createElement('div');
+    box.className = 'boost-rank';
+    box.innerHTML = challengeCard() + rivalCard() + inviteCard();
+    meCard.parentNode.insertBefore(box, meCard.nextSibling);
+  }
+
+  /* ===== أزرار المشاركة في كارت الدعوة بصفحة الحساب ===== */
+  function injectProfile(view) {
+    var card = view.querySelector('.invite-card');
+    if (!card || card.querySelector('.boost-share')) return;
+    var input = card.querySelector('#inviteLink');
+    var val = input && input.value ? input.value : '';
+    var m = val.match(/[?&]ref=([A-Za-z0-9]+)/);
+    if (!m) return;
+    card.insertAdjacentHTML('beforeend', shareRow(m[1]));
+  }
+
+  function injectGames(view) {
+    if (view.querySelector('.boost-games')) return;
+    var head = view.querySelector('.block-head');
+    if (!head) return;
+    var pts = weekPoints();
+    var left = weekLeft();
+    var box = document.createElement('div');
+    box.className = 'card boost-games';
+    box.innerHTML = '<div class="bg-top"><b>اللعب بيفتح المزاج للمذاكرة</b>' +
+      '<span>' + (pts ? 'عندك ' + arN(pts) + ' نقطة الأسبوع ده' : 'ابدأ بجولة سريعة') + ' · ' +
+      (left === 0 ? 'آخر يوم للتحدي' : 'باقي ' + arN(left) + ' أيام على آخر الأسبوع') + '</span></div>' +
+      '<p class="tiny">جرب «تحدي ٦٠ ثانية» أو «تحدي ١ ضد ١» مع صاحبك — وبعدها ابعتله نتيجتك على واتساب.</p>' +
+      '<div class="boost-share"><a class="btn sm" href="#/rank">شوف ترتيبك</a>' +
+      '<a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' +
+      encodeURIComponent('بذاكر على تنوير وفيه ألعاب تحدي حلوة — تعالى نتنافس: ' + location.origin + location.pathname) + '">ابعت لصاحبك</a></div>';
+    head.parentNode.insertBefore(box, head.nextSibling);
+  }
+
+  var busy = false;
+  function tick() {
+    if (busy) return;
+    var view = document.getElementById('view');
+    if (!view) return;
+    var v = hashView();
+    if (v !== 'rank' && v !== 'profile' && v !== 'games') return;
+    if (!loggedIn()) return;
+    busy = true;
+    var need = (v === 'rank' || v === 'games') && (!data.stats || Date.now() - data.at > 120000);
+    var run = function () {
+      busy = false;
+      try {
+        if (v === 'rank') injectRank(view);
+        else if (v === 'profile') injectProfile(view);
+        else injectGames(view);
+      } catch (e) {}
+    };
+    if (need) loadData(run); else run();
+  }
+
+  function start() {
+    var view = document.getElementById('view');
+    if (!view) { setTimeout(start, 400); return; }
+    new MutationObserver(function () { setTimeout(tick, 50); }).observe(view, { childList: true });
+    window.addEventListener('hashchange', function () { setTimeout(tick, 120); });
+    setTimeout(tick, 900);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

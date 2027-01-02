@@ -1,0 +1,56 @@
+/* تنوير — boost.css: ستايلات طبقة التحفيز (تحدي الأسبوع، المنافس، الدعوة).
+   بتستخدم نفس متغيّرات الهوية الموجودة في app.css، ومفيش أي تغيير على ستايل المنصة. */
+
+.boost-rank{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+
+/* ===== تحدي الأسبوع ===== */
+.boost-chal{position:relative;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(180deg,var(--gold-soft),var(--surface) 62%);}
+.boost-chal::after{content:"";position:absolute;inset-inline-start:-40px;top:-40px;width:120px;height:120px;
+  border-radius:50%;background:radial-gradient(circle,rgba(138,102,36,.16),transparent 70%);pointer-events:none}
+.bc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.bc-tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-display);font-weight:700;
+  font-size:1rem;color:var(--gold)}
+.bc-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 0 4px rgba(138,102,36,.16)}
+.bc-when{font-size:.72rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);
+  padding:3px 9px;border-radius:999px;white-space:nowrap}
+.bc-goal{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bc-goal b{font-family:var(--font-display);font-size:1.35rem;color:var(--ink)}
+.bc-goal span{font-size:.82rem;color:var(--ink-2)}
+.bc-bar{height:9px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin-bottom:10px}
+.bc-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--accent));
+  transition:width .5s var(--ease)}
+.bc-steps{display:flex;gap:8px;margin-bottom:8px}
+.bc-step{flex:1;text-align:center;font-size:.78rem;font-weight:600;color:var(--muted);
+  background:var(--surface-2);border:1px dashed var(--line-2);border-radius:var(--r-sm);padding:6px 4px}
+.bc-step.on{color:#fff;background:var(--gold);border-style:solid;border-color:var(--gold)}
+[data-theme="dark"] .bc-step.on{color:#2A1518}
+.bc-note{margin:2px 0 10px;color:var(--muted)}
+.bc-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== أقرب منافس ===== */
+.boost-rival{border:1px solid var(--line);background:var(--surface)}
+.br-top{display:flex;gap:10px;align-items:flex-start}
+.br-ico{font-size:1.25rem;line-height:1.1}
+.br-top b{display:block;font-size:.95rem;color:var(--ink);margin-bottom:2px}
+.br-top span{display:block;font-size:.8rem;color:var(--ink-2);line-height:1.6}
+.br-pts{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;
+  border-top:1px dashed var(--line)}
+.br-pts span{font-size:.78rem;color:var(--muted)}
+.br-pts b{font-family:var(--font-display);font-size:1rem;color:var(--accent);margin-inline-start:4px}
+
+/* ===== دعوة ===== */
+.boost-inv{border:1px solid var(--line);background:var(--surface)}
+.bi-head b{display:block;font-size:.95rem;color:var(--ink);margin-bottom:2px}
+.bi-head span{display:block;font-size:.78rem;color:var(--muted);margin-bottom:10px}
+
+/* ===== صف المشاركة ===== */
+.boost-share{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
+.boost-share .btn{flex:1 1 auto;min-width:96px;justify-content:center;text-align:center}
+
+/* ===== شريط صفحة الألعاب ===== */
+.boost-games{border:1px solid var(--line);background:linear-gradient(180deg,var(--accent-soft),var(--surface) 70%)}
+.bg-top b{display:block;font-size:.95rem;color:var(--ink);margin-bottom:3px}
+.bg-top span{display:block;font-size:.78rem;color:var(--muted)}
+.boost-games .tiny{margin:6px 0 0;color:var(--ink-2)}
