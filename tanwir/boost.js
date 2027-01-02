@@ -333,8 +333,8 @@
     if (!gb.week && !gb.all) {
       Promise.all([gameBoard('week'), gameBoard('all')]).then(function (r) {
         gb.week = r[0] || []; gb.all = r[1] || []; gb.at = Date.now();
-        var v = document.getElementById('view');
-        if (v && hashView() === 'games') { busy = false; tick(); }
+        var w = document.querySelector('.boost-gb-wrap');
+        if (w) { try { w.innerHTML = gameBoardCard(); } catch (e) {} }
       });
     }
     var pts = loggedIn() ? weekPoints() : 0;
