@@ -67,3 +67,7 @@
 .gb-name em{font-style:normal;font-size:.68rem;color:var(--gold);margin-inline-start:4px}
 .gb-n{font-family:var(--font-display);font-size:.95rem;color:var(--accent)}
 .gb-n i{font-style:normal;font-size:.66rem;color:var(--muted);font-family:var(--font)}
+
+/* ===== لينك التحدي في الشات ===== */
+.boost-chal-link{display:inline-block;margin-top:6px;padding:7px 14px;border-radius:999px;background:var(--accent,#6E1F2E);color:#fff!important;font-size:.78rem;font-weight:600;text-decoration:none!important;box-shadow:0 6px 16px -10px rgba(0,0,0,.6)}
+.boost-chal-link:hover{filter:brightness(1.08)}
