@@ -559,7 +559,7 @@
       (done ? 'خلصته — برافو عليك' : 'العب ' + arN(GAMES_GOAL) + ' جولات الأسبوع ده') + '</span></div>';
     var bar = loggedIn()
       ? '<div class="boost-goal"><div class="boost-goal-bar"><i style="width:' + pct + '%"></i></div>' +
-        '<span class="boost-goal-n">' + arN(plays) + ' / ' + arN(GAMES_GOAL) + '</span></div>'
+        '<span class="boost-goal-n">' + arN(plays) + ' من ' + arN(GAMES_GOAL) + '</span></div>'
       : '';
     var line = '';
     if (me && me.rank) {
