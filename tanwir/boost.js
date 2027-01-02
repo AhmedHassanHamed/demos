@@ -179,10 +179,11 @@
     var list = rows.slice(0, 5).map(function (r, i) {
       var n = weekly ? (r.recent_plays || 0) : (r.plays || 0);
       var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
+      var rounds = n === 1 ? 'جولة واحدة' : n === 2 ? 'جولتين' : (arN(n) + ' ' + (n <= 10 ? 'جولات' : 'جولة'));
       return '<div class="gb-row' + (r.username === me ? ' is-me' : '') + '">' +
         '<span class="gb-rank">' + medal + '</span>' +
         '<span class="gb-name">' + esc(r.display_name || r.username) + (r.username === me ? ' <em>أنت</em>' : '') + '</span>' +
-        '<span class="gb-n">' + arN(n) + ' <i>جولة</i></span></div>';
+        '<span class="gb-n">' + rounds + '</span></div>';
     }).join('');
     return '<div class="card boost-games boost-gb">' + head + '<div class="gb-list">' + list + '</div>' +
       '<p class="tiny">اللعب مش بياخد نقاط الترتيب — النقاط من المراحل. بس اللعب بيرفع مزاجك قبل المذاكرة.</p></div>';
