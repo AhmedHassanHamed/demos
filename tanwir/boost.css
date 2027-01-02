@@ -71,3 +71,11 @@
 /* ===== لينك التحدي في الشات ===== */
 .boost-chal-link{display:inline-block;margin-top:6px;padding:7px 14px;border-radius:999px;background:var(--accent,#6E1F2E);color:#fff!important;font-size:.78rem;font-weight:600;text-decoration:none!important;box-shadow:0 6px 16px -10px rgba(0,0,0,.6)}
 .boost-chal-link:hover{filter:brightness(1.08)}
+
+/* ===== تحدي الألعاب الأسبوعي ===== */
+.boost-goal-card{background:var(--surface)}
+.boost-goal{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.boost-goal-bar{flex:1;height:9px;border-radius:999px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.boost-goal-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent,#6E1F2E),var(--gold,#C8A24A));border-radius:999px}
+.boost-goal-n{font-family:var(--font-display);font-size:.9rem;color:var(--accent)}
+.boost-link{color:var(--accent,#6E1F2E);text-decoration:underline;word-break:break-all}
