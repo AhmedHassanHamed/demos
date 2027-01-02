@@ -240,7 +240,10 @@
       b.id = 'boostChalBtn';
       b.className = 'btn sm ghost';
       b.style.cssText = 'margin-inline-start:6px;white-space:nowrap;flex:0 0 auto';
-      b.textContent = '🎯 تحدي';
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:5px">' +
+        '<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
+        '<circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
+        '<circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>تحدي';
       b.title = 'ابعت تحدي ٦٠ ثانية لصاحبك';
       b.addEventListener('click', function (ev) {
         ev.preventDefault();
